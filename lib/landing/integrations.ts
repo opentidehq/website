@@ -18,7 +18,8 @@ export type Integration = {
   /**
    * Where the block's fields are defined when the specifications have no
    * `platform::<key>::1.0` spec yet: a section of opentide's synced docs (under `content/docs`)
-   * whose example block names the schema. Drop it once the spec is synced.
+   * whose example block names the schema. Read only while the spec is missing: once the spec is
+   * synced it is the contract, and this is unused (the test notes it) until removed.
    */
   contract?: { page: string; section: string };
 };

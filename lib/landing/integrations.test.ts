@@ -26,14 +26,23 @@ function contractSection(p: Integration): string {
   return text.slice(start, end < 0 ? undefined : end);
 }
 
-test('every integration is a synced platform spec, with its icon in the repo', () => {
+/**
+ * Whether the block is checked against `contract` rather than the spec: only while the spec is
+ * not synced. A spec that arrives upstream takes over at once, so its landing never fails the
+ * sync; the leftover `contract` is reported, not failed, and removed at leisure.
+ */
+function usesContract(p: Integration, t: { diagnostic: (message: string) => void }): boolean {
+  if (!existsSync(specPath(p))) return Boolean(p.contract);
+  if (p.contract) t.diagnostic(`${p.key}: its spec is synced now, so \`contract\` is unused; remove it`);
+  return false;
+}
+
+test('every integration is a synced platform spec, with its icon in the repo', (t) => {
   const keys = INTEGRATIONS.map((p) => p.key);
   assert.equal(new Set(keys).size, keys.length, 'a configurations key is listed twice');
   for (const p of INTEGRATIONS) {
     const schema = new RegExp(`platform::${p.key}::1\\.0`);
-    if (p.contract) {
-      // Once the spec is synced, it is the contract: drop `contract`.
-      assert.ok(!existsSync(specPath(p)), `${p.key}: its spec is synced now; remove \`contract\``);
+    if (usesContract(p, t)) {
       assert.match(contractSection(p), schema, `${p.key}: the contract section names another platform`);
     } else {
       assert.ok(existsSync(specPath(p)), `${p.key}: no platform spec at ${specPath(p)}`);
@@ -43,12 +52,12 @@ test('every integration is a synced platform spec, with its icon in the repo', (
   }
 });
 
-test("every field a block shows is a field of that integration's spec", () => {
+test("every field a block shows is a field of that integration's spec", (t) => {
   for (const p of INTEGRATIONS) {
     assert.equal(p.block.length, 3, `${p.key}: a block is three lines, so the rule file keeps its height`);
     const fields = p.block.flatMap(fieldsOf);
     assert.ok(fields.length > 0, `${p.key}: the block shows no field`);
-    if (p.contract) {
+    if (usesContract(p, t)) {
       const section = contractSection(p);
       for (const field of fields) {
         assert.match(section, new RegExp(`^\\s*(?:- )?${field}:`, 'm'), `${p.key}: \`${field}\` is not in the example block of ${p.contract.page}`);
