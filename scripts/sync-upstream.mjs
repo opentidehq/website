@@ -5,7 +5,7 @@
  * Run after `vendor/opentide` and `vendor/specifications` are checked out at their new tips,
  * and after `pnpm sync:changelogs`. It checks candidates with `pnpm check:upstream`
  * (scripts/lib/upstream-sync.mjs says which, in what order), leaves the first that passes in
- * the working tree (vendor checkouts, content/docs, lib/generated/vocabularies.ts) for the job
+ * the working tree (vendor checkouts, content/docs, lib/generated/) for the job
  * to commit, and puts everything back to HEAD when none passes. A new tree that was not taken
  * is "held back": the job still publishes what passed, then fails with the report this script
  * writes, so the sync-docs-failure issue says what upstream must fix.
@@ -24,7 +24,7 @@ import { SOURCES, describePins, heldBack, planCandidates, renderHeldBack } from 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TEMP = process.env.RUNNER_TEMP || tmpdir();
 /** What the sync writes besides the vendor checkouts; reset to HEAD when nothing passes. */
-const SYNCED = ['content/docs', 'content/releases', 'lib/generated/vocabularies.ts'];
+const SYNCED = ['content/docs', 'content/releases', 'lib/generated'];
 
 const git = (...args) => execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' }).trim();
 

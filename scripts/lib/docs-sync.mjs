@@ -12,6 +12,7 @@ import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertSafePublishedMdx } from './mdx-safety.mjs';
 import { ensureRfcDiscovery, syncRfcSection, withRfcNav } from './rfc-sync.mjs';
+import { deriveCrates } from './crates-derive.mjs';
 import { VOCAB_DIR, deriveVocabularies } from './vocab-derive.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -830,6 +831,12 @@ export function syncContent({
   for (const warning of vocabIndex.warnings) console.warn(`sync-content: vocabularies: ${warning}`);
   console.log(`sync-content: derived ${vocabIndex.count} vocabularies from ${specificationsRoot}/${VOCAB_DIR}`);
 
+  // The crates a release publishes are derived the same way, from opentide's manifests, so a
+  // crate added or retired upstream reaches /releases without a human editing a list.
+  const crates = deriveCrates({ opentideRoot: dirname(opentideDocs), root, sha: opentideSha ?? '' });
+  for (const warning of crates.warnings) console.warn(`sync-content: crates: ${warning}`);
+  if (crates.written) console.log(`sync-content: derived ${crates.count} published crates from ${dirname(opentideDocs)}/crates`);
+
   writeSyncStamp(outDir, {
     format: 'mdx',
     opentide: opentideSha,
@@ -841,6 +848,7 @@ export function syncContent({
     skipped: false,
     pageCount,
     vocabularyCount: vocabIndex.count,
+    crateCount: crates.count,
     opentideDocs,
     specificationsRoot,
     stamp: readSyncStamp(outDir),
