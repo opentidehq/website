@@ -29,7 +29,7 @@ opentide setup ci azure --python-version 3.12 --yes
 `setup ci` discovers enabled platforms from `.opentide/configurations/platforms/` — it does not take `--platform` flags (those belong on `setup platforms` or the parent `opentide setup --platform` callback). Generated pipelines pin the version that generated them once, as the pipeline variable `OPENTIDE_VERSION`, and every job installs `opentide==$OPENTIDE_VERSION`; they also set `OPENTIDE_REPO_ROOT` for every job (both in the GitHub workflow `env`, GitLab `variables` and Azure pipeline `variables`). Re-run `opentide setup ci github --yes` (or `gitlab` or `azure`) after you upgrade to pin the new release. Changing that one value is enough within a release line, but not across 1.0: a GitLab pipeline written by 0.28.1 or earlier merges its Code Quality reports with `python -m opentide.ci.codequality`, which 1.0 does not ship, so regenerate it. A GitLab project or group CI/CD variable named `OPENTIDE_VERSION` overrides the file's, as GitLab variables do; delete it once the file is regenerated. Through 0.20.1 the version was a literal in every job's install command.
 
 <Callout type="info">
-Hand-written examples below pin `pip install 'opentide==1.1.0'` so a pipeline cannot float onto an accidental `0.x.dev…` local build. `opentide setup ci` is the source of truth.
+Hand-written examples below pin `pip install 'opentide==1.2.0'` so a pipeline cannot float onto an accidental `0.x.dev…` local build. `opentide setup ci` is the source of truth.
 </Callout>
 
 | Flag | Default | Purpose |
@@ -116,12 +116,23 @@ Deploys run one at a time per environment, and a queued deploy is never dropped:
 
 - **GitHub**: `deploy_staging` and `deploy_production` each have a `concurrency` group of their own, `opentide-deploy-staging` and `opentide-deploy-production`, with `cancel-in-progress: false` and `queue: max`. A deploy that has started is never cancelled, and the runs that arrive meanwhile wait in order. Without `queue: max`, GitHub keeps one run pending per group and cancels it when a third arrives. The production job deploys only its own commit's diff, so the cancelled run's rules would never deploy, and that is why opentide needs the queue. GitHub queues up to 100 runs per group. The groups cover the repository, not one branch or pull request, so two pull requests' staging deploys also wait for each other. Through 1.0.0-rc.5 the deploy jobs had no group: overlapping production runs were tolerated, and two runs that both created the same new rule reported `deployment_state_conflict` with both ids. The write-back still does that for a run that overlaps one started by an older pipeline file.
 - **GitHub Enterprise Server**: `queue: max` is a GitHub.com and GitHub Enterprise Cloud option. A GitHub Enterprise Server version without it rejects the workflow file, and no job runs. On such a server, delete the four-line `concurrency:` block (`concurrency:`, `group:`, `cancel-in-progress:`, `queue:`) from `deploy_staging` and `deploy_production`. Delete the whole block, not only the `queue: max` line: a group without the queue cancels a pending deploy when a third run arrives, and the production job's cancelled push would then never deploy. Without a group, deploys overlap as they did through 1.0.0-rc.5, and the write-back reports two runs that created the same rule as `deployment_state_conflict`. `opentide setup ci github --yes` writes the block again, so repeat the edit after each regenerate; `opentide setup ci github --stdout` shows what a regenerate would write.
-- **GitLab**: `deploy_production` has `resource_group: opentide-production`, and `deploy_staging` has `resource_group: opentide-staging`, so each environment runs one deploy at a time. A resource group is `unordered` by default, so two queued jobs can run newest first; set its process mode to `oldest_first` once, with the API (`curl --request PUT --header "PRIVATE-TOKEN: <token>" "https://<host>/api/v4/projects/<id>/resource_groups/opentide-production?process_mode=oldest_first"`, after the first production job has created the group), and production deploys run in pipeline order. That matters more now that the job records a deployment (see below): GitLab's **Prevent outdated deployment jobs** setting, on by default, fails a production job that starts after a newer pipeline's has deployed, and that older push's rules are then not deployed until it is retried or a later change touches them.
+- **GitLab**: `deploy_production` has `resource_group: opentide-production`, and `deploy_staging` has `resource_group: opentide-staging`, so each environment runs one deploy at a time. A resource group is `unordered` by default, so two queued jobs can run newest first; set its process mode to `oldest_first` once, with the API (`curl --request PUT --header "PRIVATE-TOKEN: <token>" "https://<host>/api/v4/projects/<id>/resource_groups/opentide-production?process_mode=oldest_first"`, after the first production job has created the group), and production deploys run in pipeline order. `opentide doctor` checks it: with `OPENTIDE_GITLAB_TOKEN` set (a `read_api` token), its `gitlab_resource_group` row warns while the mode is not `oldest_first` ([details](/docs/cli/doctor/#gitlab-resource-group)); it never sets it. That matters more now that the job records a deployment (see below): GitLab's **Prevent outdated deployment jobs** setting, on by default, fails a production job that starts after a newer pipeline's has deployed, and that older push's rules are then not deployed until it is retried or a later change touches them.
 
 On GitLab the deploy jobs record deployments, so the project's **Operate > Environments** page holds their history, the environments can be protected (required approvals, variables scoped to an environment) and production deployments count in the DORA metrics. `deploy_production` deploys to `production` (`deployment_tier: production`). `deploy_staging` deploys to `staging/mr-$CI_MERGE_REQUEST_IID` (`deployment_tier: staging`), one environment per merge request, so the staging job of one merge request is never failed as outdated because another merge request deployed after it; nothing undeploys a staging environment's rules, so GitLab marks it stopped after a week (`auto_stop_in`). Through 0.20.1 neither job had an `environment:`.
 - **Azure**: a YAML pipeline cannot serialise a job on its own. The pipeline sets `lockBehavior: sequential`; add an **Exclusive lock** check to a protected resource the Deploy stage uses (for example an environment or the agent pool), and runs then queue in order. Without that check, Azure deploys, staging and production alike, can overlap.
 
-The job runs only on the default branch. On GitHub the deploy is a step with `id: deploy` and the write-back step has `if: ${{ always() && steps.deploy.outcome != 'skipped' }}`; `always()` is what lets a step run after a cancellation. The job carries `permissions: contents: write`. On GitLab, whose script stops at the first failing line, the deploy and the write-back share one script block that runs the write-back after a failed deploy and then exits with the deploy's status. A GitLab job cancelled during the deploy runs the same write-back from `after_script`. GitLab does not run `after_script` for a job that hits its timeout, unless the runner's `RUNNER_SCRIPT_TIMEOUT` is set below the job timeout; a timed-out GitLab deploy therefore loses the ids it recorded, apart from the `external_id_recorded` lines in its log. Keep the GitLab job timeout well above the deploy's run time. On Azure the deploy step sets `OPENTIDE_DEPLOY_STARTED` just before the real deploy, the write-back step has `condition: and(always(), eq(variables['OPENTIDE_DEPLOY_STARTED'], 'true'))`, and the checkout uses `persistCredentials: true`, so the build service needs **Contribute** on the repository. GitLab installs `git` in the job and, by default, pushes with `CI_JOB_TOKEN`, which needs the project's job-token push access, as for the inflight job; see [GitLab write-back credentials](#gitlab-write-back-credentials) to push over SSH or with another token. Branch protection on the default branch must let that CI identity push.
+On GitHub and Azure the deploy jobs record deployments too (as GitLab's do), so there is a deployment history, and the environment is something to attach protection to. Through 1.1.0 neither had one.
+
+- **GitHub**: `deploy_staging` has `environment: staging` and `deploy_production` has `environment: production`, under the **Environments** page and the repository's **Deployments** list. A secret an environment holds is read before a repository secret of the same name, so existing repository secrets keep working. An environment that does not exist is created, with no protection, the first time a job names it. Environment protection rules and environment secrets are available for private repositories only on GitHub Pro, Team and Enterprise plans; GitHub ignores an environment's protection rules and secrets on a private repository on GitHub Free, so there they do nothing; if a job fails there because of its environment, delete that job's `environment:` line; `opentide setup ci github --yes` writes it back, so repeat the edit after each regenerate.
+- **Azure**: both are `deployment:` jobs (`strategy: runOnce`) with `environment: staging` and `environment: production`, so each run is in the environment's deployment history; an environment that does not exist is created the first time. The steps are the same as before, behind a step that downloads no artifacts (`download: none`). The environment is also what the **Exclusive lock** check above attaches to. Azure evaluates an environment's checks before the *stage* that uses it, not before the job: the Deploy stage holds both jobs, so an approval on `production` is asked on every run of that stage, a pull request's too, although the production job then skips itself. Put an approval on `production` only if you accept that, or keep approvals to checks that do not wait for a person (branch control, an exclusive lock).
+
+Required reviewers on an environment hold a deploy until someone approves it, and each deploy still runs for its own commit's diff only:
+
+- A reviewer who rejects a production deploy (or lets it time out) drops that push's rules, as a cancelled run does: they deploy only when the rule changes again, as with `[skip deploy]`. Approve the pushes in order, and reject only one whose rules a later push supersedes.
+- On GitHub the runs behind a waiting one stay in the `queue: max` queue, so they wait for it. A run skipped by `[skip deploy]` or the skip-deploy label never reaches the environment, so it asks for no approval.
+- Leave `staging` without required reviewers: it runs on every pull request, and each run would wait for an approval before it reviews the tenants.
+
+The job runs only on the default branch. On GitHub the deploy is a step with `id: deploy` and the write-back step has `if: ${{ always() && steps.deploy.outcome != 'skipped' }}`; `always()` is what lets a step run after a cancellation. The job carries `permissions: contents: write`. On GitLab, whose script stops at the first failing line, the deploy and the write-back share one script block that runs the write-back after a failed deploy and then exits with the deploy's status. A GitLab job cancelled during the deploy runs the same write-back from `after_script`. GitLab does not run `after_script` for a job that hits its timeout, unless the runner's `RUNNER_SCRIPT_TIMEOUT` is set below the job timeout; a timed-out GitLab deploy therefore loses the ids it recorded, apart from the `external_id_recorded` lines in its log. Keep the GitLab job timeout well above the deploy's run time. On Azure the deploy step sets `OPENTIDE_DEPLOY_STARTED` just before the real deploy, the write-back step has `condition: and(always(), eq(variables['OPENTIDE_DEPLOY_STARTED'], 'true'))`, and the checkout uses `persistCredentials: true`, so the build service needs **Contribute** on the repository; to push with another credential, see [Azure write-back credentials](#azure-write-back-credentials). GitLab installs `git` in the job and, by default, pushes with `CI_JOB_TOKEN`, which needs the project's job-token push access, as for the inflight job; see [GitLab write-back credentials](#gitlab-write-back-credentials) to push over SSH or with another token. Branch protection on the default branch must let that CI identity push.
 
 Every new vendor id is also logged as `external_id_recorded` at warning level, so the CI log carries it whatever happens to the runner.
 
@@ -145,7 +156,7 @@ The production job pushes the deployment state and the promoted rule files to th
 
 and `actions/checkout` takes `token: ${{ steps.app-token.outputs.token }}`, so the job's fetches and pushes use it. The token is limited to **Contents: write** (`permission-contents`) on this repository. Install the App on the repository with **Contents: read and write**, add it to the branch's bypass list when the branch is protected, and set the repository **variable** `OPENTIDE_APP_CLIENT_ID` (the App's client id) and the **secret** `OPENTIDE_APP_PRIVATE_KEY`; the workflow's header lists both. Without the flag the workflow is the same as before.
 
-**Protect the key.** A repository secret is readable by a workflow on any branch, so anyone who can push a branch can write a workflow that mints the App's token and pushes past the branch protection. Store `OPENTIDE_APP_PRIVATE_KEY` as an **environment secret** instead, on an environment whose deployment branches are limited to the default branch, and add `environment: <name>` to the production and prune jobs, the ones that use it (the generated workflow does not name an environment, since it cannot know yours).
+**Protect the key.** A repository secret is readable by a workflow on any branch, so anyone who can push a branch can write a workflow that mints the App's token and pushes past the branch protection. Store `OPENTIDE_APP_PRIVATE_KEY` as an **environment secret** instead, on the `production` environment, whose deployment branches you limit to the default branch. The generated workflow already names it: `deploy_production` has `environment: production`, and with `--app-token` so does `inflight_prune`, the other job that mints the token (so the key is visible to both and to no other job). The environment's protection rules therefore apply to the prune job too: it is recorded as a deployment of `production`, and required reviewers on `production` hold it until someone approves. If that is not what you want for the prune, leave the key as a repository secret and accept the exposure above. Do not add `environment:` to these jobs yourself: a second key makes the workflow invalid.
 
 `inflight_shards` runs on pull requests and keeps `GITHUB_TOKEN`: its shard pushes to a protected default branch need their own exception in the branch protection.
 
@@ -196,6 +207,22 @@ Without any variable they push over HTTPS with the job token, which needs **Sett
 
 To push with a deploy key: generate a key pair, add the public key under **Settings > Repository > Deploy keys** with write access, allow deploy keys to push to the default branch under **Protected branches**, then set `OPENTIDE_PUSH_URL` to the project's SSH URL and the two File variables. The fetches still go through `origin` with the job token, which only needs read access. A commit signed with a deploy key shows as *Unverified*: GitLab verifies an SSH signature only against a user's signing keys, so use a bot user's key, added to that user as an authentication and signing key, for *Verified* commits. The key is never printed; the log says only that the key is used.
 
+### Azure write-back credentials
+
+The Azure steps that commit (the production write-back, `inflight_shards` and `inflight_prune`) push through a small function the step defines, `opentide_push`. With no pipeline variable it pushes to `origin`, with the build service token the checkout keeps (`persistCredentials: true`): the build service needs **Contribute**, and on a default branch protected by a branch policy it needs **Bypass policies when pushing** too, a permission broader than these jobs need. Set the secret pipeline variable `OPENTIDE_PUSH_URL` to push with a credential of your own instead:
+
+| Variable | Type | What it does |
+|----------|------|--------------|
+| `OPENTIDE_PUSH_URL` | Secret variable | Where the write-backs push: any URL `git push` takes. For a personal access token, `https://<user>:<token>@dev.azure.com/<organisation>/<project>/_git/<repository>` (the user name can be anything; percent-encode a character that is not allowed in a URL). The token needs the **Code (Read & write)** scope. The identity that owns it needs **Contribute** and, on a protected branch, **Bypass policies when pushing**. Use a service account, not a person |
+
+The variable must be **secret** (the lock in the pipeline's **Variables** dialog, or a variable group's): Azure then masks it in logs and passes it to a script only when the step maps it, which the generated steps do (`env: OPENTIDE_PUSH_URL: $(OPENTIDE_PUSH_URL)`). The generated file holds the variable's name, never a value. A step that finds the variable undefined (Azure leaves the text `$(OPENTIDE_PUSH_URL)`) unsets it and pushes to `origin`, as before, so a pipeline without the variable is unchanged.
+
+Only the pushes use it. The fetches (the overlay of the deployment state, the retry after a rejected push) still go through `origin` with the build service token, which only needs read access. The checkout stores that token as an HTTP header for `origin`'s URL, and git sends it whatever credentials the pushed URL carries, so the push resets the header for that one command; without the reset a personal access token would be ignored and the push would fail as the build service. The side ref `refs/opentide/deployment-state/<commit>` is pushed to the same URL.
+
+`inflight_shards` runs on pull requests, so a build of a pull request has the variable as it has the build service token: both can push to the default branch. Give the variable only to the pipelines that need it.
+
+An SSH URL (`git@ssh.dev.azure.com:v3/<organisation>/<project>/<repository>`) works on a self-hosted agent whose user already has an SSH key and a `known_hosts` entry for the host. The generated file does not install a key, and does not sign the commits it pushes, as the GitLab key variables do.
+
 ### Behind a proxy or a private CA
 
 The generated file sets no proxy and no certificate: both belong to the runner's network. Set them as GitLab CI/CD variables (project or group) or Azure pipeline variables, which every job receives as environment variables, or in the runner's own environment (a self-hosted GitHub runner reads its `.env` file). Nothing in the generated file needs editing.
@@ -223,6 +250,26 @@ To send only opentide's platform calls through the proxy while `pip` and `git` g
 
 On GitLab, `CI_SERVER_TLS_CA_FILE` holds the CA the runner trusts for the GitLab server when the runner sets `tls-ca-file`, so `GIT_SSL_CAINFO: $CI_SERVER_TLS_CA_FILE` reuses it. `GIT_SSL_NO_VERIFY` also gets `git` past a private CA, but it turns certificate checks off for the fetch and for the push that carries the job token, so anyone between the runner and GitLab can read that token. The generated file never sets it.
 
+### A slow tenant: the query check timeout
+
+Each query the live check sends to a tenant may take 120 seconds. A query with no answer by then fails its own check with `query_check_timeout`, and the generated query validation fails with it: the step **Validate splunk queries on reviewed tenants** on GitHub, the job `validate_query_splunk` on GitLab, **Validate query (splunk)** on Azure (each named for its platform). When the tenant is up and only slow, raise the timeout instead of editing the job: set `OPENTIDE_QUERY_CHECK_TIMEOUT` to a number of seconds, the same as `opentide validate query --live --check-timeout` ([Slow queries and timeouts](/docs/cli/validate/#slow-queries-and-timeouts)). It applies to the query validation only; the other validate steps, lint and the deploy jobs do not read it. A blank value counts as unset, and anything else that is not a positive number fails the job with exit `2` before a query is sent. Keep the job's own time limit above it: a run that checks many rules may wait this long on each.
+
+| CI | Where to set it |
+|----|-----------------|
+| GitLab | A CI/CD variable of the project or group (**Settings → CI/CD → Variables**), which every job receives as an environment variable. Leave **Protect variable** off: merge request pipelines run on unprotected branches, and a protected variable is not exported to them |
+| Azure | A pipeline variable (not a secret one), or one in a [variable group](#library-variable-groups); each script step receives it as an environment variable |
+| GitHub | The workflow's `env:`. A job sees only what the workflow names, so a repository variable alone changes nothing: read it there, as the file reads `OPENTIDE_REPO_ROOT` |
+
+On GitHub, add one line to the `env:` block at the top of the generated workflow, and set the repository variable (**Settings → Secrets and variables → Actions → Variables**) to the seconds. While the variable is unset the line is blank, which opentide reads as the default:
+
+```yaml
+env:
+  OPENTIDE_REPO_ROOT: ${{ github.workspace }}
+  OPENTIDE_QUERY_CHECK_TIMEOUT: ${{ vars.OPENTIDE_QUERY_CHECK_TIMEOUT }}
+```
+
+`opentide setup ci` writes no timeout, on any CI, and replaces the workflow whole when you run it again ([setup ci](/docs/cli/setup/#setup-ci)): the line is a hand edit, so add it again after a regenerate. A variable on GitLab or Azure survives it, being no part of the file.
+
 ## Stage 1 — validate every pull request
 
 This is the non-negotiable gate. Object validation needs no secrets. The live query check sends each changed rule's queries to its tenants, so it needs the platform credentials, and `--changed` diffs from the pull request's merge base, so the checkout needs full history. The sketches below are minimal: `opentide setup ci` is the source of truth. Among other things, it replaces `.opentide/configurations` with the default branch's copy before any step that uses a credential ([tenant configuration on pull requests](#tenant-configuration-on-pull-requests)), which these sketches do not.
@@ -246,7 +293,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - run: pip install 'opentide==1.1.0'
+      - run: pip install 'opentide==1.2.0'
       - run: opentide validate --strict
       - run: opentide validate query --platform sentinel --live --changed
 ```
@@ -273,7 +320,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - run: pip install 'opentide==1.1.0'
+      - run: pip install 'opentide==1.2.0'
       - run: opentide deploy --strategy PREVIEW --dry-run   # preview in logs
       - run: opentide deploy --strategy PREVIEW
 ```
@@ -306,7 +353,7 @@ jobs:
         with: { fetch-depth: 0 }
       - uses: actions/setup-python@v7
         with: { python-version: "3.12" }
-      - run: pip install 'opentide==1.1.0'
+      - run: pip install 'opentide==1.2.0'
       - run: opentide deploy --strategy RELEASE --dry-run
       - run: opentide deploy --strategy RELEASE
 ```
@@ -324,6 +371,26 @@ Never commit platform credentials. Inject them as CI secrets and reference them 
 | **Azure** | Pipeline variables / variable groups (secret) → each step's `env:` (`X: $(X)`); a secret variable reaches a script only when the step maps it |
 
 Scope production secrets to a protected environment so PR builds from forks cannot read them.
+
+### OpenID Connect instead of a client secret
+
+A Sentinel or Microsoft Defender tenant can sign in with the job's own OpenID Connect token instead of a stored client secret ([Configuration → Microsoft Entra ID](/docs/usage/configuration/#microsoft-entra-id-a-client-secret-or-openid-connect)). On GitHub the job needs `permissions: id-token: write`, and the tenant sets `auth = "oidc"` with the two variables GitHub gives such a job:
+
+```yaml
+jobs:
+  deploy_production:
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - run: opentide deploy --strategy RELEASE
+        env:
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          # ACTIONS_ID_TOKEN_REQUEST_URL and ACTIONS_ID_TOKEN_REQUEST_TOKEN are set by the runner
+```
+
+The ids are not secrets, so they can be repository variables. `setup ci` does not write `id-token: write` or this mapping yet, so add them to the job; a regenerate rewrites the generated jobs, so apply them again after one, or run the deploy from a job of your own in [the user-owned region](#your-own-jobs-the-user-owned-region). The runner sets the two `ACTIONS_ID_TOKEN_*` variables itself, so the pipeline never maps them from secrets. `setup ci` warns that a tenant names them, and that the job needs `id-token: write`, instead of its "rename the variable" warning for other runner variables. A pull request from a fork gets no token, as it gets no secrets. GitLab CI gives a job an `id_tokens` variable to set `federated_token` from, and Kubernetes a token file for `federated_token_file`.
 
 ## GitLab CI
 
@@ -343,7 +410,7 @@ variables:
 default:
   image: python:3.12
   before_script:
-    - pip install 'opentide==1.1.0'
+    - pip install 'opentide==1.2.0'
 
 validate:
   stage: validate
@@ -381,7 +448,7 @@ steps:
     fetchDepth: 0
   - task: UsePythonVersion@0
     inputs: { versionSpec: '3.12' }
-  - script: pip install 'opentide==1.1.0'
+  - script: pip install 'opentide==1.2.0'
   - script: opentide validate --strict
   - script: opentide validate query --platform sentinel --live --changed
   - script: opentide deploy --strategy RELEASE
@@ -423,7 +490,7 @@ variables:
   - name: OPENTIDE_REPO_ROOT
     value: $(Build.SourcesDirectory)
   - name: OPENTIDE_VERSION
-    value: "1.1.0"
+    value: "1.2.0"
 ```
 
 and its header's `regenerate with` line records the groups (and `--app-token` on GitHub, not the other flags). Regenerating without `--variable-group` keeps the groups the old pipeline links and says so; pass the option again to replace them. Regenerating also removes any stage or job the run does not generate, including one you added by hand; the run names each in a warning.

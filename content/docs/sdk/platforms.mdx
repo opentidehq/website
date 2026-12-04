@@ -3,7 +3,7 @@ title: Platforms API
 description: The built-in platforms, and platform plugins (opentide.plugins) that add a detection platform through the opentide.platforms entry point.
 ---
 
-The thirteen built-in platforms are the Rust core's connectors: the command line, the [Workspace](/docs/sdk/workspace/) and its [tenant operations](/docs/sdk/workspace/#tenant-operations) reach them, and `opentide.Connection.capabilities` says what each can do ([capability matrix](#capability-matrix)). Python adds a platform through a **plugin**.
+The fourteen built-in platforms are the Rust core's connectors: the command line, the [Workspace](/docs/sdk/workspace/) and its [tenant operations](/docs/sdk/workspace/#tenant-operations) reach them, and `opentide.Connection.capabilities` says what each can do ([capability matrix](#capability-matrix)). Python adds a platform through a **plugin**.
 
 The Python platform registry (`Opentide.Platforms`, `opentide.platforms`, the `declare()` entry points of the built-in platforms) is gone with the Python implementation ([#841](https://github.com/opentidehq/opentide/issues/841)).
 
@@ -101,7 +101,7 @@ url = "$ACME_URL"
 token = "$ACME_TOKEN"
 ```
 
-Rules give the platform a block under `configurations.acme`. `opentide validate` checks it with `configuration_model` (or your own `check_configuration`), and reports each problem as a `schema_validation` finding at its line and column in the rule file, its message prefixed with the platform: `acme: Input should be a valid integer`.
+Rules give the platform a block under `configurations.acme`. `opentide validate` checks it with `configuration_model` (or your own `check_configuration`), and reports each problem as a `schema_validation` finding at its line and column in the rule file, its message prefixed with the platform: `acme: expected an integer`.
 
 </Step>
 

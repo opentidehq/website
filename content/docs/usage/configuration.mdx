@@ -21,7 +21,7 @@ You only ever edit **layer 3** — your workspace. You override just the keys yo
 ```
 .opentide/configurations/
 ├── paths.toml              # workspace directory layout
-├── deployment.toml         # statuses + promotion
+├── deployment.toml         # statuses, promotion + the bulk-change guard
 ├── visibility.toml         # what is exposed/deployed
 ├── documentation.toml      # `opentide generate docs` settings
 ├── lint.toml               # `opentide lint` checks and required metadata
@@ -96,6 +96,53 @@ The proxy of a request is, in this order: `--proxy`, `OPENTIDE_PROXY`, the varia
 opentide --proxy http://user:pass@proxy.internal:8080 validate --strict
 ```
 
+### Microsoft Entra ID: a client secret or OpenID Connect
+
+A Sentinel or Microsoft Defender tenant signs in to Entra ID with its app registration, and `auth` chooses how it proves who it is. Both are supported equally; pick the one your pipeline can offer.
+
+| `auth` | The tenant proves itself with | Keys (Sentinel, with `azure_` before each; Defender as written) |
+|--------|-------------------------------|------|
+| `client_secret` (the default) | The app registration's client secret | `client_secret` |
+| `oidc` | An OpenID Connect token an identity provider issues, so no secret is stored (workload identity federation) | exactly one of `federated_token`, `federated_token_file`, or `oidc_request_url` with `oidc_request_token`; `oidc_audience` is optional |
+
+Leave `auth` out and a tenant signs in with its secret, as before. A key of the other choice is an error (`opentide validate` names it), so a tenant never has two credentials in play.
+
+For `auth = "oidc"`, the token comes from where your CI system or platform puts it:
+
+| Key | Where the token is | Typical use |
+|-----|--------------------|-------------|
+| `oidc_request_url` and `oidc_request_token` | GitHub Actions' OIDC endpoint. opentide requests a token from it at every sign-in, for the audience `api://AzureADTokenExchange` unless `oidc_audience` says another | GitHub Actions, set from the job's `ACTIONS_ID_TOKEN_REQUEST_URL` and `ACTIONS_ID_TOKEN_REQUEST_TOKEN`; the job needs `permissions: id-token: write` |
+| `federated_token` | The token itself, in a variable | GitLab CI's `id_tokens`, or any identity provider that hands your job a token |
+| `federated_token_file` | A file that holds the token, read again at every sign-in | Kubernetes workload identity (`AZURE_FEDERATED_TOKEN_FILE`) |
+
+```toml
+# .opentide/configurations/platforms/sentinel.toml, in a GitHub Actions job
+[tenants.setup]
+resource_group = "rg-soc"
+workspace_name = "soc-sentinel"
+workspace_id = "$AZURE_WORKSPACE_ID"
+azure_tenant_id = "$AZURE_TENANT_ID"
+azure_subscription_id = "$AZURE_SUBSCRIPTION_ID"
+azure_client_id = "$AZURE_CLIENT_ID"
+auth = "oidc"
+azure_oidc_request_url = "$ACTIONS_ID_TOKEN_REQUEST_URL"
+azure_oidc_request_token = "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
+```
+
+```toml
+# .opentide/configurations/platforms/microsoft_defender.toml
+[tenants.setup]
+tenant_id = "$AZURE_TENANT_ID"
+client_id = "$AZURE_CLIENT_ID"
+auth = "oidc"
+oidc_request_url = "$ACTIONS_ID_TOKEN_REQUEST_URL"
+oidc_request_token = "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
+```
+
+The identity ids are not secrets. opentide exchanges the token for an access token the same way for every platform, over the tenant's own client (its `ssl` setting, CA bundle and proxy). The GitHub request URL must be `https`, because the request token is sent to it. The access token is kept until shortly before it expires, as with a secret; the OpenID Connect token is requested or read again only when a new access token is needed, so a renewed file is picked up.
+
+On the Entra side, add a **federated credential** to the app registration the tenant names (Entra admin center, the app, *Certificates & secrets*, *Federated credentials*), with the identity provider's issuer, the subject your job presents and the audience `api://AzureADTokenExchange`. For GitHub Actions the issuer is `https://token.actions.githubusercontent.com` and the subject is `repo:<owner>/<repo>:ref:refs/heads/main` for a branch, `repo:<owner>/<repo>:pull_request` for a pull request, or `repo:<owner>/<repo>:environment:<name>` for a job with an `environment:`. A federated credential matches an exact subject, so add one per subject a job can present (Entra's flexible federated credentials can match a claims expression instead; see Microsoft's documentation), and check the token's real `sub` claim before you add them (an organisation can customise it). The app registration needs the same role assignments and API permissions it needs with a secret: nothing about the permissions changes with `auth`. When Entra refuses the token (`AADSTS70025`, for one, means the app has no federated credential), the error says to check the credential's issuer, subject and audience.
+
 ### TLS verification
 
 Each tenant's `ssl` decides whether opentide verifies that tenant's TLS certificate. It defaults to `true`. Set `ssl = false` for a tenant whose certificate your machine does not trust, such as an on-premises Splunk with a self-signed certificate; prefer trusting its CA (see [CI/CD → Behind a proxy or a private CA](/docs/usage/workflows/ci-cd/#behind-a-proxy-or-a-private-ca)) and keeping `ssl = true`. The setting is per tenant and covers every request opentide makes to that tenant, sign-in included (the Entra ID token request for Sentinel and Defender, the OAuth token for CrowdStrike), so one run can reach a cloud tenant with verification and an internal one without.
@@ -113,9 +160,13 @@ token = "$SPLUNK_TOKEN"
 
 `ssl` takes `true` or `false`; from an environment variable, `true`/`false`, `yes`/`no`, `on`/`off` or `1`/`0` in any case. Any other value fails to load and names the tenant. An `ssl = "$VAR"` whose variable is unset fails before the first request, naming the tenant and the variable.
 
+### Timeouts and answer limits
+
+Each request to a tenant has a timeout: 120 seconds, or `--timeout` for `opentide query`, `--check-timeout` for `validate --live`. It waits that long to connect, then that long again for the answer to start, and each read of the answer's body must bring data within it. A request also has an overall deadline: the connect timeout plus four timeouts, 10 minutes by default, 75 minutes with `--timeout 900`. A platform call with a longer timeout of its own (HarfangLab, Graylog, Exabeam) uses that one instead. An answer that keeps sending a little at a time stops at the deadline: the request fails as a timeout (`tenant_timeout`) whose message names the deadline: `… sent no complete answer within 600s`. An answer whose body is larger than 64 MiB fails the request (`tenant_answer_invalid`, `the answer's body (… bytes) is larger than 64 MiB`) before or while it is read, so it never fills the memory. Neither limit has a setting. Under `opentide serve` (the WASI build, where the editor makes the requests), a request ends instead after twice its timeout and 5 seconds, and the 64 MiB cap holds on the body the editor answers with.
+
 ### Retries
 
-Every platform retries a request the same way, and only when sending it twice is safe. A request whose connection could not be made (DNS, refused, the proxy, the connect timeout) never reached the tenant and is sent again whatever its method. A certificate the tenant's TLS settings refuse (untrusted, expired, for another host) is reported at once: it would be refused again. A `GET`, `HEAD`, `OPTIONS`, `PUT` or `DELETE` is also sent again after an HTTP 408, 429, 502, 503 or 504, except Sysdig's `PUT`, which updates a rule with the version the tenant held and is sent once. A request the tenant did not answer within its timeout is not sent again. A `POST` or `PATCH`, which creates rules and starts searches, is sent once: the tenant may have acted on a request its gateway answered with an error, so deploy never creates a rule twice. Up to three retries, waiting 0.5, 1 and 2 seconds, or what a 429 or 503 asks in `Retry-After` (seconds or a date, at most 120 seconds). When the retries run out, the last answer is reported. Bitdefender GravityZone, Exabeam and Google Security Operations wait out their own rate limits instead ([Platforms](/docs/usage/concepts/platforms/)). There is no setting for it.
+Every platform retries a request the same way, and only when sending it twice is safe. A request whose connection could not be made (DNS, refused, the proxy, the connect timeout) never reached the tenant and is sent again whatever its method. A certificate the tenant's TLS settings refuse (untrusted, expired, for another host) is reported at once: it would be refused again. A `GET`, `HEAD`, `OPTIONS`, `PUT` or `DELETE` is also sent again after an HTTP 408, 429, 502, 503 or 504, except Sysdig's `PUT`, which updates a rule with the version the tenant held and is sent once. A request the tenant did not answer within its timeout is not sent again. A `POST` or `PATCH`, which creates rules and starts searches, is sent once: the tenant may have acted on a request its gateway answered with an error, so deploy never creates a rule twice. Up to three retries, waiting 0.5, 1 and 2 seconds, or what a 429 or 503 asks in `Retry-After` (seconds or a date, at most 120 seconds). When the retries run out, the last answer is reported. Bitdefender GravityZone, Exabeam, Google Security Operations and Datadog Cloud SIEM wait out their own rate limits instead ([Platforms](/docs/usage/concepts/platforms/)). Datadog waits the seconds a 429's `X-RateLimit-Reset` gives, three resends at most and never more than 120 seconds; its reads and deletes follow the policy above for connections and gateway errors, and its `POST` and `PUT` (which carries the rule's `version`) are sent once. There is no setting for it.
 
 ## Deployment statuses and strategies
 
@@ -150,7 +201,7 @@ Full field contract: [Deployment spec](/docs/specifications/specs/deployment/).
 
 ### Which tenants a rule reaches
 
-A tenant in a platform file lists the strategies it accepts, `PREVIEW`, `RELEASE`, or both (the default when `strategies` is omitted). `manual = true` keeps a tenant to the rules that name it under their block's `tenants`.
+A tenant in a platform file lists the strategies it accepts, `PREVIEW`, `RELEASE`, or both (the default when `strategies` is omitted). `strategies = "PREVIEW"` means the one strategy, as `strategies = ["PREVIEW"]` does; any other value, or a name that is not `PREVIEW` or `RELEASE`, fails when the configuration loads, naming the file and key. `manual = true` keeps a tenant to the rules that name it under their block's `tenants`.
 
 ```toml
 # .opentide/configurations/platforms/sentinel.toml
@@ -162,6 +213,18 @@ strategies = ["PREVIEW"]
 name = "Primary"
 strategies = ["RELEASE"]
 ```
+
+## Bulk changes
+
+`[deployment]` holds what a deploy does on its own. Today that is one key, `max_changed_rules`: the most rules one deploy may create, update, disable or delete on one tenant. A deploy over it stops before it sends anything, so a migration or reformat that changes every rule file does not reach a tenant unnoticed. The default is 50, and `0` turns the guard off.
+
+```toml
+# .opentide/configurations/deployment.toml
+[deployment]
+max_changed_rules = 50
+```
+
+`opentide deploy --allow-bulk` or `OPENTIDE_ALLOW_BULK=1` goes on anyway, and `--all` is exempt, except for its `--prune` retirements; see [Bulk changes](/docs/cli/deploy/#bulk-changes).
 
 ## Promotion
 

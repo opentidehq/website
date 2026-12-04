@@ -15,17 +15,18 @@ opentide setup mcp --vscode --generic --yes
 | `--vscode` | `.vscode/mcp.json` | `${workspaceFolder}` |
 | `--cursor` | `.cursor/mcp.json` | `${workspaceFolder}` |
 | `--claude-code` | `.mcp.json` | `${CLAUDE_PROJECT_DIR}` |
+| `--claude-desktop` | Claude Desktop's `claude_desktop_config.json` ([below](#claude-desktop)) | the workspace's absolute path |
 | `--generic` | `opentide.mcp.json` | omitted (cwd discovery); an [Agent Plugins](#agent-plugins) `mcp.json` |
 
 ## Minimal config
 
-VS Code workspace MCP (`.vscode/mcp.json`) uses a top-level `servers` object. Cursor, Claude Code, and the generic template use `mcpServers`.
+VS Code workspace MCP (`.vscode/mcp.json`) uses a top-level `servers` object. Cursor, Claude Code, Claude Desktop and the generic template use `mcpServers`.
 
 Repo-root placeholders are **host-specific**. VS Code and Cursor expand `${workspaceFolder}`. Claude Code expands `${CLAUDE_PROJECT_DIR}`. The generic file is copied into arbitrary hosts, so it does not set `OPENTIDE_REPO_ROOT` — the server walks up from cwd to the nearest detection workspace (`get_repo_root`). Set an absolute path when cwd is not inside the detection workspace.
 
 ### VS Code
 
-The opentide VS Code extension (`opentidehq.opentide`) provides the opentide MCP server to VS Code agents itself, with no `.vscode/mcp.json`. Write the file for teammates without the extension. When `.vscode/extensions.json` recommends the extension, `opentide setup mcp --vscode` says so (`extension_mcp`), and `opentide doctor`'s `mcp_config` passes without the file.
+The opentide VS Code extension (`opentide.opentide-vscode`; `opentidehq.opentide` on Open VSX) provides the opentide MCP server to VS Code agents itself, with no `.vscode/mcp.json`. Write the file for teammates without the extension. When `.vscode/extensions.json` recommends `opentide.opentide-vscode`, `opentide setup mcp --vscode` says so (`extension_mcp`), and `opentide doctor`'s `mcp_config` passes without the file.
 
 ```json
 {
@@ -73,6 +74,32 @@ The opentide VS Code extension (`opentidehq.opentide`) provides the opentide MCP
 }
 ```
 
+### Claude Desktop
+
+Claude Desktop's chat does not start an installed plugin's local MCP servers, so the [Agent Plugin](#agent-plugins) does not give it opentide. `opentide setup mcp --claude-desktop` adds the server to Claude Desktop's own configuration, keeping every other server and setting there:
+
+```bash
+opentide setup mcp --claude-desktop --yes --path ~/detections
+```
+
+The file is per user, outside the repository: `~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, `%APPDATA%\Claude\claude_desktop_config.json` on Windows, and `~/.config/Claude/claude_desktop_config.json` (under `XDG_CONFIG_HOME` when it is set) elsewhere. Claude Desktop expands no placeholder and, started from the Dock or the Start menu, does not have the shell's `PATH`, so both paths in the entry are absolute:
+
+```json
+{
+  "mcpServers": {
+    "opentide": {
+      "command": "/Users/me/.local/bin/opentide",
+      "args": ["mcp", "start"],
+      "env": {
+        "OPENTIDE_REPO_ROOT": "/Users/me/detections"
+      }
+    }
+  }
+}
+```
+
+`command` is the `opentide` that ran setup, found as [`setup mcp`](/docs/cli/setup/#claude-desktop) describes. In an existing `opentide` entry, `command`, `args` and `env.OPENTIDE_REPO_ROOT` are replaced and your other fields stay: run setup again from another workspace to point Claude Desktop at that one. Then quit and reopen Claude Desktop. A file that is not a JSON object is left unchanged, with a warning. Details: [`setup mcp`](/docs/cli/setup/#claude-desktop).
+
 ### Generic
 
 ```json
@@ -99,11 +126,11 @@ Set in the MCP host's server environment block when the catalogue is not discove
 | Variable | Required | Purpose |
 |----------|----------|---------|
 | `OPENTIDE_REPO_ROOT` | When cwd is not the detection repo | Detection content repository root |
-| `OPENTIDE_DATA_ROOT` | No | Accepted, and changes nothing in this release: the vocabularies are compiled in |
+| `OPENTIDE_DATA_ROOT` | No | Changes nothing in this release: the vocabularies are compiled in. It must still name a folder: the server refuses to start otherwise (exit `2`, `usage_invalid_value`) |
 | `DEBUG` | No | Verbose logging |
 | `OPENTIDE_FETCH` | No | `stdio` makes the WASI build's server ask its client to make each tenant request; the native server ignores it ([`opentide mcp`](/docs/cli/mcp/#tenant-requests-over-stdio-opentide_fetch)) |
 
-If `OPENTIDE_REPO_ROOT` is unset, `get_repo_root()` walks up from cwd to the nearest directory holding `.opentide/` or `objects/`, without leaving the enclosing git checkout, and falls back to the git top level. See [Repository root resolution](/docs/cli/global-options/#repository-root-resolution). A literal unexpanded token such as `${workspaceFolder}` is treated as a path, not interpolated by the server.
+If `OPENTIDE_REPO_ROOT` is unset, the server walks up from its working directory to the nearest directory holding `.opentide/` or `objects/`, without leaving the enclosing git checkout, and falls back to the git top level. See [Repository root resolution](/docs/cli/global-options/#repository-root-resolution). A literal unexpanded token such as `${workspaceFolder}` is treated as a path, not interpolated by the server.
 
 ### Cursor example
 

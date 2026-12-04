@@ -46,7 +46,7 @@ When run without a subcommand, phases execute in this order:
 
 `generate` writes only into a workspace: when neither `.opentide/` nor `objects/` is in the directory `--repo` names, or the one discovery finds, `opentide generate` and its subcommands (but `extract`) exit `1` with `workspace_not_found`, write nothing, and suggest `opentide setup`, as [`opentide new`](/docs/cli/new/) does.
 
-A freshly scaffolded repository (no objects yet) is a valid generate target. Docs and exports write empty artifacts. Snippet conversion requires the YAML templates from the templates phase and fails if a core or enabled-platform template is missing. Snippet prefixes are `tide-threat`, `tide-objective`, `tide-rule`, and `tide-<platform>` for enabled platforms, with `scope: "yaml,opentide-yaml"` (plain YAML files and the opentide VS Code extension's object files) and tabstops on empty values.
+A freshly scaffolded repository (no objects yet) is a valid generate target. Docs and exports write empty artifacts. Snippet conversion requires the YAML templates from the templates phase and fails if a core or enabled-platform template is missing. Snippet prefixes are `tide-threat`, `tide-objective`, `tide-rule`, and `tide-<platform>` for enabled platforms, with `scope: "yaml,opentide-yaml,opentide-threat,opentide-objective,opentide-rule"` (plain YAML files, and the languages the opentide VS Code extension gives object files) and tabstops on empty values.
 
 ## When a phase fails
 
@@ -116,9 +116,15 @@ opentide generate docs index
 
 ### Changed-object baseline
 
-`--changed` and `generate inflight` resolve the same baseline, in order: the current branch's upstream, then `origin/development`, `origin/main`, `origin/master`, then the local `development`, `main`, `master`. The current branch is never its own baseline. A single-branch repository with no upstream falls back to `HEAD`, so uncommitted and untracked object files still count as changed.
+`--changed` and `generate inflight` resolve the same baseline, in order: the current branch's upstream, then `origin/development`, `origin/main`, `origin/master`, then the local `development`, `main`, `master`. The current branch is never its own baseline. A full single-branch clone with no other baseline falls back to `HEAD`, so uncommitted and untracked object files still count as changed.
 
-Without a git worktree or without a first commit, `generate docs --changed` fails with a structured result (`status: failed`, exit `1`) instead of raising a `CalledProcessError`; `generate inflight` logs a warning and writes no shards.
+`generate docs --changed` fails with a structured result (`status: failed`, exit `1`, an `error` that starts `--changed could not read the git baseline:`) rather than guess which files changed when:
+
+- there is no git worktree, or no first commit;
+- the clone is shallow and does not hold the merge base with the baseline, or holds no ref it can tell is the default branch (`origin/HEAD`, `development`, `main` or `master`, or the branch's upstream when it tracks another branch; `actions/checkout` fetches one commit of one ref by default). The message says to check out the full history: `fetch-depth: 0` on GitHub Actions, `GIT_DEPTH: "0"` on GitLab, `fetchDepth: 0` on Azure Pipelines;
+- git cannot read a baseline commit, tree or file, or an object folder or file in the work tree cannot be read.
+
+`generate inflight` logs a warning and writes no shards instead.
 
 Subcommands `rules`, `objectives`, `threats`, and `index` accept the same `--output` and `--flavor` flags.
 
@@ -311,6 +317,8 @@ opentide generate inflight prune
 ```
 
 The pipelines from `opentide setup ci` run this on every pull request and commit only `.opentide/inflight/` to the default branch, from a worktree of that branch, never the pull request itself.
+
+Outside CI, the changed objects are those of the work tree against the [baseline](#changed-object-baseline) `generate docs --changed` reads, untracked files included, read without the `git` program. Where `generate docs --changed` fails for want of a baseline, `generate inflight` writes no shard and logs `inflight_no_git_baseline` with the reason.
 
 `generate inflight` checks each changed object as `generate docs` reads it. An object that fails its model check (a typo'd date such as `created: 20256-11-06`) fails the run with exit `1`, naming the file, the object's UUID and the first error, and no shard is written. In the pipelines this is the pull or merge request's own `inflight_shards` job, so the invalid object stays out of the default branch's previews.
 
