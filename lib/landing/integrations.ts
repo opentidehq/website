@@ -15,13 +15,6 @@ export type Integration = {
    * spec, taken from the specifications' platform fixtures.
    */
   block: [string, string, string];
-  /**
-   * Where the block's fields are defined when the specifications have no
-   * `platform::<key>::1.0` spec yet: a section of opentide's synced docs (under `content/docs`)
-   * whose example block names the schema. Read only while the spec is missing: once the spec is
-   * synced it is the contract, and this is unused (the test notes it) until removed.
-   */
-  contract?: { page: string; section: string };
 };
 
 export const INTEGRATIONS: Integration[] = [
@@ -160,8 +153,5 @@ export const INTEGRATIONS: Integration[] = [
       'detection: { method: threshold, window: 5m }',
       'cases: [{ condition: failed > 10, severity: high }]',
     ],
-    // opentide 1.2 deploys `platform::datadog::1.0`; its spec is not in the specifications yet,
-    // and until it is opentide's platform page is the contract.
-    contract: { page: 'usage/concepts/platforms.mdx', section: 'Datadog Cloud SIEM' },
   },
 ];
