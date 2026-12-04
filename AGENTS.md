@@ -48,6 +48,17 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
   and the check.
 - The source repositories' PR guards (opentidehq/specifications `.github/workflows/website-sync.yml`,
   and opentide's), so a PR that would be held back fails in that PR.
+- This repository's CI (`upstream` in `.github/workflows/ci.yml`), on every PR with opentide's
+  `development` and the specifications' `main`, so a site change that fails only on the real
+  upstream trees fails in its PR, not in the next sync.
+
+**Derive, never transcribe.** Anything the site shows about an upstream repository (its crates,
+its vocabularies, its pages) is read from the upstream tree by the sync
+(`scripts/lib/crates-derive.mjs`, `scripts/lib/vocab-derive.mjs`) and committed under
+`lib/generated/`; the site keeps only presentation (order, wording) and a fallback for what it
+does not know. Never a hand-kept list and a test that it equals upstream: that test fails the
+sync each time upstream adds or removes something, which is how the site stopped for a week
+at opentide 1.2.0.
 
 **Running it from a source repository's PR guard.** Check out this repository (`main`), put the
 PR's tree at `vendor/<repo>` and the other source at the branch `.gitmodules` names, install,
@@ -58,8 +69,8 @@ and run the script:
   with: { repository: opentidehq/website, ref: main, path: website, submodules: false, persist-credentials: false }
 - uses: actions/checkout@v4          # this PR's tree
   with: { path: website/vendor/specifications, persist-credentials: false }
-- uses: actions/checkout@v4          # the other source; opentide needs only docs/
-  with: { repository: opentidehq/opentide, ref: development, path: website/vendor/opentide, sparse-checkout: docs, persist-credentials: false }
+- uses: actions/checkout@v4          # the other source, the whole tree
+  with: { repository: opentidehq/opentide, ref: development, path: website/vendor/opentide, persist-credentials: false }
 - uses: pnpm/action-setup@v4
   with: { package_json_file: website/package.json }
 - uses: actions/setup-node@v4
@@ -71,8 +82,10 @@ and run the script:
 ```
 
 Each `vendor/<repo>` must be a git checkout (its `HEAD` is stamped into
-`content/docs/.sync-stamp.json` and compared by `check:docs --worktree`). opentide needs only
-`docs/`. Nothing else in the checkout matters: the checks read no gitlink and no network.
+`content/docs/.sync-stamp.json` and compared by `check:docs --worktree`). From opentide the
+site reads `docs/` and each `crates/*/Cargo.toml`; check out the whole tree, not a sparse one, so
+what it reads later is checked too (without `crates/` the committed crate list is kept, and a
+crate change goes unchecked). The checks read no gitlink and no network.
 
 **Changing the checks.** Add or remove a check in `CHECKS` in `scripts/check-upstream.mjs`, and
 in the table above. Never list the checks again anywhere else, in this repository or a guard:
