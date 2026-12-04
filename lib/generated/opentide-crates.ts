@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "92d31f1fcedc2757fcd69a189180b61d3273f647";
+export const CRATES_SOURCE = "a3579329a0e16da027c7f06a21310ee03524d713";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -37,6 +37,7 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-parse", description: "opentide engine component: the language-agnostic parsing toolkit of the pure-Rust parsers (logos token source, event parser, lossless rowan trees). Internal: depend on the opentide crate." },
   { name: "opentide-schema", description: "opentide engine component: the Tide model as Rust code (serde, garde, schemars). Internal: depend on the opentide facade." },
   { name: "opentide-schema-derive", description: "opentide engine component: #[derive(FromNode)], the structural conversion of opentide-schema's models from the YAML node tree. Internal: depend on the opentide facade." },
+  { name: "opentide-spec", description: "opentide engine component: the ghost specifications and lemmas opentide's Verus proofs share (UTF-8 and UTF-16 lengths, splices, sorted spans); a normal build erases them. Internal: depend on the opentide crate." },
   { name: "opentide-spl", description: "opentide engine component: I/O-free SPL engine (parse, catalog, diagnostics). Internal: depend on the opentide crate." },
   { name: "opentide-workspace", description: "opentide engine component: loading a Tide workspace into one shared index (discovery, configuration, parallel parse, invalidation). Internal: depend on the opentide facade." },
   { name: "opentide-yara", description: "opentide engine component: I/O-free YARA engine (YARA-X 1.x) for HarfangLab and Bitdefender. Internal: depend on the opentide crate." },
