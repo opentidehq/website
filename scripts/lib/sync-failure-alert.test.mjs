@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   describeFailure,
+  failureSignature,
   fence,
   LABEL,
   reportFailure,
@@ -70,14 +71,39 @@ test('does not recreate an existing label', async () => {
   assert.ok(!gh.state.calls.includes('POST /repos/o/r/labels'));
 });
 
-test('later failures comment on the open issue, once per run, never a second issue', async () => {
+test('a later failure that is a new one comments on the open issue, once per run, never a second issue', async () => {
   const gh = fakeGithub();
   await reportFailure({ api: gh.api, ...base(1) });
-  assert.equal((await reportFailure({ api: gh.api, ...base(2) })).action, 'commented');
-  assert.equal((await reportFailure({ api: gh.api, ...base(2) })).action, 'skipped'); // retried alert step
-  assert.equal((await reportFailure({ api: gh.api, ...base(3) })).action, 'commented');
+  assert.equal((await reportFailure({ api: gh.api, ...base(2), error: 'bang' })).action, 'commented');
+  assert.equal((await reportFailure({ api: gh.api, ...base(2), error: 'bang' })).action, 'skipped'); // retried alert step
+  assert.equal((await reportFailure({ api: gh.api, ...base(3), stepName: 'Deploy' })).action, 'commented');
   assert.equal(gh.state.issues.length, 1);
   assert.equal(gh.state.comments[1].length, 2);
+});
+
+test('an hourly run that fails the same way adds nothing', async () => {
+  const gh = fakeGithub();
+  await reportFailure({ api: gh.api, ...base(1), error: 'test failed in 3.6ms' });
+  assert.equal((await reportFailure({ api: gh.api, ...base(2), error: 'test failed in 4.1ms' })).action, 'unchanged');
+  assert.equal((await reportFailure({ api: gh.api, ...base(3), error: 'build failed' })).action, 'commented');
+  // Back to the first failure: new again, against the latest report.
+  assert.equal((await reportFailure({ api: gh.api, ...base(4), error: 'test failed in 1ms' })).action, 'commented');
+  assert.equal(gh.state.comments[1].length, 2);
+});
+
+test('a held-back tree is the same failure while the same source fails the same check, whatever its commit', async () => {
+  const held = (next, failed) => [{ source: 'opentide', next, failed }];
+  const one = failureSignature({ stepName: 's', held: held('aaa', 'test') });
+  assert.equal(failureSignature({ stepName: 's', held: held('bbb', 'test') }), one);
+  assert.notEqual(failureSignature({ stepName: 's', held: held('bbb', 'next build') }), one);
+});
+
+test('the report shows what the sync wrote about a held-back tree, as markdown', async () => {
+  const gh = fakeGithub();
+  const details = '## Upstream held back\n\n### opentide@abc: `test` failed\n';
+  await reportFailure({ api: gh.api, ...base(1), error: '', details, held: [{ source: 'opentide', next: 'abc', failed: 'test' }] });
+  assert.match(gh.state.issues[0].body, /### opentide@abc: `test` failed/);
+  assert.doesNotMatch(gh.state.issues[0].body, /No error output/);
 });
 
 test('a re-run of the run that opened the issue does not comment again', async () => {
@@ -134,6 +160,23 @@ test('describeFailure names the failed step and pulls the error from the log', a
     return '##[error]nope';
   };
   assert.deepEqual(await describeFailure({ api, repo, runId: '1', jobName: 'sync' }), { stepName: 'Sync published docs', error: 'nope' });
+});
+
+test('describeFailure reads the failure annotations, which GitHub serves while the job runs', async () => {
+  const api = async (method, path) => {
+    if (path.includes('/jobs?')) return { jobs: [{ id: 7, name: 'sync', steps: [{ name: 'X', conclusion: 'failure' }] }] };
+    if (path.includes('/check-runs/7/annotations')) {
+      return [
+        { annotation_level: 'warning', title: 'w', message: 'ignore me' },
+        { annotation_level: 'failure', title: 'opentide held back', message: 'opentide@abc fails `test`' },
+      ];
+    }
+    throw new Error(`unexpected ${path}`);
+  };
+  assert.deepEqual(await describeFailure({ api, repo, runId: '1', jobName: 'sync' }), {
+    stepName: 'X',
+    error: 'opentide held back: opentide@abc fails `test`',
+  });
 });
 
 test('describeFailure survives unavailable logs', async () => {

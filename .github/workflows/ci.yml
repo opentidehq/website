@@ -106,3 +106,46 @@ jobs:
 
       - name: Verify synced docs compiled as MDX
         run: pnpm verify:docs
+
+  upstream:
+    # What the hourly "Sync docs and deploy" decides with: this change, with opentide's
+    # `development` and the specifications' `main` at vendor/, through the same
+    # `pnpm check:upstream`. A site change that only breaks on the real upstream trees (lint
+    # reaching vendor/, a test that reads them, a hand-kept list) fails here, not in the sync.
+    # The upstream repositories run the same command on their own PRs.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: false
+          persist-credentials: false
+
+      - name: Check out opentidehq/opentide (development) as vendor/opentide
+        uses: actions/checkout@v4
+        with:
+          repository: opentidehq/opentide
+          ref: development
+          path: vendor/opentide
+          persist-credentials: false
+
+      - name: Check out opentidehq/specifications (main) as vendor/specifications
+        uses: actions/checkout@v4
+        with:
+          repository: opentidehq/specifications
+          ref: main
+          path: vendor/specifications
+          persist-credentials: false
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm check:upstream
