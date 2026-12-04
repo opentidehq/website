@@ -16,8 +16,6 @@ function fieldsOf(line: string): string[] {
 
 const specPath = (p: Integration) => join(platformSpecs, `${p.key.replaceAll('_', '-')}-1.0.mdx`);
 
-
-
 test('every integration is a synced platform spec, with its icon in the repo', () => {
   const keys = INTEGRATIONS.map((p) => p.key);
   assert.equal(new Set(keys).size, keys.length, 'a configurations key is listed twice');
