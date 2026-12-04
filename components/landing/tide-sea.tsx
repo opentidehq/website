@@ -38,6 +38,8 @@ const SOURCE = [
   'activity_type:"process-open" AND dest_process_name:"lsass.exe" AND NOT process_name:("MsMpEng.exe", "csrss.exe")',
   // Google Security Operations: YARA-L
   '$e.metadata.event_type = "PROCESS_LAUNCH" and re.regex($e.target.process.file.full_path, `(?i)\\\\rundll32\\.exe$`)',
+  // Datadog Cloud SIEM: a detection rule's log query
+  'source:okta @evt.name:user.session.start @evt.outcome:FAILURE @network.client.geoip.country.iso_code:(-US -CA)',
   // HarfangLab: YARA
   'rule lsass_minidump { strings: $a = "MiniDumpWriteDump" ascii condition: uint16(0) == 0x5A4D and $a }',
   // Splunk: SPL

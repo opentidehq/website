@@ -15,6 +15,12 @@ export type Integration = {
    * spec, taken from the specifications' platform fixtures.
    */
   block: [string, string, string];
+  /**
+   * Where the block's fields are defined when the specifications have no
+   * `platform::<key>::1.0` spec yet: a section of opentide's synced docs (under `content/docs`)
+   * whose example block names the schema. Drop it once the spec is synced.
+   */
+  contract?: { page: string; section: string };
 };
 
 export const INTEGRATIONS: Integration[] = [
@@ -141,5 +147,20 @@ export const INTEGRATIONS: Integration[] = [
     src: '/icons/platforms/google-secops.svg',
     kind: 'mono',
     block: ['run_frequency: LIVE', `events: '$e.metadata.event_type = "PROCESS_LAUNCH"'`, "condition: '$e'"],
+  },
+  {
+    key: 'datadog',
+    name: 'Datadog Cloud SIEM',
+    deploys: 'detection rule',
+    src: '/icons/platforms/datadog.svg',
+    kind: 'color',
+    block: [
+      'queries: [{ name: failed, query: "source:okta @evt.outcome:FAILURE" }]',
+      'detection: { method: threshold, window: 5m }',
+      'cases: [{ condition: failed > 10, severity: high }]',
+    ],
+    // opentide 1.2 deploys `platform::datadog::1.0`; its spec is not in the specifications yet,
+    // and until it is opentide's platform page is the contract.
+    contract: { page: 'usage/concepts/platforms.mdx', section: 'Datadog Cloud SIEM' },
   },
 ];
