@@ -1,3 +1,5 @@
+import { type GeneratedCrate, GENERATED_OPENTIDE_CRATES } from './generated/opentide-crates.ts';
+
 /** The projects the Releases page covers. Order is the switcher's order. */
 /**
  * The language server is not a project here: it ships inside opentide from 1.0.0 (`opentide lsp
@@ -153,39 +155,71 @@ export const OPENTIDE_CRATES_NOTES = {
 } as const;
 
 /**
- * Every crate a release publishes on crates.io, at opentide's version, each with what it is.
- * The facade and the language server first, then the layers under them, then the query
- * languages. `lib/releases.test.ts` checks the list against `vendor/opentide/crates/` when the
- * checkout has it.
+ * Where each crate sits on the page and what it is, in the order the page lists them: the facade
+ * and the language server first, then the layers under them, then the query languages. Only the
+ * order and the wording: which crates exist comes from opentide's manifests
+ * (`lib/generated/opentide-crates.ts`). A crate missing here still shows, after these, with its
+ * manifest's description; one listed here that opentide no longer publishes does not.
  */
-export const OPENTIDE_CRATES: readonly { name: string; role: string }[] = [
-  { name: 'opentide', role: 'Rust SDK (facade); `--features cli` installs the CLI' },
-  { name: 'opentide-lsp', role: 'Language server' },
-  { name: 'opentide-cli', role: 'The `opentide` command' },
-  { name: 'opentide-workspace', role: 'Workspace: load, validate, lint' },
-  { name: 'opentide-schema', role: 'Tide object and configuration models' },
-  { name: 'opentide-schema-derive', role: 'Derive macros for the models' },
-  { name: 'opentide-compile', role: 'Compile rules into platform requests' },
-  { name: 'opentide-connectors', role: 'Platform connectors: deploy and query' },
-  { name: 'opentide-analysis', role: 'Query analysis, hover and completion' },
-  { name: 'opentide-tide', role: 'Tide YAML: index, references' },
-  { name: 'opentide-core', role: 'Shared types: nodes, diagnostics, JSON' },
-  { name: 'opentide-parse', role: 'Parser toolkit' },
-  { name: 'opentide-highlight', role: 'Highlighting spec and grammars' },
-  { name: 'opentide-dataset', role: 'Vendor catalogs: tables, fields' },
-  { name: 'opentide-ecs', role: 'Elastic Common Schema' },
-  { name: 'opentide-kql', role: 'KQL' },
-  { name: 'opentide-spl', role: 'SPL' },
-  { name: 'opentide-esql', role: 'ES|QL' },
-  { name: 'opentide-eql', role: 'EQL' },
-  { name: 'opentide-kuery', role: 'Kibana KQL' },
-  { name: 'opentide-lucene', role: 'Lucene' },
-  { name: 'opentide-cql', role: 'CrowdStrike CQL' },
-  { name: 'opentide-falco', role: 'Falco rules' },
-  { name: 'opentide-yara', role: 'YARA' },
-  { name: 'opentide-yaral', role: 'YARA-L' },
-  { name: 'opentide-exabeam', role: 'Exabeam Query Language' },
+const CRATE_ROLES: readonly (readonly [name: string, role: string])[] = [
+  ['opentide', 'Rust SDK (facade); `--features cli` installs the CLI'],
+  ['opentide-lsp', 'Language server'],
+  ['opentide-cli', 'The `opentide` command'],
+  ['opentide-workspace', 'Workspace: load, validate, lint'],
+  ['opentide-schema', 'Tide object and configuration models'],
+  ['opentide-schema-derive', 'Derive macros for the models'],
+  ['opentide-compile', 'Compile rules into platform requests'],
+  ['opentide-connectors', 'Platform connectors: deploy and query'],
+  ['opentide-analysis', 'Query analysis, hover and completion'],
+  ['opentide-core', 'Shared types: nodes, diagnostics, JSON'],
+  ['opentide-parse', 'Parser toolkit'],
+  ['opentide-highlight', 'Highlighting spec and grammars'],
+  ['opentide-dataset', 'Vendor catalogs: tables, fields'],
+  ['opentide-ecs', 'Elastic Common Schema'],
+  ['opentide-kql', 'KQL'],
+  ['opentide-spl', 'SPL'],
+  ['opentide-esql', 'ES|QL'],
+  ['opentide-eql', 'EQL'],
+  ['opentide-kuery', 'Kibana KQL'],
+  ['opentide-lucene', 'Lucene'],
+  ['opentide-cql', 'CrowdStrike CQL'],
+  ['opentide-falco', 'Falco rules'],
+  ['opentide-yara', 'YARA'],
+  ['opentide-yaral', 'YARA-L'],
+  ['opentide-exabeam', 'Exabeam Query Language'],
+  ['opentide-datadog', 'Datadog search syntax'],
 ];
+
+/**
+ * What a crate is, from its manifest's description when the page has no wording for it:
+ * opentide's engine crates read "opentide engine component: <what>. Internal: depend on …".
+ */
+export function roleFromDescription(description: string): string {
+  const what = description
+    .replace(/^opentide engine component:\s*/i, '')
+    .replace(/\s*Internal:.*$/s, '')
+    .trim()
+    .replace(/\.$/, '');
+  return what ? what[0].toUpperCase() + what.slice(1) : '';
+}
+
+/**
+ * The published crates in page order with their roles: the ones `roles` names in its order,
+ * then the rest by name.
+ */
+export function orderCrates(
+  published: readonly GeneratedCrate[],
+  roles: readonly (readonly [string, string])[] = CRATE_ROLES,
+): { name: string; role: string }[] {
+  const rank = new Map(roles.map(([name], index) => [name, index]));
+  const wording = new Map(roles);
+  return [...published]
+    .sort((a, b) => (rank.get(a.name) ?? Infinity) - (rank.get(b.name) ?? Infinity) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+    .map((crate) => ({ name: crate.name, role: wording.get(crate.name) ?? roleFromDescription(crate.description) }));
+}
+
+/** Every crate a release publishes on crates.io, at opentide's version, each with what it is. */
+export const OPENTIDE_CRATES: readonly { name: string; role: string }[] = orderCrates(GENERATED_OPENTIDE_CRATES);
 
 export function crateVersionUrl(name: string, version: string): string {
   return `https://crates.io/crates/${name}/${version}`;

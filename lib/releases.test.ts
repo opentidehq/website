@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -9,6 +9,7 @@ import {
   PROJECTS,
   nameInSentence,
   opentideArtifacts,
+  orderCrates,
   releaseProject,
   type ReleaseProject,
 } from './release-projects.ts';
@@ -35,6 +36,8 @@ import {
   withEngineNotes,
   type ReleaseNote,
 } from './releases.ts';
+import { GENERATED_OPENTIDE_CRATES } from './generated/opentide-crates.ts';
+import { readPublishedCrates } from '../scripts/lib/crates-derive.mjs';
 
 const fixture = `---
 title: Releases
@@ -823,20 +826,48 @@ test('every artifact links its registry at the version', () => {
   }
 });
 
-test('the crates list is every crate opentide publishes', (t) => {
+test('the crates list is every crate the generated list holds, in page order', () => {
+  assert.deepEqual(
+    OPENTIDE_CRATES.map((crate) => crate.name).sort(),
+    GENERATED_OPENTIDE_CRATES.map((crate) => crate.name).sort(),
+  );
+  assert.equal(OPENTIDE_CRATES[0]?.name, 'opentide');
+  for (const crate of OPENTIDE_CRATES) assert.ok(crate.role, `${crate.name} has a role`);
+});
+
+test('a crate the page has no wording for still shows, after the known ones, with its description', () => {
+  const crates = orderCrates(
+    [
+      { name: 'opentide-zeta', description: 'opentide engine component: I/O-free Zeta engine (Zeta SIEM). Internal: depend on the opentide crate.' },
+      { name: 'opentide-lsp', description: '' },
+      { name: 'opentide', description: '' },
+      { name: 'opentide-alpha', description: '' },
+    ],
+    [
+      ['opentide', 'SDK'],
+      ['opentide-lsp', 'Language server'],
+      ['opentide-retired', 'Gone'],
+    ],
+  );
+  assert.deepEqual(crates, [
+    { name: 'opentide', role: 'SDK' },
+    { name: 'opentide-lsp', role: 'Language server' },
+    { name: 'opentide-alpha', role: '' },
+    { name: 'opentide-zeta', role: 'I/O-free Zeta engine (Zeta SIEM)' },
+  ]);
+});
+
+test('the generated crates list is fresh against vendor/opentide', (t) => {
+  // `pnpm sync:content` regenerates it before the tests run, so this only fails for a submodule
+  // bumped without the sync.
   const crates = join(ROOT, 'vendor/opentide/crates');
   if (!existsSync(crates)) {
     t.skip('vendor/opentide/crates is not checked out');
     return;
   }
-  const published = readdirSync(crates, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && existsSync(join(crates, entry.name, 'Cargo.toml')))
-    .flatMap((entry) => {
-      const manifest = readFileSync(join(crates, entry.name, 'Cargo.toml'), 'utf8');
-      if (/^publish\s*=\s*false/m.test(manifest)) return [];
-      const name = /^\[package\][\s\S]*?^name\s*=\s*"([^"]+)"/m.exec(manifest)?.[1];
-      return name ? [name] : [];
-    })
-    .sort();
-  assert.deepEqual(OPENTIDE_CRATES.map((crate) => crate.name).sort(), published);
+  assert.deepEqual(
+    readPublishedCrates(crates).crates.map((crate) => crate.name),
+    GENERATED_OPENTIDE_CRATES.map((crate) => crate.name),
+    'lib/generated/opentide-crates.ts is stale: run `pnpm sync:content`',
+  );
 });

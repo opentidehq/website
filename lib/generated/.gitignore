@@ -4,3 +4,6 @@
 # `deploy.yml` build with SKIP_SYNC=1 and no submodules checked out, so the artifact has to be in
 # the tree the same way `content/docs/` is. The sync job regenerates and commits it.
 !vocabularies.ts
+# Derived from vendor/opentide/crates by `pnpm sync:content` (scripts/lib/crates-derive.mjs) and
+# committed for the same reason.
+!opentide-crates.ts

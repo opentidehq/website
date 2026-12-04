@@ -140,7 +140,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add vendor/opentide vendor/specifications content/docs content/releases lib/generated/vocabularies.ts
+          git add vendor/opentide vendor/specifications content/docs content/releases lib/generated
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "Documentation already up to date."
@@ -188,8 +188,8 @@ jobs:
           else
             git checkout --force -B sync-push origin/main
             git rm -r --quiet --ignore-unmatch -- content/docs
-            git checkout "$SYNC_COMMIT" -- vendor/opentide vendor/specifications content/docs content/releases lib/generated/vocabularies.ts
-            git add -- vendor/opentide vendor/specifications content/docs content/releases lib/generated/vocabularies.ts
+            git checkout "$SYNC_COMMIT" -- vendor/opentide vendor/specifications content/docs content/releases lib/generated
+            git add -- vendor/opentide vendor/specifications content/docs content/releases lib/generated
             if git diff --cached --quiet; then
               echo "main already has this documentation"
             else
