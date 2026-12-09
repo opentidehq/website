@@ -9,6 +9,7 @@
     "0003-per-key-vocabulary-versioning",
     "0002-vocabulary-versioning",
     "---Draft---",
+    "0025-exclusions-on-every-platform",
     "0024-drift-detection",
     "0023-backtesting-and-alert-budgets",
     "0012-rule-document-shape",
