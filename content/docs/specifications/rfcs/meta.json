@@ -18,6 +18,7 @@
     "0008-rule-reviewed-date",
     "0005-scoped-signal-entities",
     "---Accepted---",
+    "0027-datadog-live-tenant-corrections",
     "0026-typed-tenant-modifiers",
     "0022-datadog-cloud-siem-platform",
     "0021-defender-graph-beta-detection-rules",
