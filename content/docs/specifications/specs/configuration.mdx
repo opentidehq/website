@@ -2,7 +2,7 @@
 title: Configuration and overrides
 description: "opentide merges bundled package configuration with optional client overrides from `.opentide/configurations/`. Deep merge applies at the TOML key level; later layers override earlier ones for scalar and replaced subtrees."
 spec: configuration
-version: "1.0"
+version: "1.1"
 schema_id: null
 status: normative
 supersedes: null
@@ -41,7 +41,7 @@ If bundled config lacks `global`, `paths` is aliased to `global`. If `platforms`
 | `schema.toml` | Yes | Template defaults, vocabulary extensions |
 | `visibility.toml` | Yes | Assets, log sources (each named by its dataset, with optional columns) and external detectors ([visibility.md](/docs/specifications/specs/visibility/)) |
 | `documentation.toml` | Yes | Documentation generation settings |
-| `platforms/*.toml` | Yes | Per-platform connection and behavior |
+| `platforms/*.toml` | Yes | Per-platform connection and behavior, tenants, and [`[[modifiers]]`](/docs/specifications/specs/modifiers/) |
 | `sharing.toml` | Yes | Every sharing integration block (`[[misp]]`), in one file |
 | `sharing/*` | **No** | Not a configuration location. Sharing blocks live in `sharing.toml`. |
 | Vocabulary `.vocab.toml` | **No** | Canonical in `specifications/vocabularies/` |
@@ -63,6 +63,7 @@ Path values in merged configuration MUST resolve to absolute paths, including le
 - [deployment.md](/docs/specifications/specs/deployment/) — `deployment.toml` semantics
 - [specs/vocabularies/format.md](/docs/specifications/specs/vocabularies/format/) — vocabulary extension via `schema.toml`
 - [platforms/index.md](/docs/specifications/specs/platforms/) — platform TOML under `platforms/`
+- [modifiers.md](/docs/specifications/specs/modifiers/) — `[[modifiers]]` in a platform file
 - [sharing.md](/docs/specifications/specs/sharing/) — single-file `sharing.toml`, integration arrays merged by `name`
 - [visibility.md](/docs/specifications/specs/visibility/) — `visibility.toml`, `visibility::1.0`
 
@@ -78,5 +79,6 @@ Platform override pattern: `.opentide/configurations/platforms/sentinel.toml` wi
 
 | Version | Date | Notes |
 |---------|------|-------|
+| 1.1 | 2026-12-10 | A platform file's `[[modifiers]]` follow [modifiers](/docs/specifications/specs/modifiers/) ([RFC 0026](/docs/specifications/rfcs/0026-typed-tenant-modifiers/)). |
 | 1.0 | 2026-09-28 | `sharing.toml` is overridable; its integration arrays (`[[misp]]`) merge by `name`. `sharing/` is not a configuration location. |
 | 1.0 | 2026-06-25 | Initial spec from opentide `core/files.py` |
