@@ -2,7 +2,7 @@
 title: Configuration and overrides
 description: "opentide merges bundled package configuration with optional client overrides from `.opentide/configurations/`. Deep merge applies at the TOML key level; later layers override earlier ones for scalar and replaced subtrees."
 spec: configuration
-version: "1.2"
+version: "1.3"
 schema_id: null
 status: normative
 supersedes: null
@@ -43,6 +43,7 @@ If bundled config lacks `global`, `paths` is aliased to `global`. If `platforms`
 | `documentation.toml` | Yes | Documentation generation settings |
 | `platforms/*.toml` | Yes | Per-platform connection and behavior, tenants, and [`[[modifiers]]`](/docs/specifications/specs/modifiers/) |
 | `drift.toml` | Yes | The drift policy: the direction per object kind, platform, tenant or field ([drift](/docs/specifications/specs/drift/#the-drift-policy), `drift.policy::1.0`) |
+| `backtest.toml` | Yes | Alert budgets: `[backtest]`, `[budget]`, `[[overrides]]` and `[[exceptions]]` ([backtest](/docs/specifications/specs/backtest/#the-budget-file), `backtest.policy::1.0`) |
 | `sharing.toml` | Yes | Every sharing integration block (`[[misp]]`), in one file |
 | `sharing/*` | **No** | Not a configuration location. Sharing blocks live in `sharing.toml`. |
 | Vocabulary `.vocab.toml` | **No** | Canonical in `specifications/vocabularies/` |
@@ -71,6 +72,12 @@ The generated file's header `regenerate with` line records the flags, and a rege
 
 The drift policy, `drift.toml`, is read from `.opentide/configurations/drift.toml` and is merged like any file there. Its keys, and the code `drift_policy_invalid`, are in [drift](/docs/specifications/specs/drift/#the-drift-policy).
 
+### Backtest
+
+The budget file, `backtest.toml`, is read from `.opentide/configurations/backtest.toml`. Its tables merge key by key like any file here; its `[[overrides]]` and `[[exceptions]]` merge entry by entry on `name`: unlike `sharing.toml`'s entries, which merge key by key, an entry whose name an earlier layer has replaces that entry whole, in place, keeping its position, and a new name is appended after the earlier layers' entries. In CI it is read from the trusted configuration. Its keys and codes are in [backtest](/docs/specifications/specs/backtest/#the-budget-file).
+
+A tenant in a platform file may carry `[tenants.backtest]`: `native_jobs` (Datadog) and a credential for backtests that replaces the tenant's `setup` credentials for them alone ([backtest](/docs/specifications/specs/backtest/#safety-and-cost)).
+
 ### Configuration discovery
 
 - Top-level `.toml` files in a configuration directory map to keys by filename (without `.toml`).
@@ -91,10 +98,11 @@ Path values in merged configuration MUST resolve to absolute paths, including le
 - [sharing.md](/docs/specifications/specs/sharing/) — single-file `sharing.toml`, integration arrays merged by `name`
 - [visibility.md](/docs/specifications/specs/visibility/) — `visibility.toml`, `visibility::1.0`
 - [drift.md](/docs/specifications/specs/drift/) — `drift.toml`, `drift.policy::1.0`, and the drift job's options
+- [backtest.md](/docs/specifications/specs/backtest/) — `backtest.toml`, `backtest.policy::1.0`, and `[tenants.backtest]`
 
 ## Defaults & overrides
 
-Package defaults ship in the PyPI wheel (`get_data_root()`). Clients deep-merge overrides from `.opentide/configurations/`. Scalar values replace; nested tables merge recursively; arrays replace. The one exception is `sharing.toml`, whose top-level arrays of tables merge entry by entry on `name` ([sharing.md](/docs/specifications/specs/sharing/)).
+Package defaults ship in the PyPI wheel (`get_data_root()`). Clients deep-merge overrides from `.opentide/configurations/`. Scalar values replace; nested tables merge recursively; arrays replace. The exceptions are `sharing.toml`, whose top-level arrays of tables merge entry by entry on `name` ([sharing.md](/docs/specifications/specs/sharing/)), and `backtest.toml`'s `[[overrides]]` and `[[exceptions]]`, which merge on `name` too, each entry replaced whole ([Backtest](#backtest)).
 
 ## Examples
 
@@ -104,6 +112,7 @@ Platform override pattern: `.opentide/configurations/platforms/sentinel.toml` wi
 
 | Version | Date | Notes |
 |---------|------|-------|
+| 1.3 | 2026-12-13 | `backtest.toml` joins the overridable files; its `[[overrides]]` and `[[exceptions]]` merge by `name`; `[tenants.backtest]` in platform files ([backtest](/docs/specifications/specs/backtest/), [RFC 0023](/docs/specifications/rfcs/0023-backtesting-and-alert-budgets/)). |
 | 1.2 | 2026-12-13 | `drift.toml` joins the overridable files; the pipeline's [drift options](#drift-options) of `opentide setup ci --drift` ([drift](/docs/specifications/specs/drift/), [RFC 0024](/docs/specifications/rfcs/0024-drift-detection/)). |
 | 1.1 | 2026-12-10 | A platform file's `[[modifiers]]` follow [modifiers](/docs/specifications/specs/modifiers/) ([RFC 0026](/docs/specifications/rfcs/0026-typed-tenant-modifiers/)). |
 | 1.0 | 2026-09-28 | `sharing.toml` is overridable; its integration arrays (`[[misp]]`) merge by `name`. `sharing/` is not a configuration location. |
