@@ -2,7 +2,7 @@
 title: Deployment lifecycle
 description: "Defines rule deployment statuses, promotion strategy, proxy settings, and debug configuration. Shipped in bundled `deployment.toml`; clients MAY override via `.opentide/configurations/deployment.toml`."
 spec: deployment
-version: "1.9"
+version: "1.10"
 schema_id: null
 status: normative
 supersedes: null
@@ -183,7 +183,7 @@ When both `proxy_user` and `proxy_password` are present, authenticated proxy is 
 - [platforms/index.md](/docs/specifications/specs/platforms/) — per-platform deployment
 - [deployment-state.md](/docs/specifications/specs/deployment-state/) — vendor-assigned rule ids, deploy decisions, and the production write-back
 - [metaschema-keywords.md](/docs/specifications/specs/metaschema-keywords/) — `tide.config.statuses` keyword
-- [drift.md](/docs/specifications/specs/drift/) — the verdict is this deploy's own unchanged check; fix narrows a deploy
+- [drift.md](/docs/specifications/specs/drift/) — the verdict is the platform's unchanged check, whether the tenant holds what the repository defines; a deploy that skips unchanged writes uses the same function; fix narrows a deploy
 
 ## Defaults & overrides
 
@@ -198,6 +198,7 @@ Default rule status in fixtures: `STAGING` — see [fixtures/valid/rule-1.0.yaml
 | Version | Date | Notes |
 |---------|------|-------|
 | 1.9 | 2026-12-13 | [Narrowed deploys](#narrowed-deploys): a deploy narrowed to the objects a drift fix names, beside `--uuid` and `--file`: a Falco definition entry by its key, a rule's policy membership on one tenant ([drift](/docs/specifications/specs/drift/), [RFC 0024](/docs/specifications/rfcs/0024-drift-detection/)). Additive. |
+| 1.10 | 2026-12-13 | Relationships: drift's verdict is the platform's unchanged check, whether the tenant holds what the repository defines ([drift](/docs/specifications/specs/drift/) 1.3); a deploy that skips unchanged writes skips exactly when that check accepts. |
 | 1.0 | 2026-06-25 | Initial spec from opentide `deployment.toml` |
 | 1.1 | 2026-10-16 | Vendor-assigned rule ids: update, disablement, and deletion on Defender for Endpoint, SentinelOne, and CrowdStrike use the binding in [deployment state](/docs/specifications/specs/deployment-state/); creates require a destination that is not ignored and a run that can persist state; `external_id_missing` is a warning ([RFC 0010](/docs/specifications/rfcs/0010-deployment-external-ids/)). |
 | 1.2 | 2026-10-19 | `opentide deploy` selects only rule files placed directly in the configured rules directory; a rule file in a subfolder is not deployed ([specifications#16](https://github.com/opentidehq/specifications/pull/16)). |
