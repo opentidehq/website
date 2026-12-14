@@ -26,7 +26,7 @@ print(planned.plan, planned.fidelity, planned.window.days, planned.queries)
 
 `plan` is the command's `--plan`: `native` (the vendor's engine replays the rule), `folded` (one query, the simulator assigns rows to runs), `per_run` (one query per run) or `estimate` (a streaming rule, one search and client-side grouping), the fidelity it is expected to reach (`native`, `replayed`, `estimated`), and the `notes` and `warnings` that explain it. `planned.document` holds the whole document.
 
-A platform without a backtest raises `operation_unsupported`; a platform that is not built in, a rule with no block for it, or an invalid window raises `usage_invalid_value`. A part of the backtest that is not filled in yet raises `not_modelled`, never a made-up plan.
+A rule that holds no search (a Google SecOps YARA-L detection) is replayed by the platform's own engine or not at all: it needs `compiled`, or `plan` and `backtest` raise `operation_unsupported` rather than plan an empty estimate. A platform without a backtest raises `operation_unsupported`; a platform that is not built in, a rule with no block for it, or an invalid window raises `usage_invalid_value`. A part of the backtest that is not filled in yet raises `not_modelled`, never a made-up plan.
 
 ## Measure a rule
 
@@ -65,6 +65,10 @@ The SDK never reads `backtest.toml`: budgets, overrides and exceptions are the c
 A Datadog run that fails after it created a historical job on the tenant can leave that job running. The error then names it: `OpentideError.jobs` lists the job names and `job_may_remain` is true (Rust: `Error::Backtest`, whose `jobs` are the names and whose `cause` is the failure; its code and message are the failure's own). Delete the job on the tenant, or it runs on. The names are never in a result's document (backtest 1.4): a run that finishes with a job that may remain reports the note `job_may_remain` in the result, and the command also writes the name to standard error.
 
 A tenant that answers part of the way is a result, never an exception. Errors are `OpentideError` with the facade's codes: `authentication_failed`, `tenant_unreachable`, `tenant_refused` (a query the tenant rejected), `interrupted`, `operation_unsupported`, `usage_invalid_value`.
+
+## In Node.js
+
+`plan(rule, platform, options)` is synchronous and `await connection.backtest(rule, options)` resolves to the result's document, in the command's keys and order. The options are camelCase (`fromDate`, `maxQueriesPerRule`, `budgetDailyMean`), and an `AbortSignal` stops one backtest. See [the TypeScript SDK](/docs/sdk/typescript/#backtest-a-rule).
 
 ## In Rust
 
