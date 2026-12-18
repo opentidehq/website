@@ -1,6 +1,6 @@
 ---
-title: "Microsoft Defender for Endpoint (`platform::defender_for_endpoint::1.0`)"
-description: "`configurations.defender_for_endpoint` is a Microsoft Defender custom detection rule. The detection text is KQL. Query validation is supported. Defender assigns the remote rule id; opentide stores it per tenant in [deployment state](/docs/specifications/specs/deployment-state/) so the next deploy updates that rule."
+title: "Microsoft Defender for Endpoint (platform::defender_for_endpoint::1.0)"
+description: configurations.defender_for_endpoint is a Microsoft Defender custom detection rule. The detection text is KQL. Query validation is supported. Defender assigns the remote rule id; opentide stores it per tenant in deployment state so the next deploy updates that rule.
 spec: platform-defender-for-endpoint
 version: "1.4"
 schema_id: platform::defender_for_endpoint::1.0
@@ -12,7 +12,9 @@ supersedes: null
 **Removed.** opentide 1.0 does not have this platform, and this spec defines no behaviour for it. `configurations.defender_for_endpoint` is an unknown key. The file is kept as a record, as [governance](/docs/specifications/GOVERNANCE/) requires for a withdrawn spec ([RFC 0021](/docs/specifications/rfcs/0021-defender-graph-beta-detection-rules/)).
 </Callout>
 
+## Summary
 
+`configurations.defender_for_endpoint` is a Microsoft Defender custom detection rule. The detection text is KQL. Query validation is supported. Defender assigns the remote rule id; opentide stores it per tenant in [deployment state](/docs/specifications/specs/deployment-state/) so the next deploy updates that rule.
 
 Shared fields are defined in [platforms](/docs/specifications/specs/platforms/#shared-platform-block).
 

@@ -1,12 +1,16 @@
 ---
 title: Visibility
-description: "`visibility.toml` describes what a workspace can see: the assets that produce logs, the log sources that hold them, and the external detectors that already cover parts of the environment. Objective signals name log sources (`signals[].data.logsources`)."
+description: "visibility.toml describes what a workspace can see: the assets that produce logs, the log sources that hold them, and the external detectors that already cover parts of the environment. Objective signals name log sources (signals[].data.logsources)."
 spec: visibility
 version: "1.2"
 schema_id: visibility::1.0
 status: normative
 supersedes: null
 ---
+
+## Summary
+
+`visibility.toml` describes what a workspace can see: the assets that produce logs, the log sources that hold them, and the external detectors that already cover parts of the environment. Objective signals name log sources (`signals[].data.logsources`).
 
 A log source's `name` **is its dataset**: the KQL table for Sentinel and Defender for Endpoint, the sourcetype for Splunk, the index pattern for Elastic. A log source may list the dataset's columns, keyed by column name, and the query checks treat them like the columns of a table they ship.
 

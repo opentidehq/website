@@ -1,12 +1,16 @@
 ---
-title: "HarfangLab (`platform::harfanglab::1.0`)"
-description: "`configurations.harfanglab` is a HarfangLab detection rule of one kind: a Sigma behavioural rule **or** a YARA scan rule, never both. There is no query validator. The HarfangLab rule id is the Tide rule's `metadata.uuid` for both kinds."
+title: "HarfangLab (platform::harfanglab::1.0)"
+description: "configurations.harfanglab is a HarfangLab detection rule of one kind: a Sigma behavioural rule or a YARA scan rule, never both. There is no query validator. The HarfangLab rule id is the Tide rule's metadata.uuid for both kinds."
 spec: platform-harfanglab
 version: "1.9"
 schema_id: platform::harfanglab::1.0
 status: normative
 supersedes: null
 ---
+
+## Summary
+
+`configurations.harfanglab` is a HarfangLab detection rule of one kind: a Sigma behavioural rule **or** a YARA scan rule, never both. There is no query validator. The HarfangLab rule id is the Tide rule's `metadata.uuid` for both kinds.
 
 A YARA block is written either as a whole YARA text (`yara.signature`, a [`YaraSignature`](/docs/specifications/specs/languages/yara-1.0/#yarasignature)) or in the decomposed form (`meta`, `strings`, `condition`, `imports`) that deploy assembles into one rule. Both are checked offline against the [YARA language](/docs/specifications/specs/languages/yara-1.0/) under the [HarfangLab profile](#yara-profile).
 

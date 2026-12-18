@@ -25,6 +25,8 @@ export const RFC_STATUS_ORDER = [
 ];
 
 const HIDDEN_BANNER_LABELS = new Set(['rfc', 'title', 'status']);
+/** `RFC 0033: ` or `RFC 0005 — ` in front of an H1's own words. */
+const RFC_TITLE_PREFIX = /^RFC\s+\d{4}\s*[:\u2014\u2013-]\s*/i;
 const INDEX_PLACEHOLDER = 'RFCINDEXPLACEHOLDER';
 
 export function statusLabel(status) {
@@ -213,10 +215,53 @@ export function rewriteRichText(parts, rewriteHref, fromDir = 'specifications/rf
   );
 }
 
+/** The keys of a leading `---` YAML block that stand in for banner fields, in banner order. */
+const FRONTMATTER_FIELDS = [
+  ['rfc', 'RFC'],
+  ['title', 'Title'],
+  ['status', 'Status'],
+  ['created', 'Created'],
+];
+
+/**
+ * Split a leading YAML frontmatter block off an RFC and read its flat `key: value` lines.
+ * Only scalars are read; `null`, empty values and nested keys are ignored.
+ */
+function splitFrontmatterBlock(markdown) {
+  const match = markdown.match(/^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/);
+  if (!match) return { data: {}, rest: markdown };
+  const data = {};
+  for (const line of match[1].split(/\r?\n/)) {
+    const pair = line.match(/^([A-Za-z_][\w-]*):[ \t]*(.*?)[ \t]*$/);
+    if (!pair) continue;
+    let value = pair[2];
+    const quoted = value.match(/^(["'])(.*)\1$/);
+    if (quoted) value = quoted[2];
+    if (value === '' || value === 'null' || value === '~') continue;
+    data[pair[1].toLowerCase()] = value;
+  }
+  return { data, rest: markdown.slice(match[0].length) };
+}
+
+/**
+ * Join an indented continuation line (a sub-list item or wrapped text) onto the banner field
+ * above it. A value that ends in a colon introduces the list, so the first item follows it
+ * with a space; later items are separated by `; `.
+ */
+function appendContinuation(value, line) {
+  const item = /^\s+[-*+]\s+/.test(line);
+  const text = line.replace(/^\s+(?:[-*+]\s+)?/, '').trim();
+  if (!text) return value;
+  if (!value) return text;
+  return `${value}${item && !/[:;]$/.test(value) ? '; ' : ' '}${text}`;
+}
+
 export function splitRfcDocument(markdown) {
-  const h1Match = markdown.match(/^#\s+(.+)\r?\n?/);
-  const h1 = h1Match?.[1]?.trim() ?? 'RFC';
-  let rest = h1Match ? markdown.slice(h1Match[0].length) : markdown;
+  const { data, rest: afterFrontmatter } = splitFrontmatterBlock(markdown);
+  const unfenced = afterFrontmatter.replace(/^(?:[ \t]*\r?\n)+/, '');
+  const h1Match = unfenced.match(/^#\s+(.+)\r?\n?/);
+  const h1 = h1Match?.[1]?.trim() ?? data.title ?? 'RFC';
+  let rest = h1Match ? unfenced.slice(h1Match[0].length) : unfenced;
   rest = rest.replace(/^\r?\n+/, '');
   const lines = rest.split(/\r?\n/);
   const fields = [];
@@ -231,12 +276,23 @@ export function splitRfcDocument(markdown) {
       break;
     }
     const match = line.match(/^- \*\*([^*]+):\*\*\s*(.*)$/);
-    if (!match) break;
-    fields.push({ label: match[1].trim(), value: match[2].trim() });
+    if (match) {
+      fields.push({ label: match[1].trim(), value: match[2].trim() });
+    } else if (fields.length > 0 && /^\s+\S/.test(line)) {
+      const last = fields[fields.length - 1];
+      last.value = appendContinuation(last.value, line);
+    } else {
+      break;
+    }
     index += 1;
   }
+  // The bullet header wins; frontmatter fills in only the fields it lacks.
+  const present = new Set(fields.map((field) => field.label.toLowerCase()));
+  const fallback = FRONTMATTER_FIELDS.filter(([key, label]) => data[key] && !present.has(label.toLowerCase())).map(
+    ([key, label]) => ({ label, value: data[key] }),
+  );
   const body = lines.slice(index).join('\n').replace(/^\n+/, '');
-  return { h1, fields, body, rest };
+  return { h1, fields: [...fallback, ...fields], body, rest };
 }
 
 function fieldValue(fields, label) {
@@ -245,12 +301,34 @@ function fieldValue(fields, label) {
 
 function summaryParagraph(body) {
   const match = body.match(/^##\s+Summary[^\n]*\n+([\s\S]*)$/m);
-  const chunk = match ? (match[1].split(/\n## |\n# /)[0] ?? '') : body;
+  const chunk = match ? (match[1].split(/(?:^|\n)#{1,2} /)[0] ?? '') : body;
   const paragraph = chunk
     .split(/\n{2,}/)
     .map((part) => part.trim())
     .find((part) => part && !part.startsWith('#') && !part.startsWith('|') && !part.startsWith('-') && !part.startsWith('>'));
   return paragraph ?? '';
+}
+
+/**
+ * The first item of the Summary section's list, for an RFC whose Summary is a list and has no
+ * paragraph. The bold label that leads an item (`**Platform and contract.**`) is not prose.
+ */
+function summaryListItem(body) {
+  const match = body.match(/^##\s+Summary[^\n]*\n+([\s\S]*)$/m);
+  if (!match) return '';
+  const chunk = match[1].split(/(?:^|\n)#{1,2} /)[0] ?? '';
+  const item = [];
+  for (const line of chunk.split('\n')) {
+    if (item.length === 0) {
+      const bullet = line.match(/^\s*(?:[-*+]|\d+[.)])\s+(.*)$/);
+      if (bullet) item.push(bullet[1] ?? '');
+    } else if (line.trim() === '' || /^\s*(?:[-*+]|\d+[.)])\s/.test(line)) {
+      break;
+    } else {
+      item.push(line.trim());
+    }
+  }
+  return item.join(' ').replace(/^\*\*[^*]+\*\*[\s:.\u2014-]*/, '').trim();
 }
 
 export function parseRfcFile(filename, markdown, rewriteHref) {
@@ -260,13 +338,12 @@ export function parseRfcFile(filename, markdown, rewriteHref) {
   const split = splitRfcDocument(markdown);
   const statusRaw = (fieldValue(split.fields, 'status') ?? 'draft').trim().toLowerCase();
   const status = isTemplate ? 'template' : statusRaw.split(/\s+/)[0] ?? 'draft';
-  const shortTitle = fieldValue(split.fields, 'title');
-  const title = isTemplate ? 'RFC template' : split.h1;
+  const shortTitle = plainText(fieldValue(split.fields, 'title') ?? '');
+  const title = isTemplate ? 'RFC template' : plainText(split.h1) || 'RFC';
   const body = isTemplate ? split.rest.replace(/^\n+/, '') : split.body;
-  const summarySource = summaryParagraph(body);
   const description = isTemplate
     ? 'Starting point for a new proposal. Not a live RFC.'
-    : rfcDescription(summarySource) || `RFC ${number}`;
+    : rfcDescription(summaryParagraph(body)) || rfcDescription(summaryListItem(body)) || `RFC ${number}`;
   const bannerFields = isTemplate
     ? []
     : split.fields
@@ -283,7 +360,7 @@ export function parseRfcFile(filename, markdown, rewriteHref) {
     isTemplate,
     status,
     title,
-    shortTitle: shortTitle?.trim() || title.replace(/^RFC\s+\d{4}:\s*/i, '').trim() || title,
+    shortTitle: shortTitle || title.replace(RFC_TITLE_PREFIX, '').trim() || title,
     description,
     summary: description,
     body,
@@ -353,7 +430,7 @@ export function mergeRfcCatalog(models, readmeRows) {
     entries.push({
       number: row.number,
       slug: null,
-      title: row.title,
+      title: plainText(row.title),
       status: row.status,
       summary: 'Reserved in the RFC index. The proposal file is not in the repository yet.',
       href: reservedHref(row.href),

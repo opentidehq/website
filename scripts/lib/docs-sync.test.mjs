@@ -267,6 +267,44 @@ test('extractTitleAndDescription prefers the summary paragraph', () => {
   assert.equal(parsed.description, 'First sentence.');
 });
 
+test('extractTitleAndDescription writes plain text, never inline markdown', () => {
+  const parsed = extractTitleAndDescription(
+    '# Splunk search macros (`[[macros]]` of `splunk.toml`)\n\n## Summary\n\nThe **search macros** of [Splunk](https://splunk.com) are `[[macros]]` tables, _not_ saved searches.\n\n## Next\n',
+  );
+  assert.equal(parsed.title, 'Splunk search macros ([[macros]] of splunk.toml)');
+  assert.equal(
+    parsed.description,
+    'The search macros of Splunk are [[macros]] tables, not saved searches.',
+  );
+  const lead = extractTitleAndDescription('# `platform::x::1.0`\n\nA **lead** with `code`.\n');
+  assert.equal(lead.title, 'platform::x::1.0');
+  assert.equal(lead.description, 'A lead with code.');
+  const list = extractTitleAndDescription('# T\n\n## Summary\n\n- **Label.** The `first` item.\n- Second.\n');
+  assert.equal(list.description, 'Label. The first item.');
+});
+
+test('extractTitleAndDescription clips a long description at a word, in plain text', () => {
+  const long = `A **${'word '.repeat(100)}**`;
+  const { description } = extractTitleAndDescription(`# T\n\n${long}\n`);
+  assert.equal(description.length <= 321, true);
+  assert.equal(description.includes('*'), false);
+  assert.equal(description.endsWith('…'), true);
+});
+
+test('transformSpecFrontmatter publishes a plain title that YAML reads as a string', () => {
+  const out = transformSpecFrontmatter(
+    '# `[[macros]]` of `splunk.toml`\n\n## Summary\n\n**Macros** in `splunk.toml`.\n',
+    'specifications/specs/x.mdx',
+  );
+  assert.match(out, /^---\ntitle: "\[\[macros\]\] of splunk\.toml"\ndescription: Macros in splunk\.toml\.\n---/);
+});
+
+test('yamlValue quotes a value that starts with a YAML indicator', () => {
+  assert.equal(yamlValue('[[macros]] of x'), '"[[macros]] of x"');
+  assert.equal(yamlValue('*emphasis'), '"*emphasis"');
+  assert.equal(yamlValue('a [b]'), 'a [b]');
+});
+
 test('stripLeadingH1 removes a body heading that duplicates frontmatter', () => {
   const out = stripLeadingH1('---\ntitle: Hello\n---\n\n# Hello\n\nBody.\n');
   assert.equal(out.includes('# Hello'), false);
