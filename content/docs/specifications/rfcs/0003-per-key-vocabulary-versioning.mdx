@@ -1,11 +1,11 @@
 ---
 title: "RFC 0003: Per-key vocabulary versioning and schema pins"
 description: "This RFC replaces file-level vocabulary versioning with per-key lifecycle metadata on each [[keys]] entry."
-status: proposed
+status: accepted
 rfc: "0003"
 ---
 
-<RfcBanner entry={"{\"number\":\"0003\",\"status\":\"proposed\",\"note\":null,\"fields\":[{\"label\":\"Created\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-06-26\"}]},{\"label\":\"Supersedes\",\"parts\":[{\"kind\":\"text\",\"text\":\"file-level vocabulary version semantics proposed in \"},{\"kind\":\"link\",\"text\":\"RFC 0002\",\"href\":\"/docs/specifications/rfcs/0002-vocabulary-versioning/\"},{\"kind\":\"text\",\"text\":\" and \"},{\"kind\":\"link\",\"text\":\"PR #2\",\"href\":\"https://github.com/opentidehq/specifications/pull/2\"}]}]}"} />
+<RfcBanner entry={"{\"number\":\"0003\",\"status\":\"accepted\",\"note\":null,\"fields\":[{\"label\":\"Created\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-06-26\"}]},{\"label\":\"Accepted\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-12-18. Normative since 2026-06-26 in \"},{\"kind\":\"link\",\"text\":\"specs/vocabularies/format.md\",\"href\":\"/docs/specifications/specs/vocabularies/format/\"},{\"kind\":\"text\",\"text\":\" 1.1 and \"},{\"kind\":\"link\",\"text\":\"specs/metaschema-keywords.md\",\"href\":\"/docs/specifications/specs/metaschema-keywords/\"},{\"kind\":\"text\",\"text\":\" 1.1, with schemas/pins/; implemented in opentide (crates/opentide-schema/src/vocab/, \"},{\"kind\":\"link\",\"text\":\"opentidehq/opentide#812\",\"href\":\"https://github.com/opentidehq/opentide/issues/812\"},{\"kind\":\"text\",\"text\":\").\"}]},{\"label\":\"Supersedes\",\"parts\":[{\"kind\":\"text\",\"text\":\"file-level vocabulary version semantics proposed in \"},{\"kind\":\"link\",\"text\":\"RFC 0002\",\"href\":\"/docs/specifications/rfcs/0002-vocabulary-versioning/\"},{\"kind\":\"text\",\"text\":\" and \"},{\"kind\":\"link\",\"text\":\"PR #2\",\"href\":\"https://github.com/opentidehq/specifications/pull/2\"}]}]}"} />
 
 ## Summary
 
@@ -103,7 +103,7 @@ Pin tables live in **one TOML file per object family**, with a **section per sch
 - Section header = full `metadata.schema` identifier (quoted because of `::`).
 - Keys = dot-paths to vocab-constrained fields (same paths used in metaschema / validation walk).
 - Values = versioned vocabulary contract identifiers (`field::M.m`).
-- A section MAY declare `extends = "threat::1.0"` and list overrides only; if omitted, every pin is explicit.
+- A section MAY declare `extends = "threat::1.0"` and list overrides only; if omitted, every pin is explicit. (Not adopted: v1 pins are explicit tables only; see [Unresolved questions](#unresolved-questions).)
 
 Object spec markdown files SHOULD link to the pin file anchor (e.g. `schemas/pins/threat.toml#threat::1.0`) as the machine-readable source of truth.
 
@@ -154,7 +154,7 @@ One-time backfill: `version = "1.0"` on all existing `[[keys]]` entries. All cur
 
 - Contract bump policy for bulk STIX imports (`att&ck`, `actors`).
 - Sunset policy for unversioned `tide.vocab` references.
-- Whether pin sections should support `extends` in v1 or require explicit tables.
+- Whether pin sections should support `extends` in v1 or require explicit tables. Resolved: v1 pins are explicit tables only; `extends` is not implemented.
 
 ## References
 

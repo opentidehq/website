@@ -1,11 +1,11 @@
 ---
 title: "RFC 0008: Optional review date on detection rules"
 description: "Add an optional metadata.reviewed timestamp so a consumer can list detection rules (MDR) that have no recorded review, or whose last review is older than a chosen window."
-status: draft
+status: accepted
 rfc: "0008"
 ---
 
-<RfcBanner entry={"{\"number\":\"0008\",\"status\":\"draft\",\"note\":null,\"fields\":[{\"label\":\"Author\",\"parts\":[{\"kind\":\"text\",\"text\":\"opentide\"}]},{\"label\":\"Created\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-09-30\"}]},{\"label\":\"Issue\",\"parts\":[{\"kind\":\"link\",\"text\":\"#28\",\"href\":\"https://github.com/opentidehq/specifications/issues/28\"}]},{\"label\":\"PR\",\"parts\":[{\"kind\":\"link\",\"text\":\"#29\",\"href\":\"https://github.com/opentidehq/specifications/pull/29\"}]}]}"} />
+<RfcBanner entry={"{\"number\":\"0008\",\"status\":\"accepted\",\"note\":null,\"fields\":[{\"label\":\"Author\",\"parts\":[{\"kind\":\"text\",\"text\":\"opentide\"}]},{\"label\":\"Created\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-09-30\"}]},{\"label\":\"Accepted\",\"parts\":[{\"kind\":\"text\",\"text\":\"2026-12-18. The normative text is \"},{\"kind\":\"link\",\"text\":\"specs/objects/rule-1.1.md\",\"href\":\"/docs/specifications/specs/objects/rule-1.1/\"},{\"kind\":\"text\",\"text\":\" and \"},{\"kind\":\"link\",\"text\":\"specs/metadata.md\",\"href\":\"/docs/specifications/specs/metadata/\"},{\"kind\":\"text\",\"text\":\" 1.2. Implemented in opentide 0.9.0 (\"},{\"kind\":\"link\",\"text\":\"opentide#437\",\"href\":\"https://github.com/opentidehq/opentide/issues/437\"},{\"kind\":\"text\",\"text\":\").\"}]},{\"label\":\"Issue\",\"parts\":[{\"kind\":\"link\",\"text\":\"#28\",\"href\":\"https://github.com/opentidehq/specifications/issues/28\"}]},{\"label\":\"PR\",\"parts\":[{\"kind\":\"link\",\"text\":\"#29\",\"href\":\"https://github.com/opentidehq/specifications/pull/29\"}]}]}"} />
 
 ## Summary
 
@@ -72,7 +72,7 @@ Evaluated at instant `T`, for a positive duration `W` supplied by the consumer, 
 
 ### Normative changes
 
-This PR lands the following. The RFC stays `draft` until review accepts it.
+This PR landed the following. The RFC stayed `draft` until review accepted it.
 
 | Path | Action |
 |------|--------|
@@ -109,7 +109,7 @@ No change to `vocabularies/`, threat, objective, deployment statuses, platform s
 
 ## Unresolved questions
 
-- The opentide command that prints unreviewed rules (name, flags, default window) is an implementation issue in [opentidehq/opentide](https://github.com/opentidehq/opentide), opened after this RFC is accepted.
+- The opentide command that prints unreviewed rules (name, flags, default window) is an implementation issue in [opentidehq/opentide](https://github.com/opentidehq/opentide), opened after this RFC is accepted. Resolved: `opentide rules unreviewed --older-than <window>` (opentide 0.9.0).
 - Whether a later revision should record the reviewer separately from `author`. Not required to answer the staleness query.
 
 ## References
