@@ -33,7 +33,7 @@ export type GeneratedVocabulary = {
 export const VOCABULARY_SOURCE = {
   repo: "opentidehq/specifications",
   directory: "vocabularies",
-  sha: "cd1514de5ea4cfb401c851e373a49ac88e7d7a3e",
+  sha: "b2867e312c97e21abec346c93c5b77a3a13a2573",
 } as const;
 
 /** Integrity problems found in the specification while deriving. */
@@ -129,10 +129,10 @@ export const GENERATED_VOCABULARIES: readonly GeneratedVocabulary[] = [
     valueKey: "name",
     staged: true,
     stages: ["sequence","atomicity","support"],
-    keyCount: 7,
+    keyCount: 8,
     valueCount: 7,
     samples: [
-      { value: "sequence::preceeds", label: "preceeds" },
+      { value: "sequence::precedes", label: "precedes" },
       { value: "sequence::succeeds", label: "succeeds" },
       { value: "atomicity::implemented", label: "implemented" },
       { value: "support::enabled", label: "enabled" },
