@@ -115,6 +115,115 @@ One paragraph overview.
   assert.equal(mdx.includes('status: template'), true);
 });
 
+const FRONTMATTER_RFC = `---
+rfc: 0009
+title: A machine-readable vocabulary contract
+status: draft
+created: 2026-10-14
+supersedes: null
+---
+
+# RFC 0009 — A machine-readable \`vocabulary\` contract
+
+## Summary
+
+The contract is one file.
+`;
+
+test('an RFC with YAML frontmatter keeps its title, status and date out of the body', () => {
+  const model = parseRfcFile('0009-x.md', FRONTMATTER_RFC, rewriteHref);
+  assert.equal(model.title, 'RFC 0009 — A machine-readable vocabulary contract');
+  assert.equal(model.shortTitle, 'A machine-readable vocabulary contract');
+  assert.equal(model.status, 'draft');
+  assert.equal(model.body.includes('rfc: 0009'), false);
+  assert.equal(model.body.startsWith('## Summary'), true);
+  assert.deepEqual(
+    model.banner.fields.map((field) => [field.label, field.parts.map((part) => part.text).join('')]),
+    [['Created', '2026-10-14']],
+  );
+  const mdx = renderRfcDocument(model);
+  assert.equal(mdx.includes('rfc: 0009\ntitle'), false);
+  assert.match(mdx, /^---\ntitle: "RFC 0009 — A machine-readable vocabulary contract"\n/);
+});
+
+test('frontmatter status wins over nothing, and the bullet header wins over frontmatter', () => {
+  const accepted = parseRfcFile('0005-x.md', FRONTMATTER_RFC.replace('status: draft', 'status: accepted'), rewriteHref);
+  assert.equal(accepted.status, 'accepted');
+  const both = parseRfcFile(
+    '0005-x.md',
+    `---\nrfc: 0005\ntitle: From frontmatter\nstatus: draft\ncreated: 2026-01-01\n---\n\n# RFC 0005: Heading\n\n- **Title:** From bullets\n- **Status:** accepted\n- **Created:** 2026-02-02\n\n## Summary\n\nText.\n`,
+    rewriteHref,
+  );
+  assert.equal(both.status, 'accepted');
+  assert.equal(both.shortTitle, 'From bullets');
+  assert.deepEqual(both.banner.fields.map((field) => field.label), ['Created']);
+  assert.equal(both.banner.fields[0].parts[0].text, '2026-02-02');
+});
+
+test('an RFC without an H1 takes its title from the frontmatter', () => {
+  const model = parseRfcFile('0005-x.md', '---\nrfc: 0005\ntitle: "Quoted: title"\nstatus: accepted\n---\n\n## Summary\n\nText.\n', rewriteHref);
+  assert.equal(model.title, 'Quoted: title');
+  assert.equal(model.status, 'accepted');
+});
+
+test('titles are plain text: no backticks in the page title, the card or a reserved row', () => {
+  const model = parseRfcFile(
+    '0033-x.md',
+    '# RFC 0033: Splunk macros of `platforms/splunk.toml`\n\n- **RFC:** 0033\n- **Title:** Splunk macros: **deployed**, as `[[macros]]` of [`splunk.toml`](../x.md)\n- **Status:** draft\n\n## Summary\n\nText.\n',
+    rewriteHref,
+  );
+  assert.equal(model.title, 'RFC 0033: Splunk macros of platforms/splunk.toml');
+  assert.equal(model.shortTitle, 'Splunk macros: deployed, as [[macros]] of splunk.toml');
+  const [reserved] = mergeRfcCatalog([], parseReadmeIndex('| [0040](0040-x.md) | The `x` kind | Draft |\n'));
+  assert.equal(reserved.title, 'The x kind');
+  const noTitleField = parseRfcFile('0034-x.md', '# RFC 0034 — About `y`\n\n- **Status:** draft\n\n## Summary\n\nT.\n', rewriteHref);
+  assert.equal(noTitleField.shortTitle, 'About y');
+});
+
+test('a Summary that is only a list describes the RFC by its first item', () => {
+  const model = parseRfcFile(
+    '0033-x.md',
+    '# RFC 0033: T\n\n- **Status:** draft\n\n## Summary\n\n- **Platform and contract.** `splunk` (Splunk), unchanged block `platform::splunk::1.0`.\n  The macros are configuration.\n- **Identity.** Second item.\n\n## Motivation\n\nWhy.\n',
+    rewriteHref,
+  );
+  assert.equal(
+    model.description,
+    'splunk (Splunk), unchanged block platform::splunk::1.0. The macros are configuration.',
+  );
+  assert.equal(model.summary, model.description);
+});
+
+test('an RFC with no Summary text still falls back to its number', () => {
+  const none = parseRfcFile('0033-x.md', '# RFC 0033: T\n\n- **Status:** draft\n\n## Summary\n\n## Motivation\n\n- A bullet outside the summary.\n', rewriteHref);
+  assert.equal(none.description, 'RFC 0033');
+});
+
+test('an indented sub-list belongs to the banner field above it', () => {
+  const model = parseRfcFile(
+    '0012-x.md',
+    `# RFC 0012: Rules
+
+- **RFC:** 0012
+- **Status:** draft (revision 6)
+- **Revised:** 2026-11-27. It now covers:
+  - an identity-only root
+  - one \`rule\` block
+    wrapped onto a second line
+- **Issue:** [opentidehq/specifications#24](https://github.com/opentidehq/specifications/issues/24)
+
+## Summary
+
+Text.
+`,
+    rewriteHref,
+  );
+  const text = (label) =>
+    model.banner.fields.find((field) => field.label === label)?.parts.map((part) => part.text).join('');
+  assert.equal(text('Revised'), '2026-11-27. It now covers: an identity-only root; one rule block wrapped onto a second line');
+  assert.deepEqual(model.banner.fields.map((field) => field.label), ['Revised', 'Issue']);
+  assert.equal(model.body.startsWith('## Summary'), true);
+});
+
 test('readme index keeps reserved numbers that have no file', () => {
   const readme = `# RFCs
 

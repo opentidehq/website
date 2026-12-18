@@ -94,9 +94,8 @@ export function dedent(text: string): string {
   return lines.map((l) => l.slice(Number.isFinite(indent) ? indent : 0)).join('\n');
 }
 
-/** Set a dotted path on an object (`alert.severity`), creating the objects on the way. */
-function setPath(target: Obj, path: string, value: unknown) {
-  const keys = path.split('.');
+/** Set a path (`['alert', 'severity']`) on an object, creating the objects on the way. */
+function setPath(target: Obj, keys: string[], value: unknown) {
   let at = target;
   for (const key of keys.slice(0, -1)) {
     if (!isObj(at[key])) at[key] = {};
@@ -105,7 +104,22 @@ function setPath(target: Obj, path: string, value: unknown) {
   at[keys[keys.length - 1]] = value;
 }
 
-type Platform = { tenants: { name: string; strategies: string[] }[]; modifiers: { name: string; conditions: Obj; modifications: Obj }[] };
+/** The typed tables of a `[[modifiers]]` entry, in the order the file gives them. */
+const MODIFIER_OPS = ['set', 'fill', 'prefix', 'suffix', 'unset'] as const;
+
+/** One edit: a path into the platform block (`['alert', 'title']`, `['advanced', 'dispatch.latest_time']`) and its operation. */
+type Edit = { op: (typeof MODIFIER_OPS)[number]; path: string[]; value: unknown };
+
+type Platform = { tenants: { name: string; strategies: string[] }[]; modifiers: { name: string; conditions: Obj; edits: Edit[] }[] };
+
+/** A modifier's edits, table by table in file order. A table's nesting is the path: `advanced."a.b"` is `['advanced', 'a.b']`. */
+function readEdits(modifier: Obj): Edit[] {
+  return Object.keys(modifier).flatMap((op) => {
+    const table = modifier[op];
+    if (!(MODIFIER_OPS as readonly string[]).includes(op) || !isObj(table)) return [];
+    return flatten(table).map(([path, value]) => ({ op: op as Edit['op'], path, value }));
+  });
+}
 
 function readPlatform(toml: string | undefined): Platform {
   if (!toml) return { tenants: [], modifiers: [] };
@@ -120,7 +134,7 @@ function readPlatform(toml: string | undefined): Platform {
         .map((m) => ({
           name: str(m.name, 'modifier'),
           conditions: isObj(m.conditions) ? m.conditions : {},
-          modifications: isObj(m.modifications) ? m.modifications : {},
+          edits: readEdits(m),
         })),
     };
   } catch {
@@ -138,26 +152,41 @@ function tenantsFor(platform: Platform, strategy: Strategy, fallback: string): s
   return hit.length ? hit.map((t) => t.name) : platform.tenants.length ? [] : [fallback];
 }
 
-/** Modifiers whose conditions hold for this block: `default`, or its status. */
-function matchModifiers(platform: Platform, status: string, kind: 'default' | 'status') {
+/** Modifiers whose guard holds for this block (`default = true`, or its status is listed), in file order. */
+function matchModifiers(platform: Platform, status: string) {
   return platform.modifiers.filter((m) => {
-    if (kind === 'default') return m.conditions.default === true;
-    const statuses = list(m.conditions.status).map((s) => str(s).toUpperCase());
-    return statuses.includes(status.toUpperCase());
+    if (m.conditions.default === true) return true;
+    return list(m.conditions.status).some((s) => str(s).toUpperCase() === status.toUpperCase());
   });
 }
 
-/** `prefix::[STAGING] ` prepends, `suffix::…` appends, anything else replaces. */
-function applyModification(current: unknown, value: unknown): unknown {
-  if (typeof value === 'string') {
-    if (value.startsWith('prefix::')) return `${value.slice(8)}${str(current)}`;
-    if (value.startsWith('suffix::')) return `${str(current)}${value.slice(8)}`;
+/** What one edit does to a field's current value; `undefined` removes the field. A value is written as given: no string is an operator. */
+function applyEdit(op: Edit['op'], current: unknown, value: unknown): unknown {
+  const empty = current === undefined || current === null;
+  switch (op) {
+    case 'set':
+      return value;
+    case 'fill':
+      return empty ? value : current;
+    case 'prefix':
+      return `${str(value)}${str(current)}`;
+    case 'suffix':
+      return `${str(current)}${str(value)}`;
+    case 'unset':
+      return undefined;
   }
-  return value;
 }
 
-function getPath(source: Obj, path: string): unknown {
-  return path.split('.').reduce<unknown>((at, key) => (isObj(at) ? at[key] : undefined), source);
+function getPath(source: Obj, path: string[]): unknown {
+  return path.reduce<unknown>((at, key) => (isObj(at) ? at[key] : undefined), source);
+}
+
+function applyEditTo(target: Obj, edit: Edit) {
+  const next = applyEdit(edit.op, getPath(target, edit.path), edit.value);
+  if (next === undefined) {
+    const parent = getPath(target, edit.path.slice(0, -1));
+    if (isObj(parent)) delete parent[edit.path[edit.path.length - 1]];
+  } else setPath(target, edit.path, next);
 }
 
 const SENTINEL_SEVERITY = new Set(['Informational', 'Low', 'Medium', 'High']);
@@ -183,9 +212,9 @@ function compileSentinel(rule: Obj, block: Obj, platform: Platform, status: stri
 
   const applied: string[] = [];
   const modified: Obj = { alert };
-  for (const m of matchModifiers(platform, status, 'status')) {
+  for (const m of matchModifiers(platform, status)) {
     applied.push(m.name);
-    for (const [path, value] of flatten(m.modifications)) setPath(modified, path, applyModification(getPath(modified, path), value));
+    for (const edit of m.edits) applyEditTo(modified, edit);
   }
   severity = str(alert.severity);
   if (!SENTINEL_SEVERITY.has(severity)) warnings.push(`severity "${severity}" is not a Sentinel severity`);
@@ -279,8 +308,12 @@ export function frequencyToCron(frequency: string, seed: string): string | null 
   return `${minute} ${(hash >> 6) % 24} */${n} * *`;
 }
 
-function compileSplunk(rule: Obj, block: Obj, platform: Platform, status: string, strategy: Strategy): Omit<DeployTarget, 'key' | 'status' | 'strategy' | 'action' | 'tenants'> {
+function compileSplunk(rule: Obj, rawBlock: Obj, platform: Platform, status: string, strategy: Strategy): Omit<DeployTarget, 'key' | 'status' | 'strategy' | 'action' | 'tenants'> {
   const warnings: string[] = [];
+  // Modifiers edit the block as the tenant receives it; `advanced` keys are savedsearches.conf keys, applied to the stanza below.
+  const matched = matchModifiers(platform, status);
+  const block: Obj = structuredClone(rawBlock);
+  for (const m of matched) for (const edit of m.edits) if (edit.path[0] !== 'advanced') applyEditTo(block, edit);
   const name = str(block.name, str(rule.name));
   const uuid = str(isObj(rule.metadata) ? rule.metadata.uuid : '');
   const scheduling = isObj(block.scheduling) ? block.scheduling : {};
@@ -365,16 +398,19 @@ function compileSplunk(rule: Obj, block: Obj, platform: Platform, status: string
   }
   put('actions', enabledActions.join(','));
 
-  const applied: string[] = [];
-  // Default modifiers fill gaps; status modifiers overwrite.
-  for (const m of matchModifiers(platform, status, 'default')) {
-    applied.push(m.name);
-    for (const [key, value] of flatten(m.modifications)) if (!conf.some(([k]) => k === key)) put(key, value);
+  for (const m of matched) {
+    for (const edit of m.edits) {
+      if (edit.path[0] !== 'advanced' || edit.path.length !== 2) continue;
+      const key = edit.path[1];
+      const current = conf.find(([k]) => k === key)?.[1];
+      const next = applyEdit(edit.op, current, edit.value);
+      if (next === undefined) {
+        const i = conf.findIndex(([k]) => k === key);
+        if (i >= 0) conf.splice(i, 1);
+      } else put(key, next);
+    }
   }
-  for (const m of matchModifiers(platform, status, 'status')) {
-    applied.push(m.name);
-    for (const [key, value] of flatten(m.modifications)) put(key, applyModification(conf.find(([k]) => k === key)?.[1], value));
-  }
+  const applied = matched.map((m) => m.name);
 
   const severityName = Object.entries(SPLUNK_SEVERITY).find(([, n]) => n === Number(conf.find(([k]) => k === 'alert.severity')?.[1]))?.[0] ?? 'Low';
   const title = conf.find(([k]) => k === 'action.notable.param.rule_title')?.[1] ?? name;
@@ -424,10 +460,10 @@ function compileGeneric(rule: Obj, block: Obj): Omit<DeployTarget, 'key' | 'stat
   };
 }
 
-/** Flatten TOML modifications: `alert.severity = "x"` and `[alert] severity = "x"` both become `alert.severity`. */
-function flatten(source: Obj, prefix = ''): [string, unknown][] {
+/** Flatten a modifier table into paths: `alert.severity = "x"` and `[alert] severity = "x"` both become `['alert', 'severity']`; a quoted key stays one segment. */
+function flatten(source: Obj, prefix: string[] = []): [string[], unknown][] {
   return Object.entries(source).flatMap(([key, value]) =>
-    isObj(value) ? flatten(value, `${prefix}${key}.`) : [[`${prefix}${key}`, value] as [string, unknown]],
+    isObj(value) ? flatten(value, [...prefix, key]) : [[[...prefix, key], value] as [string[], unknown]],
   );
 }
 

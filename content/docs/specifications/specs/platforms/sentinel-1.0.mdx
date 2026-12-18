@@ -1,12 +1,16 @@
 ---
-title: "Microsoft Sentinel (`platform::sentinel::1.0`)"
-description: "`configurations.sentinel` is a Microsoft Sentinel scheduled analytics rule, or a near-real-time (NRT) rule when `scheduling.nrt` is true. The detection text is KQL. Query validation is supported. The analytics rule id sent to Sentinel is the rule's `metadata.uuid`."
+title: "Microsoft Sentinel (platform::sentinel::1.0)"
+description: "configurations.sentinel is a Microsoft Sentinel scheduled analytics rule, or a near-real-time (NRT) rule when scheduling.nrt is true. The detection text is KQL. Query validation is supported. The analytics rule id sent to Sentinel is the rule's metadata.uuid."
 spec: platform-sentinel
 version: "1.5"
 schema_id: platform::sentinel::1.0
 status: normative
 supersedes: null
 ---
+
+## Summary
+
+`configurations.sentinel` is a Microsoft Sentinel scheduled analytics rule, or a near-real-time (NRT) rule when `scheduling.nrt` is true. The detection text is KQL. Query validation is supported. The analytics rule id sent to Sentinel is the rule's `metadata.uuid`.
 
 Shared fields (`enabled`, `name`, `schema`, `status`, `flags`, `tenants`, `contributors`) are defined in [platforms](/docs/specifications/specs/platforms/#shared-platform-block).
 

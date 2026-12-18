@@ -82,3 +82,106 @@ test('simulated hits take their columns from the query', async () => {
   assert.deepEqual(a, simulateHits('T | project DeviceName', 'seed', 3, 0));
   assert.equal(a.rows.length, 3);
 });
+
+const SENTINEL_TOML = (modifiers: string) => `[platform]
+enabled = true
+name = "Sentinel"
+[[tenants]]
+name = "Staging"
+strategies = ["PREVIEW"]
+${modifiers}`;
+
+const stagingRule = () => DEMO_FILES[RULE_PATH];
+
+test('typed modifiers: set, prefix and suffix edit the Sentinel block; a marker is plain text', () => {
+  const toml = SENTINEL_TOML(`
+[[modifiers]]
+name = "Typed"
+[modifiers.conditions]
+status = ["STAGING"]
+[modifiers.set]
+alert.severity = "Low"
+[modifiers.prefix]
+alert.title = "[T] "
+[modifiers.suffix]
+alert.title = " (test)"
+`);
+  const [sentinel] = compileRule(stagingRule(), { sentinel: toml }).targets;
+  assert.deepEqual(sentinel.modifiers, ['Typed']);
+  assert.equal(sentinel.severity, 'Low');
+  assert.equal(sentinel.title, '[T] LSASS memory access on {{DeviceName}} (test)');
+
+  const literal = SENTINEL_TOML(`
+[[modifiers]]
+[modifiers.conditions]
+default = true
+[modifiers.set]
+alert.title = "prefix::x"
+`);
+  assert.equal(compileRule(stagingRule(), { sentinel: literal }).targets[0].title, 'prefix::x');
+});
+
+test('typed modifiers: fill keeps a value the block has, unset removes it, a guard that misses applies nothing', () => {
+  const rule = stagingRule().replace('suppression: false', 'suppression: 4h');
+  const toml = SENTINEL_TOML(`
+[[modifiers]]
+name = "Fill"
+[modifiers.conditions]
+default = true
+[modifiers.fill]
+alert.severity = "Low"
+alert.title = "unused"
+[modifiers.unset]
+alert.suppression = true
+
+[[modifiers]]
+name = "Production only"
+[modifiers.conditions]
+status = ["PRODUCTION"]
+[modifiers.set]
+alert.severity = "Informational"
+`);
+  const before = JSON.parse(compileRule(rule, { sentinel: SENTINEL_TOML('') }).targets[0].artefact.text);
+  assert.equal(before.properties.suppressionEnabled, true);
+
+  const [sentinel] = compileRule(rule, { sentinel: toml }).targets;
+  assert.deepEqual(sentinel.modifiers, ['Fill']);
+  assert.equal(sentinel.severity, 'High');
+  assert.equal(sentinel.title, 'LSASS memory access on {{DeviceName}}');
+  assert.equal(JSON.parse(sentinel.artefact.text).properties.suppressionEnabled, false);
+});
+
+test('typed modifiers: Splunk `advanced` keys land in the stanza, fill only where it has none', () => {
+  const toml = `[platform]
+enabled = true
+name = "Splunk"
+[[tenants]]
+name = "ES"
+strategies = ["PREVIEW"]
+[[modifiers]]
+name = "Defaults"
+[modifiers.conditions]
+default = true
+[modifiers.fill]
+advanced."dispatch.latest_time" = "-9m@m"
+advanced."request.ui_dispatch_app" = "App"
+[[modifiers]]
+name = "Staging"
+[modifiers.conditions]
+status = ["STAGING"]
+[modifiers.set]
+trigger.severity = 2
+advanced."alert.track" = "1"
+[modifiers.prefix]
+advanced."action.notable.param.rule_title" = "[S] "
+[modifiers.unset]
+advanced."request.ui_dispatch_app" = true
+`;
+  const splunk = compileRule(stagingRule(), { splunk: toml }).targets.find((t) => t.key === 'splunk')!;
+  assert.deepEqual(splunk.modifiers, ['Defaults', 'Staging']);
+  assert.match(splunk.artefact.text, /dispatch\.latest_time = -9m@m/);
+  assert.match(splunk.artefact.text, /alert\.severity = 2/);
+  assert.match(splunk.artefact.text, /alert\.track = 1/);
+  assert.match(splunk.artefact.text, /action\.notable\.param\.rule_title = \[S\] /);
+  assert.doesNotMatch(splunk.artefact.text, /request\.ui_dispatch_app/);
+});

@@ -11,7 +11,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertSafePublishedMdx } from './mdx-safety.mjs';
-import { ensureRfcDiscovery, syncRfcSection, withRfcNav } from './rfc-sync.mjs';
+import { clipText, ensureRfcDiscovery, plainText, syncRfcSection, withRfcNav } from './rfc-sync.mjs';
 import { deriveCrates } from './crates-derive.mjs';
 import { VOCAB_DIR, deriveVocabularies } from './vocab-derive.mjs';
 
@@ -155,30 +155,35 @@ export function writeSyncStamp(outDir, stamp) {
   writeFileSync(stampPath(outDir), `${JSON.stringify(stamp, null, 2)}\n`);
 }
 
+/** Frontmatter holds text, not markdown: no backticks, emphasis or link syntax. */
+function plainDescription(markdown) {
+  return clipText(plainText(markdown.replace(/^\s*(?:[-*+]|\d+[.)])\s+/, '')), 320);
+}
+
 export function extractTitleAndDescription(body) {
   const h1 = body.match(/^#\s+(.+)$/m);
-  const summary = body.match(/^## Summary\s*\n+([\s\S]*?)(?=\n## |\n# |\Z)/m);
+  const summary = body.match(/^## Summary\s*\n+([\s\S]*?)(?=\n## |\n# |(?![\s\S]))/m);
   const firstPara = body
     .replace(/^#.*\n+/m, '')
     .split('\n\n')
     .map((p) => p.trim())
     .find((p) => p && !p.startsWith('#') && !p.startsWith('|') && !p.startsWith('-'));
 
-  const title = h1?.[1]?.trim() ?? 'Untitled';
-  const description =
+  const title = plainText(h1?.[1] ?? '') || 'Untitled';
+  const lead =
     summary?.[1]
       ?.split('\n')
       .map((l) => l.trim())
-      .filter(Boolean)[0]
-      ?.slice(0, 320) ??
-    firstPara?.slice(0, 320) ??
-    `opentide normative specification — ${title}`;
+      .filter(Boolean)[0] ?? firstPara;
+  const description = (lead && plainDescription(lead)) || `opentide normative specification — ${title}`;
 
   return { title, description };
 }
 
 export function yamlValue(value) {
-  if (/[:#\n'"`]/.test(value)) {
+  // A leading indicator (`[`, `*`, `&`, `!`, `|`, `>`, `%`, `@`, `-`, `?`, `{`, `,`) starts a
+  // flow collection, alias, tag or block scalar when the value is not quoted.
+  if (/[:#\n'"`]/.test(value) || /^[-?[\]{}&*!|>%@,]/.test(value)) {
     return JSON.stringify(value);
   }
   return value;

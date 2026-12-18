@@ -1,12 +1,16 @@
 ---
 title: Versioning
-description: "`metadata.schema` says which shape an object has. `metadata.version` says how that object's content has changed. They are not interchangeable."
+description: "metadata.schema says which shape an object has. metadata.version says how that object's content has changed. They are not interchangeable."
 spec: versioning
 version: "1.1"
 schema_id: null
 status: normative
 supersedes: null
 ---
+
+## Summary
+
+`metadata.schema` says which shape an object has. `metadata.version` says how that object's content has changed. They are not interchangeable.
 
 A workspace may contain more than one shape of the same object at once (`rule::1.0` next to `rule::1.1`, and the same for any later revision of any family). Validation, deployment, and every other feature MUST follow the shape the file declares. Supporting a revision means the whole product can read it, not only the schema check.
 

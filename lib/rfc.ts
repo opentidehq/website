@@ -66,7 +66,7 @@ export function rfcStatusClass(status: string): string {
 }
 
 export function sidebarLabel(title: string, rfc: string | undefined): string {
-  const stripped = title.replace(/^RFC\s+\d{4}:\s*/i, '').trim();
+  const stripped = title.replace(/^RFC\s+\d{4}\s*[:\u2014\u2013-]\s*/i, '').trim();
   if (rfc && rfc !== '0000') return `${rfc} ${stripped || title}`;
   return stripped || title;
 }

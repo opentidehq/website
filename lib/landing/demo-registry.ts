@@ -522,9 +522,10 @@ name = "Staging guardrail"
 description = "Staged analytics alert quietly until they are promoted"
 [modifiers.conditions]
 status = ["STAGING"]
-[modifiers.modifications]
+[modifiers.set]
 alert.severity = "Informational"
-alert.title = "prefix::[STAGING] "
+[modifiers.prefix]
+alert.title = "[STAGING] "
 `,
   '.opentide/configurations/platforms/splunk.toml': `[platform]
 enabled = true
@@ -555,11 +556,11 @@ name = "Platform defaults"
 description = "Applied to every scheduled search deployed by opentide"
 [modifiers.conditions]
 default = true
-[modifiers.modifications]
-"request.ui_dispatch_app" = "SplunkEnterpriseSecuritySuite"
-"dispatch.latest_time" = "-5m@m"
-"alert.digest_mode" = "1"
-"alert.track" = "1"
+[modifiers.fill]
+advanced."request.ui_dispatch_app" = "SplunkEnterpriseSecuritySuite"
+advanced."dispatch.latest_time" = "-5m@m"
+advanced."alert.digest_mode" = "1"
+advanced."alert.track" = "1"
 `,
 };
 

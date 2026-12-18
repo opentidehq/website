@@ -1,12 +1,16 @@
 ---
 title: Detection rule (MDR)
-description: "A detection rule (MDR — Managed Detection Rule) is the deployable unit of detection content: metadata, severity, ATT&CK techniques, platform-specific query configurations, optional response playbook, and lifecycle status. Schema identifier: `rule::1.1`."
+description: "A detection rule (MDR — Managed Detection Rule) is the deployable unit of detection content: metadata, severity, ATT&CK techniques, platform-specific query configurations, optional response playbook, and lifecycle status. Schema identifier: rule::1.1."
 spec: rule
 version: "1.1"
 schema_id: rule::1.1
 status: normative
 supersedes: null
 ---
+
+## Summary
+
+A detection rule (MDR — Managed Detection Rule) is the deployable unit of detection content: metadata, severity, ATT&CK techniques, platform-specific query configurations, optional response playbook, and lifecycle status. Schema identifier: `rule::1.1`.
 
 This revision adds optional `metadata.reviewed`. [rule-1.0.md](/docs/specifications/specs/objects/rule-1.0/) (`rule::1.0`) stays normative. A rule opts in by setting `metadata.schema`. Platform blocks and every other field match `rule::1.0`.
 
