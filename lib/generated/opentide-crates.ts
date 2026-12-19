@@ -12,11 +12,11 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "471f3ba2bda8683a428fc36700399b3415822cfa";
+export const CRATES_SOURCE = "3cf851c4fa03daa6dfef20f0fd0f7a04c2328d1a";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
-  { name: "opentide-analysis", description: "opentide engine component: I/O-free analysis of KQL, SPL, ES|QL, EQL, Kibana KQL, Lucene, Falco, CQL, YARA, the Exabeam Query Language, YARA-L, the Datadog search syntax, and Tide YAML. Internal: depend on the opentide facade (its `analysis` feature)." },
+  { name: "opentide-analysis", description: "opentide engine component: I/O-free analysis of KQL, SPL, ES|QL, EQL, Kibana KQL, Lucene, Falco, CQL, YARA, the Exabeam Query Language, YARA-L, the Datadog search syntax, S1QL, and Tide YAML. Internal: depend on the opentide facade (its `analysis` feature)." },
   { name: "opentide-cli", description: "opentide engine component: the command line (command tree, output modes, JSON envelope, exit codes, crash handler). Internal: depend on the opentide facade (its `cli` feature)." },
   { name: "opentide-compile", description: "opentide engine component: deploy compile and plan (request bodies per platform, status strategies, rule selection). Internal: depend on the opentide facade." },
   { name: "opentide-connectors", description: "opentide engine component: the tenant connectors (one HTTP client per tenant: TLS, CA, proxy, timeouts, retries; credentials, cancellation, progress). Internal: depend on the opentide facade (its `connectors` feature)." },
@@ -35,6 +35,7 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-lsp", description: "opentide engine component: the language server (stdio LSP, one message at a time, and the opentide-lsp binary). Internal: depend on the opentide facade (its `lsp` feature)." },
   { name: "opentide-lucene", description: "opentide engine component: I/O-free Lucene query syntax engine. Internal: depend on the opentide crate." },
   { name: "opentide-parse", description: "opentide engine component: the language-agnostic parsing toolkit of the pure-Rust parsers (logos token source, event parser, lossless rowan trees). Internal: depend on the opentide crate." },
+  { name: "opentide-s1ql", description: "opentide engine component: I/O-free S1QL 2.0 engine (SentinelOne STAR rule bodies). Internal: depend on the opentide crate." },
   { name: "opentide-schema", description: "opentide engine component: the Tide model as Rust code (serde, garde, schemars). Internal: depend on the opentide facade." },
   { name: "opentide-schema-derive", description: "opentide engine component: #[derive(FromNode)], the structural conversion of opentide-schema's models from the YAML node tree. Internal: depend on the opentide facade." },
   { name: "opentide-spec", description: "opentide engine component: the ghost specifications and lemmas opentide's Verus proofs share (UTF-8 and UTF-16 lengths, splices, sorted spans); a normal build erases them. Internal: depend on the opentide crate." },
