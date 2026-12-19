@@ -6,12 +6,12 @@
   "pages": [
     "index",
     "---Draft---",
-    "0034-deploy-verification",
     "0030-splunk-2.0-saved-searches",
     "0025-exclusions-on-every-platform",
     "0012-rule-document-shape",
     "0009-machine-readable-vocabulary-contract",
     "---Accepted---",
+    "0034-deploy-verification",
     "0033-splunk-search-macros",
     "0032-carbon-black-one-rule-one-report",
     "0031-datadog-third-party-sequence-scheduled-rules",
