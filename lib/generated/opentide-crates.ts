@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "a16898d65687991635b6d645284a62e65c9038ed";
+export const CRATES_SOURCE = "17568d629cbc1b1d471f3e279d441a83edc870f7";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -34,6 +34,7 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-kuery", description: "opentide engine component: I/O-free Kibana Query Language (kuery) engine. Internal: depend on the opentide crate." },
   { name: "opentide-lsp", description: "opentide engine component: the language server (stdio LSP, one message at a time, and the opentide-lsp binary). Internal: depend on the opentide facade (its `lsp` feature)." },
   { name: "opentide-lucene", description: "opentide engine component: I/O-free Lucene query syntax engine. Internal: depend on the opentide crate." },
+  { name: "opentide-ocsf", description: "opentide engine component: Open Cybersecurity Schema Framework catalog (categories, classes, objects, attributes, enums) shared by the query engines (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-parse", description: "opentide engine component: the language-agnostic parsing toolkit of the pure-Rust parsers (logos token source, event parser, lossless rowan trees). Internal: depend on the opentide crate." },
   { name: "opentide-s1ql", description: "opentide engine component: I/O-free S1QL 2.0 engine (SentinelOne STAR rule bodies). Internal: depend on the opentide crate." },
   { name: "opentide-schema", description: "opentide engine component: the Tide model as Rust code (serde, garde, schemars). Internal: depend on the opentide facade." },
