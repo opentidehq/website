@@ -6,6 +6,7 @@
   "pages": [
     "index",
     "---Draft---",
+    "0036-sigma-language",
     "0030-splunk-2.0-saved-searches",
     "0025-exclusions-on-every-platform",
     "0012-rule-document-shape",
