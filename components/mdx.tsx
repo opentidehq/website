@@ -1,42 +1,36 @@
-import defaultMdxComponents from 'fumadocs-ui/mdx';
-import { Accordion, Accordions } from 'fumadocs-ui/components/accordion';
-import { Callout } from 'fumadocs-ui/components/callout';
-import { Card, Cards } from 'fumadocs-ui/components/card';
-import { File, Files, Folder } from 'fumadocs-ui/components/files';
-import { Step, Steps } from 'fumadocs-ui/components/steps';
-import { Tab, Tabs } from 'fumadocs-ui/components/tabs';
-import { TypeTable } from 'fumadocs-ui/components/type-table';
-import { CutoverTimeline } from '@/components/blog/cutover-timeline';
-import { SpecStack } from '@/components/blog/spec-stack';
-import { ThenNow } from '@/components/blog/then-now';
+import Link from 'fumadocs-core/link';
+import type { MDXComponents } from 'mdx/types';
 import { RfcBanner } from '@/components/docs/rfc-banner';
 import { RfcIndex } from '@/components/docs/rfc-index';
+import { Pre } from '@/components/mdx/code';
 import { Mermaid } from '@/components/mdx/mermaid';
-import type { MDXComponents } from 'mdx/types';
+import { Callout, Card, Cards, Figure, heading, Step, Steps, Table } from '@/components/mdx/parts';
+import { Tab, Tabs } from '@/components/mdx/tabs';
 
-export function getMDXComponents(components?: MDXComponents) {
+/** What the docs, the specifications and the blog are written with. */
+export function getMDXComponents(components: MDXComponents = {}) {
   return {
-    ...defaultMdxComponents,
-    Accordion,
-    Accordions,
+    a: Link as MDXComponents['a'],
+    h1: heading('h1'),
+    h2: heading('h2'),
+    h3: heading('h3'),
+    h4: heading('h4'),
+    h5: heading('h5'),
+    h6: heading('h6'),
+    pre: Pre,
+    table: Table,
     Callout,
     Card,
     Cards,
-    CutoverTimeline,
-    File,
-    Files,
-    Folder,
+    Figure,
     Mermaid,
     RfcBanner,
     RfcIndex,
-    SpecStack,
     Step,
     Steps,
     Tab,
     Tabs,
-    ThenNow,
-    TypeTable,
-    ...components,
+    ...(components as object),
   } satisfies MDXComponents;
 }
 

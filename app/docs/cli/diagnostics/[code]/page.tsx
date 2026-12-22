@@ -1,18 +1,13 @@
 import { DiagnosticMarkdown } from '@/components/docs/diagnostic-markdown';
+import { DocPage } from '@/components/docs/doc-page';
 import { diagnosticFamilies, diagnosticsSlugs, diagnosticUrl, plainMeaning } from '@/lib/diagnostics';
 import { getGithubUrl } from '@/lib/docs-github-url';
 import { getDiagnosticMarkdownAddress, getDiagnostics, getPageImage, source } from '@/lib/source';
-import {
-  DocsBody,
-  DocsDescription,
-  DocsPage,
-  DocsTitle,
-  MarkdownCopyButton,
-  ViewOptionsPopover,
-} from 'fumadocs-ui/layouts/docs/page';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Fragment } from 'react';
+
+type Props = { params: Promise<{ code: string }> };
 
 export const dynamicParams = false;
 
@@ -33,42 +28,42 @@ async function find(code: string) {
 const breakable = (code: string) =>
   code.split('_').map((word, index) => (
     <Fragment key={index}>
-      {index > 0 && <>_<wbr /></>}
+      {index > 0 && (
+        <>
+          _<wbr />
+        </>
+      )}
       {word}
     </Fragment>
   ));
 
-export default async function Page({ params }: PageProps<'/docs/cli/diagnostics/[code]'>) {
+export default async function Page({ params }: Props) {
   const { code } = await params;
   const { diagnostic, diagnostics, page } = await find(code);
   const codes = new Set(diagnostics.map((candidate) => candidate.code));
   const family = diagnosticFamilies(diagnostics).find((candidate) => candidate.diagnostics.includes(diagnostic))?.diagnostics ?? [];
   const at = family.indexOf(diagnostic);
   const neighbour = (index: number) => family[index] && { name: family[index].code, url: diagnosticUrl(family[index].code) };
-  const markdownUrl = getDiagnosticMarkdownAddress(code);
 
   return (
-    <DocsPage tableOfContent={{ enabled: false }} footer={{ items: { previous: neighbour(at - 1), next: neighbour(at + 1) } }}>
-      <DocsTitle className="font-mono tracking-tight [overflow-wrap:anywhere]">{breakable(code)}</DocsTitle>
-      <DocsDescription className="mb-0">
+    <DocPage
+      title={<code>{breakable(code)}</code>}
+      description={
         <DiagnosticMarkdown codes={codes} inline>
           {diagnostic.meaning}
         </DiagnosticMarkdown>
-      </DocsDescription>
-      <div className="flex flex-row gap-2 items-center border-b pb-6">
-        <MarkdownCopyButton markdownUrl={markdownUrl} />
-        <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={getGithubUrl(page.slugs, page.path)} />
-      </div>
-      <DocsBody>
-        <DiagnosticMarkdown codes={codes}>
-          {`${diagnostic.body}\n\n---\n\nIn a terminal, \`opentide explain ${code}\` prints this page.`}
-        </DiagnosticMarkdown>
-      </DocsBody>
-    </DocsPage>
+      }
+      url={diagnosticUrl(code)}
+      edit={getGithubUrl(page.slugs, page.path)}
+      previous={neighbour(at - 1)}
+      next={neighbour(at + 1)}
+    >
+      <DiagnosticMarkdown codes={codes}>{`${diagnostic.body}\n\n---\n\nIn a terminal, \`opentide explain ${code}\` prints this page.`}</DiagnosticMarkdown>
+    </DocPage>
   );
 }
 
-export async function generateMetadata({ params }: PageProps<'/docs/cli/diagnostics/[code]'>): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { code } = await params;
   const { diagnostic, page } = await find(code);
   const images = getPageImage(page).url;

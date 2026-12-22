@@ -1,0 +1,400 @@
+/* The specifications: their first page is a map of every spec, the rest are the docs' pages with
+   the facts of a spec or an RFC on top. */
+.contract {
+  .shero {
+    background: var(--blue);
+    color: #fff;
+    padding: calc(var(--bar) + 51px + clamp(32px, 4vw, 60px)) 0 clamp(48px, 6vw, 88px);
+  }
+  .shero h1 {
+    font-size: clamp(42px, 6.2vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.056em;
+    font-weight: 660;
+  }
+  .shero-say {
+    display: grid;
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+    gap: 24px clamp(36px, 5vw, 80px);
+    align-items: end;
+  }
+  .shero .lead {
+    margin: 0;
+    color: #dfe6ff;
+  }
+
+  .smap {
+    position: relative;
+    margin-top: clamp(32px, 3.6vw, 52px);
+  }
+  .smap canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .smap-say {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 3fr);
+    gap: 8px 36px;
+    align-items: baseline;
+    border-top: 1px solid var(--sky);
+    padding: 18px 0 0;
+    height: 124px;
+    overflow: hidden;
+  }
+  .smap-say b {
+    font-size: clamp(22px, 2vw, 28px);
+    letter-spacing: -0.036em;
+    line-height: 1.1;
+    font-weight: 650;
+  }
+  .smap-say b span {
+    color: var(--sun);
+    font-variant-numeric: tabular-nums;
+  }
+  .smap-say p {
+    font-size: 16px;
+    line-height: 1.45;
+    color: #dfe6ff;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .smap-cols {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(56px, 8vw, 128px);
+    position: relative;
+  }
+  .smap section + section {
+    margin-top: 26px;
+  }
+  .smap h2 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--sky);
+    margin-bottom: 6px;
+  }
+  .smap a {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 5px 0;
+    color: #dfe6ff;
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.014em;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .smap a span {
+    font: 500 14px/1 var(--mono);
+    color: var(--sky);
+    transition: color 0.2s;
+  }
+  /* a line that crosses a column passes behind its words */
+  .smap a i,
+  .smap a span {
+    font-style: normal;
+    background: var(--blue);
+    padding: 0 6px;
+    margin: 0 -6px;
+  }
+  .smap a[data-cited] {
+    color: #fff;
+    font-weight: 640;
+  }
+  .smap a[data-on],
+  .smap a[data-on] span {
+    color: var(--sun);
+  }
+  .smap a[data-on] {
+    font-weight: 640;
+  }
+  .smap a:focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+    border-radius: var(--s);
+  }
+
+  .how {
+    padding-top: clamp(72px, 9vw, 136px);
+  }
+  .how > h2 {
+    font-size: clamp(34px, 4.6vw, 68px);
+    line-height: 1;
+    letter-spacing: -0.052em;
+    font-weight: 660;
+    max-width: 14em;
+  }
+  .how .lead {
+    margin-top: 18px;
+    max-width: 36em;
+  }
+  .strip {
+    margin-top: 40px;
+  }
+  .strip-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+    gap: 6px;
+  }
+  .strip-row a {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    border-radius: var(--s);
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font: 600 16px/1 var(--mono);
+    text-decoration: none;
+    transition:
+      transform 0.2s,
+      background 0.2s,
+      color 0.2s;
+  }
+  .strip-row a:not([data-rfc-status='accepted']) {
+    background: #fff;
+    color: var(--ink);
+  }
+  .strip-row a[data-rfc-status='superseded'],
+  .strip-row a[data-rfc-status='rejected'] {
+    border-color: var(--line);
+    color: var(--mut);
+  }
+  .strip-row a[data-on] {
+    background: var(--sun);
+    border-color: var(--sun);
+    color: var(--blue);
+    transform: translateY(-3px);
+  }
+  .strip-say {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 8px 28px;
+    align-items: start;
+    margin-top: 26px;
+    min-height: 118px;
+  }
+  .strip-say .num {
+    font: 640 clamp(34px, 4vw, 56px) / 1 var(--mono);
+    letter-spacing: -0.06em;
+  }
+  .strip-say b {
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: -0.024em;
+    font-weight: 640;
+  }
+  .strip-say p {
+    margin-top: 6px;
+    color: var(--mut);
+    max-width: 44em;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: var(--s);
+    border: 1.5px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font-size: 14px;
+    line-height: 1.1;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .status:not([data-rfc-status='accepted'], [data-status='normative']) {
+    background: #fff;
+    color: var(--ink);
+  }
+  .status:is([data-rfc-status='superseded'], [data-rfc-status='rejected'], [data-status='deprecated']) {
+    border-color: var(--line);
+    color: var(--mut);
+  }
+
+  .over {
+    font: 600 17px/1.3 var(--mono);
+    color: var(--mut);
+    margin-bottom: 12px;
+  }
+  .facts {
+    margin-top: 28px;
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+  }
+  .facts p {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+  .facts dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 14px 32px;
+    max-width: none;
+    margin: 0;
+  }
+  .facts [data-wide] {
+    grid-column: 1 / -1;
+  }
+  .facts dt {
+    font-size: 15px;
+    color: var(--mut);
+  }
+  .facts dd {
+    margin: 3px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+  .facts dd b {
+    font-size: 21px;
+    letter-spacing: -0.02em;
+  }
+  .kin {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 36px;
+    margin-top: 72px;
+    border-top: 2px solid var(--ink);
+  }
+  .kin h2 {
+    margin: 22px 0 8px;
+  }
+  .kin a {
+    display: block;
+    padding: 6px 0;
+    color: var(--mut);
+    font-size: 17px;
+    line-height: 1.35;
+    text-decoration: none;
+  }
+  .kin a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .filters button {
+    padding: 11px 15px;
+    border-radius: var(--k);
+    background: var(--wash);
+    color: var(--ink);
+    font-size: 16px;
+    line-height: 1.1;
+    font-weight: 600;
+  }
+  .filters button span {
+    color: var(--mut);
+    font-weight: 450;
+    font-variant-numeric: tabular-nums;
+  }
+  .filters button[aria-pressed='true'],
+  .filters button[aria-pressed='true'] span {
+    background: var(--ink);
+    color: #fff;
+  }
+  .rfcs ul {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 2px solid var(--ink);
+  }
+  .rfcs h3 {
+    margin: 40px 0 10px;
+  }
+  .rfcs li {
+    margin: 0;
+  }
+  .rfcs a {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) auto;
+    gap: 6px 20px;
+    align-items: start;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .rfcs .num {
+    font: 640 24px/1.1 var(--mono);
+    letter-spacing: -0.05em;
+  }
+  .rfcs a > span:nth-child(2) {
+    display: grid;
+    gap: 6px;
+  }
+  .rfcs a b {
+    font-size: 19px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    font-weight: 640;
+  }
+  .rfcs a:hover b {
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+  .rfcs a span span {
+    color: var(--mut);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  .intro {
+    padding-top: clamp(56px, 7vw, 104px);
+    padding-bottom: 130px;
+  }
+  .intro .doc {
+    max-width: 860px;
+  }
+
+  @media (max-width: 900px) {
+    .shero-say {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .smap canvas {
+      display: none;
+    }
+    .smap-cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 30px;
+    }
+    .smap-say {
+      display: none;
+    }
+    .strip-say {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .strip-say .status {
+      justify-self: start;
+    }
+    .kin {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rfcs a {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rfcs .status {
+      justify-self: start;
+    }
+  }
+}

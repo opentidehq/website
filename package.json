@@ -14,7 +14,7 @@
     "prebuild": "pnpm fetch:pypi && pnpm fetch:engine && pnpm sync:changelogs && pnpm sync:content",
     "build": "next build && pnpm build:markdown && touch out/.nojekyll",
     "build:markdown": "node scripts/markdown-addresses.mjs",
-    "dev": "pnpm fetch:pypi && pnpm fetch:engine && pnpm sync:changelogs && pnpm sync:content && next dev",
+    "dev": "pnpm fetch:pypi && pnpm fetch:engine && pnpm sync:changelogs && pnpm sync:content && next dev --disable-source-maps",
     "start": "serve out",
     "lint": "eslint .",
     "types:check": "next typegen && fumadocs-mdx && tsc --noEmit",

@@ -46,31 +46,6 @@ export function rfcStatusLabel(status: string): string {
   return status.charAt(0).toUpperCase() + status.slice(1);
 }
 
-export function rfcStatusClass(status: string): string {
-  switch (status) {
-    case 'accepted':
-      return 'bg-[#e5f6ec] text-[#085c38] dark:bg-[#06281a] dark:text-[#b6f3d3]';
-    case 'proposed':
-      return 'bg-[#e7ecfb] text-[#001489] dark:bg-[#2a2200] dark:text-[#ffcc00]';
-    case 'rejected':
-      return 'bg-[#fde8e8] text-[#9f1239] dark:bg-[#3f1018] dark:text-[#fecdd3]';
-    case 'reserved':
-      return 'bg-transparent text-[#3f3f46] ring-1 ring-inset ring-[#d4d4d8] dark:text-[#e4e4e7] dark:ring-[#52525b]';
-    case 'draft':
-    case 'superseded':
-    case 'template':
-      return 'bg-[#f4f4f5] text-[#3f3f46] dark:bg-[#27272a] dark:text-[#e4e4e7]';
-    default:
-      return 'bg-[#f4f4f5] text-[#3f3f46] dark:bg-[#27272a] dark:text-[#e4e4e7]';
-  }
-}
-
-export function sidebarLabel(title: string, rfc: string | undefined): string {
-  const stripped = title.replace(/^RFC\s+\d{4}\s*[:\u2014\u2013-]\s*/i, '').trim();
-  if (rfc && rfc !== '0000') return `${rfc} ${stripped || title}`;
-  return stripped || title;
-}
-
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'] as const;
 
 export function formatRfcDate(iso: string): string {
@@ -82,7 +57,7 @@ export function formatRfcDate(iso: string): string {
 }
 
 export function displayFieldParts(label: string, parts: RfcSegment[]): RfcSegment[] {
-  if (label !== 'Created' && label !== 'Accepted' && label !== 'Revised') return parts;
+  if (label !== 'Created' && label !== 'Updated' && label !== 'Accepted' && label !== 'Revised') return parts;
   return parts.map((part, index) => {
     if (index !== 0 || part.kind !== 'text') return part;
     return {
