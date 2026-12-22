@@ -17,7 +17,7 @@ const LAYERS: Layer[] = [
     name: 'specifications',
     meta: 'normative · CC-BY-4.0',
     lines: [
-      { label: 'ontology', value: 'threat::1.0 · objective::1.0 · rule::1.1' },
+      { label: 'ontology', value: 'threat::1.1 · objective::1.0 · rule::1.1' },
       { label: 'taxonomy', value: `${VOCABULARIES.length} versioned vocabularies · fixtures · RFCs` },
     ],
     repo: 'opentidehq/specifications',

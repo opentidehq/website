@@ -251,7 +251,7 @@ criticality: High
 
 metadata:
   uuid: ${UUID.threatLsass}
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1.0.0
   created: "2026-03-02"
   modified: "2026-03-02"
@@ -284,7 +284,7 @@ criticality: High
 
 metadata:
   uuid: ${UUID.threatGateway}
-  schema: threat::1.0
+  schema: threat::1.1
   version: 1.0.0
   created: "2026-05-08"
   modified: "2026-05-08"
@@ -315,7 +315,7 @@ threat:
   killchain:
     - Exploitation
   chaining:
-    - relation: sequence::preceeds
+    - relation: sequence::precedes
       vector: ${UUID.threatLsass}
       description: |
         Root on the gateway is the foothold for credential dumping
@@ -688,11 +688,11 @@ export const OBJECT_BLURBS: Record<string, ObjectBlurb> = {
     intent:
       'Starting brief — not an opentide object. The engineer (or agent) turns this narrative into a threat vector.',
     blurb:
-      'External intel arrives as a link the agent opens, not a folder in the object graph. Authoring starts when you write the first threat::1.0.',
+      'External intel arrives as a link the agent opens, not a folder in the object graph. Authoring starts when you write the first threat::1.1.',
     points: [
       'External source of truth (vendor / CERT-EU / blog)',
       'Maps candidate ATT&CK techniques before authoring',
-      'Feeds the first normative object: a threat::1.0 vector',
+      'Feeds the first normative object: a threat::1.1 vector',
     ],
     facts: [
       { label: 'Source', value: 'CERT-EU 2026-006' },
@@ -705,7 +705,7 @@ export const OBJECT_BLURBS: Record<string, ObjectBlurb> = {
   threat: {
     title: 'Gateway exploitation',
     kind: 'Threat vector (TVM)',
-    schema: 'threat::1.0',
+    schema: 'threat::1.1',
     intent:
       'Describe the adversary capability: how severe it is, where it hits, and which ATT&CK techniques apply — independent of any specific query.',
     blurb:

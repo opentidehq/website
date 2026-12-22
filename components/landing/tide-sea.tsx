@@ -23,7 +23,7 @@ const SOURCE = [
   "detection: selection: TargetImage|endswith: '\\lsass.exe' GrantedAccess: '0x1010' condition: selection",
   // Carbon Black Cloud: Lucene
   'process_name:lsass.exe AND crossproc_type:process_open AND -parent_name:svchost.exe',
-  'chaining: - relation: sequence::preceeds  surface: OS::Windows::Desktop::11',
+  'chaining: - relation: sequence::precedes  surface: OS::Windows::Desktop::11',
   // CrowdStrike Falcon: event search
   '#event_simpleName=ProcessRollup2 ImageFileName=/lsass\\.exe/i | groupBy([aid, ComputerName])',
   // Elastic Security: ES|QL

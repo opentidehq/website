@@ -196,7 +196,7 @@ export default async function HomePage() {
         <div className={block}>
           <BlockHead
             title="Where opentide goes next."
-            lead="Three directions, tracked in public issues and the migration guide, each with a clear status."
+            lead="The proposals now in draft. Each one says what changes and why, and is open for comment."
           />
           <div className="mt-10">
             <Roadmap />

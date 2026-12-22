@@ -80,7 +80,7 @@ const OBJECTIVE_FILE = 'objects/objectives/credential-access-via-lsass.yaml';
 export const NODES: Record<NodeId, OntologyNode> = {
   threat: {
     zone: 'catalogue',
-    tag: 'threat::1.0',
+    tag: 'threat::1.1',
     title: 'Threat',
     question: 'What do we defend against?',
     body: 'An adversary capability, scored by severity, impact, leverage and viability, and mapped to ATT&CK. Threats chain into attack paths: one precedes, enables or implements another. Its surface uses the same vocabulary as your assets.',
@@ -96,7 +96,7 @@ export const NODES: Record<NodeId, OntologyNode> = {
       '  mitre_attack:',
       '    - T1190',
       '>  chaining:',
-      '>    - relation: sequence::preceeds',
+      '>    - relation: sequence::precedes',
       '>      vector: 00000000-0000-4000-8001-000000000020',
     ],
     records: [
@@ -105,7 +105,7 @@ export const NODES: Record<NodeId, OntologyNode> = {
         name: 'Credential dumping from LSASS',
         facts: ['T1003.001', 'Significant incident'],
         file: 'objects/threats/credential-dumping-from-lsass.yaml',
-        via: 'sequence::preceeds',
+        via: 'sequence::precedes',
       },
     ],
     at: [122, 172],
@@ -271,7 +271,7 @@ export const EDGES: Edge[] = [
     kind: 'uuid',
     says: 'Other threats, and how this one relates to them: it precedes, implements or enables them.',
     back: 'Threats that chain into this one.',
-    value: ['relation: sequence::preceeds', 'vector: 00000000-0000-4000-8001-000000000020'],
+    value: ['relation: sequence::precedes', 'vector: 00000000-0000-4000-8001-000000000020'],
     resolves: ['Credential dumping from LSASS'],
   },
   {

@@ -178,9 +178,9 @@ export const DOORS: Door[] = [
           i(`threat = Opentide.Threats["${THREAT}"]`),
           i('link = threat.threat.chaining[0]'),
           i('link["relation"], Opentide.Threats[link["vector"]].name'),
-          o("('sequence::preceeds', 'Credential dumping from LSASS')", true),
+          o("('sequence::precedes', 'Credential dumping from LSASS')", true),
           i('Opentide.Models.chaining'),
-          o(`{'${THREAT}': {'sequence::preceeds': ['${CHAINED}']}}`),
+          o(`{'${THREAT}': {'sequence::precedes': ['${CHAINED}']}}`),
         ],
       },
       {
@@ -234,7 +234,7 @@ export const DOORS: Door[] = [
         lines: [
           i(`get_chaining(uuid="${THREAT}")`),
           o(`→ { "uuid": "${THREAT}", "found": true, "type": "threat",`),
-          o(`    "graph": { "sequence::preceeds": ["${CHAINED}"] },`, true),
+          o(`    "graph": { "sequence::precedes": ["${CHAINED}"] },`, true),
           o('    "chaining_index": { … },'),
           o(`    "lineage": { "threats": ["${THREAT}", "${CHAINED}"],`, true),
           o(`                 "objectives": ["${OBJECTIVE}"],`),
