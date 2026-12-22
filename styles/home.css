@@ -7,7 +7,6 @@
     color: #fff;
     overflow: hidden;
     isolation: isolate;
-    margin-top: var(--bar);
     padding: max(clamp(30px, 5vh, 58px), 12vh - 60px) 0 clamp(72px, 9vh, 104px);
   }
   .water,
@@ -3598,6 +3597,9 @@
     margin-right: 132px;
   }
   .rush-b button {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     text-align: left;
     padding: 16px 0 8px;
     border-top: 2px solid var(--line);

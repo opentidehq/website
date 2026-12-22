@@ -727,15 +727,15 @@ test('verifyBuiltDocs accepts rendered tablist markup', () => {
   mkdirSync(join(outDir, 'docs/usage/quickstart'), { recursive: true });
   writeFileSync(
     join(outDir, 'docs/usage/installation/index.html'),
-    '<div style="--callout-color: blue"><p>One install gets the CLI</p></div><div role="tablist"><button role="tab">venv + pip</button><button role="tab">uv</button></div>',
+    '<aside class="note" data-type="info"><p>One install gets the CLI</p></aside><div role="tablist"><button role="tab">venv + pip</button><button role="tab">uv</button></div>',
   );
   writeFileSync(
     join(outDir, 'docs/usage/index.html'),
-    '<a data-card="true" href="/docs/usage/how-it-works/">How opentide works</a>',
+    '<a class="card" href="/docs/usage/how-it-works/">How opentide works</a>',
   );
   writeFileSync(
     join(outDir, 'docs/usage/quickstart/index.html'),
-    '<div class="fd-steps"><h3>Install and point at your repo</h3></div>',
+    '<div class="steps"><h3>Install and point at your repo</h3></div>',
   );
   const result = verifyBuiltDocs(outDir);
   assert.equal(result.installation.includes('role="tablist"'), true);
@@ -756,15 +756,15 @@ test('verifyBuiltDocs rejects a format spec that links RFCs without a rendered i
   mkdirSync(join(outDir, 'docs/specifications/specs/vocabularies/format'), { recursive: true });
   writeFileSync(
     join(outDir, 'docs/usage/installation/index.html'),
-    '<div style="--callout-color: blue"><p>One install gets the CLI</p></div><div role="tablist"><button role="tab">venv + pip</button><button role="tab">uv</button></div>',
+    '<aside class="note" data-type="info"><p>One install gets the CLI</p></aside><div role="tablist"><button role="tab">venv + pip</button><button role="tab">uv</button></div>',
   );
   writeFileSync(
     join(outDir, 'docs/usage/index.html'),
-    '<a data-card="true" href="/docs/usage/how-it-works/">How opentide works</a>',
+    '<a class="card" href="/docs/usage/how-it-works/">How opentide works</a>',
   );
   writeFileSync(
     join(outDir, 'docs/usage/quickstart/index.html'),
-    '<div class="fd-steps"><h3>Install and point at your repo</h3></div>',
+    '<div class="steps"><h3>Install and point at your repo</h3></div>',
   );
   writeFileSync(
     join(outDir, 'docs/specifications/specs/vocabularies/format/index.html'),
@@ -830,10 +830,10 @@ test('incomplete OPENTIDE_DOCS_PATH is rejected', () => {
 test('release notes leave the docs tree for the product page', () => {
   assert.equal(
     rewriteReleasePageLinks('See [Releases](/docs/usage/releases/) and [notes](/docs/usage/releases).'),
-    'See [Releases](/releases/) and [notes](/releases/).',
+    'See [Releases](/changelog/) and [notes](/changelog/).',
   );
   const out = postProcessMarkdown('[Releases](/docs/usage/releases/)', 'usage/index.mdx');
-  assert.equal(out.includes('](/releases/)'), true);
+  assert.equal(out.includes('](/changelog/)'), true);
   assert.equal(out.includes('/docs/usage/releases'), false);
 
   const outDir = tempDir('docs-releases-nav-');

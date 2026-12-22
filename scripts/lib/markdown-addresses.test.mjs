@@ -7,6 +7,7 @@ import { addMarkdownAddresses } from './markdown-addresses.mjs';
 
 function site(t, files) {
   const out = mkdtempSync(join(tmpdir(), 'markdown-addresses-'));
+  writeFileSync(join(out, 'agents.md'), '# opentide');
   t.after(() => rmSync(out, { recursive: true, force: true }));
   for (const [path, text] of Object.entries(files)) {
     mkdirSync(dirname(join(out, path)), { recursive: true });
@@ -17,13 +18,21 @@ function site(t, files) {
 
 test('a page is served as Markdown at its address with .md, at any depth', (t) => {
   const out = site(t, {
-    'docs/index.html': 'redirect',
+    'index.html': '',
+    '404/index.html': '',
+    'docs/index.html': '',
+    'blog/index.html': '',
+    'releases/index.html': '<meta http-equiv="refresh" content="1; url=/changelog/"/>',
+    'llms.mdx/docs/content.md': '# docs',
+    'llms.mdx/blog/content.md': '# Blog',
     'docs/cli/index.html': '',
     'docs/cli/validate/index.html': '',
     'llms.mdx/docs/cli/content.md': '# CLI',
     'llms.mdx/docs/cli/validate/content.md': '# validate',
   });
-  assert.equal(addMarkdownAddresses(out), 2);
+  assert.equal(addMarkdownAddresses(out), 4);
+  assert.equal(readFileSync(join(out, 'docs.md'), 'utf8'), '# docs');
+  assert.equal(readFileSync(join(out, 'blog.md'), 'utf8'), '# Blog');
   assert.equal(readFileSync(join(out, 'docs/cli.md'), 'utf8'), '# CLI');
   assert.equal(readFileSync(join(out, 'docs/cli/validate.md'), 'utf8'), '# validate');
   assert.equal(readFileSync(join(out, 'llms.mdx/docs/cli/content.md'), 'utf8'), '# CLI', 'the old address still works');

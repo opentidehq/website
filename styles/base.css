@@ -260,7 +260,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
 .find kbd {
   margin-left: auto;
   font-size: 13px;
-  opacity: 0.8;
+  opacity: 0.88;
 }
 .icon {
   width: 44px;
@@ -1080,6 +1080,26 @@ main:focus {
 .moved .lead,
 .mdview-none {
   margin-top: 22px;
+}
+.moved .big-find {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: min(100%, 560px);
+  height: 60px;
+  margin-top: 34px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--k);
+  color: var(--mut);
+  font-size: 18px;
+}
+.moved .big-find:hover {
+  border-color: var(--blue);
+  color: var(--blue);
+}
+.moved .big-find kbd {
+  margin-left: auto;
 }
 .pal mark {
   background: none;

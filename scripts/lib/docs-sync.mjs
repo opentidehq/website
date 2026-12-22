@@ -396,11 +396,11 @@ export function rewriteSiteLinks(content, publishedRelPath) {
     .replace(/\bhref=(["'])([^"']+)\1/g, (full, quote, href) => `href=${quote}${rewriteHref(href, fromDir)}${quote}`);
 }
 
-/** Product changelog lives at /releases/, not under the usage docs tree. */
+/** Product changelog lives at /changelog/, not under the usage docs tree. */
 export function rewriteReleasePageLinks(content) {
   return content
-    .replaceAll('/docs/usage/releases/', '/releases/')
-    .replaceAll(/\/docs\/usage\/releases(?![/\w])/g, '/releases/');
+    .replaceAll('/docs/usage/releases/', '/changelog/')
+    .replaceAll(/\/docs\/usage\/releases(?![/\w])/g, '/changelog/');
 }
 
 export function withoutReleasesNav(meta) {
@@ -831,13 +831,13 @@ export function syncContent({
 
   // The taxonomy is derived, not transcribed: regenerate it from the specification's own
   // vocabulary TOMLs on every sync, so a vocabulary added or retired upstream reaches the
-  // landing page without a human editing a list.
+  // site without a human editing a list.
   const vocabIndex = deriveVocabularies({ specificationsRoot, root, sha: specificationsSha });
   for (const warning of vocabIndex.warnings) console.warn(`sync-content: vocabularies: ${warning}`);
   console.log(`sync-content: derived ${vocabIndex.count} vocabularies from ${specificationsRoot}/${VOCAB_DIR}`);
 
   // The crates a release publishes are derived the same way, from opentide's manifests, so a
-  // crate added or retired upstream reaches /releases without a human editing a list.
+  // crate added or retired upstream reaches /changelog without a human editing a list.
   const crates = deriveCrates({ opentideRoot: dirname(opentideDocs), root, sha: opentideSha ?? '' });
   for (const warning of crates.warnings) console.warn(`sync-content: crates: ${warning}`);
   if (crates.written) console.log(`sync-content: derived ${crates.count} published crates from ${dirname(opentideDocs)}/crates`);

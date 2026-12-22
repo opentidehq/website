@@ -1,6 +1,6 @@
 # Keep documentation on opentide.org in lockstep with upstream repos.
 #
-# A package release does NOT need this workflow for the landing version number —
+# A package release does NOT need this workflow for the version number in the header —
 # that is fetched live from PyPI in the browser. This pipeline exists so that
 # when docs/changelog/specs change, the site updates and deploys with
 # no human in the loop.

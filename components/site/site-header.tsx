@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { PYPI_JSON_URL, parsePypiProjectPayload } from '@/lib/pypi';
 import { currentTab, library, siteTabs } from '@/lib/site/links';
 import { CratesLogo, GitHubLogo, Mark, MenuIcon, OutIcon, PyPILogo, SearchIcon } from './icons';
 
@@ -42,6 +43,19 @@ export function SiteHeader({ version, reader, onReader, onSearch, onMenu }: Head
   const pathname = usePathname();
   const tab = currentTab(pathname);
   const [mac, setMac] = useState(false);
+  const [latest, setLatest] = useState(version);
+  const asked = useRef(false);
+  // The build's version until someone points at the links; then PyPI's, once a visit.
+  const refresh = () => {
+    if (asked.current) return;
+    asked.current = true;
+    fetch(PYPI_JSON_URL)
+      .then((answer) => (answer.ok ? answer.json() : null))
+      .then((project) => setLatest((shown) => parsePypiProjectPayload(project) ?? shown))
+      .catch(() => {
+        // Offline or blocked: the version of the build stays.
+      });
+  };
   // eslint-disable-next-line react-hooks/set-state-in-effect -- the platform is only known in the browser
   useEffect(() => setMac(/Mac|iP(hone|ad)/.test(navigator.platform)), []);
 
@@ -83,12 +97,17 @@ export function SiteHeader({ version, reader, onReader, onSearch, onMenu }: Head
               <span>Search the docs</span>
               <kbd>{mac ? '⌘ K' : 'Ctrl K'}</kbd>
             </button>
-            <nav className="ways" aria-label="opentide elsewhere">
+            <nav className="ways" aria-label="opentide elsewhere" onPointerEnter={refresh} onFocus={refresh}>
               {ways.map(({ name, href, Logo }) => (
-                <a key={name} href={href} {...outside} aria-label={`opentide on ${name}${version ? `, latest release ${version}` : ''}, opens in a new window`}>
+                <a
+                  key={name}
+                  href={href}
+                  {...outside}
+                  aria-label={`opentide on ${name}${latest ? `, latest release ${latest}` : ''}, opens in a new window`}
+                >
                   <Logo />
                   <span>
-                    <b>{name}</b> {version && <i>{version}</i>}
+                    <b>{name}</b> {latest && <i>{latest}</i>}
                   </span>
                 </a>
               ))}
