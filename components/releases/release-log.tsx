@@ -176,7 +176,7 @@ function ReleaseTags({ release, latest }: { release: ReleaseNote; latest?: boole
       {latest ? <Tag tone="solid">latest</Tag> : null}
       <Tag tone="outline">{kindLabel(release.kind).toLowerCase()}</Tag>
       {release.breaking ? <Tag tone="accent">breaking</Tag> : null}
-      {release.installCommand === null ? <Tag tone="dashed">tagged after release</Tag> : null}
+      {release.installCommand === null ? <Tag tone="dashed">not on a registry</Tag> : null}
     </>
   );
 }
