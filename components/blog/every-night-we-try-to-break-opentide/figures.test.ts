@@ -4,6 +4,9 @@ import { test } from 'node:test';
 import { CELLS, CHECKS, LIMIT, MISSING, MUTANTS, caseOf, caughtBy, changed, original } from './guardrail.ts';
 import { depthOf, generators, shrink } from './kql.ts';
 import { LONGEST, before, payload, today } from './lookback.ts';
+import { MONTHS } from './growth.ts';
+import { UNITS, anyCount, edgeOf, keeps, placeOf, run, share } from './proof.ts';
+import { random } from './stage.ts';
 
 test('plant a bug: only the changed boundary survives, and the missing check catches it', () => {
   const survivors = MUTANTS.filter((mutant) => caughtBy(mutant, CHECKS) === undefined);
@@ -58,4 +61,31 @@ test('one night: the data holds the numbers the post quotes', () => {
   assert.deepEqual(verdicts, [1260, 169, 195]);
   assert.equal(night.jobs.length, 105);
   assert.equal(night.jobs.filter((job: number[]) => job[4]).length, 2);
+});
+
+test('proof: today keeps both promises, and the old bug breaks only the exact one', () => {
+  const next = random(5);
+  let broken = 0;
+  for (let i = 0; i < 20_000; i++) {
+    const count = anyCount(next);
+    const { per } = UNITS[i % 3];
+    assert.ok(count >= 0n && count < 2n ** 63n);
+    assert.ok(keeps('exact', count, per, run('today', count, per)));
+    const bug = run('bug', count, per);
+    assert.ok(keeps('calm', count, per, bug));
+    if (keeps('exact', count, per, bug)) continue;
+    broken++;
+    assert.ok(placeOf(count) >= edgeOf(per) - 1e-9);
+  }
+  assert.ok(broken > 100);
+});
+
+test('proof: the share of all inputs is written out', () => {
+  assert.equal(share(11), '0.000000000000000040');
+  assert.equal(share(1_000_000), '0.0000000000036');
+});
+
+test('growth: the months add up to what the post says', () => {
+  const sum = (key: 'merged' | 'features' | 'releases') => MONTHS.reduce((total, month) => total + month[key], 0);
+  assert.deepEqual([sum('merged'), sum('features'), sum('releases')], [2738, 447, 59]);
 });

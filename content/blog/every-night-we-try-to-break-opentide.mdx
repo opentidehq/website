@@ -10,13 +10,21 @@ tags:
 
 import { Checks } from '@/components/blog/every-night-we-try-to-break-opentide/checks';
 import { FuzzRace } from '@/components/blog/every-night-we-try-to-break-opentide/fuzz-race';
+import { Growth } from '@/components/blog/every-night-we-try-to-break-opentide/growth';
 import { LookbackWrap } from '@/components/blog/every-night-we-try-to-break-opentide/lookback-wrap';
 import { OneNight } from '@/components/blog/every-night-we-try-to-break-opentide/one-night';
 import { PlantABug } from '@/components/blog/every-night-we-try-to-break-opentide/plant-a-bug';
+import { ProveIt } from '@/components/blog/every-night-we-try-to-break-opentide/prove-it';
 
-Coding agents open most of our changes now. In the first three weeks of December we merged more than 1,100 pull requests. At that pace, “the tests pass” has to mean something.
+Coding agents open most of our changes now. We want to hand them more: whole features, many at once, without a person reading every line. That only works if opentide itself is close to bulletproof.
 
-It matters more here than in most software. When a web shop has a bug, somebody complains. When a detection rule is wrong, it says nothing at all, and nothing is also what it says on a quiet day.
+It has to be, because of the pace. In August, opentide was 44,000 lines of Python. Today it is 1.4 million lines, most of it Rust, and we have shipped 59 releases since September.
+
+<Figure wide caption="Every dot is one pull request we merged. The lines are Rust and Python at the end of each month, tests included. Part of November’s jump is our query engine moving in from its own repository.">
+  <Growth />
+</Figure>
+
+Nobody can read all of that, so the checks have to. And they matter more here than in most software. When a web shop has a bug, somebody complains. When a detection rule is wrong, it says nothing at all, and nothing is also what it says on a quiet day.
 
 ## 16,777 tests are not enough
 
@@ -64,9 +72,28 @@ This one is worse. In November, a Splunk rule with an absurdly long `lookback` p
 
 A fuzzer can walk straight past this, because nothing looks broken. It has to know what the right answer is. So we now give it a second, slower way to compute the same thing, and it compares the two.
 
-For code like this we go one step further and prove it. We write down what the function promises, and a tool called Verus checks that the promise holds for every possible input, not just the ones we tried. The first round of proofs turned up 42 defects that nothing else had found.
+## Then prove it
 
-Proofs have a blind spot too. A proof can be right about the wrong promise. So we plant bugs in proved code as well, and when the proof still passes, the promise needs work. That has happened with 70 planted bugs so far.
+Tests and fuzzers share one limit: they only know about the inputs they tried. There are 27 quintillion ways to write that lookback. At a million a second, trying them all would take more than 800,000 years.
+
+So where a quiet mistake hurts most, we stop trying inputs and prove the code instead. This is called formal verification. We write down what the function promises, right above the function. Then a tool called [Verus](https://github.com/verus-lang/verus) reasons about it the way you would with algebra. It never picks a number. It says “let the count be any number”, and follows every path the code can take. If a single path could break the promise, the code cannot be merged.
+
+<Figure wide caption="This is the function from the lookback bug. Every short stroke stands for a range of inputs nobody has checked. We ran Verus on each of the four combinations, and the last line is what it said.">
+  <ProveIt />
+</Figure>
+
+Now put the old bug back and ask only that the code never crashes. The proof passes, because that promise is true. A proof can be right about the wrong promise. So at night we plant bugs in proved code too. So far 70 of them slipped past a proof, and each one shows us a promise to sharpen.
+
+These are some of the promises opentide keeps today, for every input:
+
+- opentide never sends a change a second time once your platform may have acted on it.
+- Paging through a platform’s results always comes to an end.
+- Every place in a query maps to the right line and column in your editor.
+- Reading a query loses nothing: every character ends up in exactly one token.
+
+In all, 4,190 functions and lemmas are proved. When a change touches one, or anything it rests on, the proof runs again, which takes about three minutes for all of them. The first round fixed 57 defects, and 42 of those were found only by the proofs. Even writing the promises down helped: that is how we noticed that a lookback of `-5m` would have gone out as `--5m@m`.
+
+It is also what makes this work with agents. A proof does not care who wrote the code, or how sure they sounded.
 
 ## Every check has a check
 
@@ -87,6 +114,10 @@ Here is the night of 21 December, from start to finish: 105 jobs in four and a h
 The jobs had 13,431 bugs to plant and time for 1,624 of them, so each night is a sample. The 169 that survived became the next day's work.
 
 None of this slows a pull request down. It runs only the tests its change can affect, and half of them finish within 13 minutes. The heavy work waits for the night.
+
+## Why we go this far
+
+All of this is what lets us build with agents at scale. They write the code, and they write tests for it. The checks do not take their word for either. The harder opentide is to break, the more work we can hand over, and the faster it can grow without getting worse.
 
 ## What this does not tell you
 

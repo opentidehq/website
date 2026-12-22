@@ -556,6 +556,186 @@
   color: var(--code-mut);
 }
 
+/* ---- growth ---- */
+.growth {
+  border-radius: var(--r);
+  background: var(--wash);
+  padding: 20px 24px 14px;
+}
+.growth > p {
+  font-size: 15px;
+  color: var(--mut);
+}
+.growth dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 40px;
+  max-width: none;
+  margin: 8px 0 10px;
+}
+.growth dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--mut);
+}
+.growth dt i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.growth dd {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 40px);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.growth canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 34vw, 420px);
+  touch-action: pan-y;
+}
+
+/* ---- the proof ---- */
+.prove {
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--blue);
+}
+.prove > canvas {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 31vw, 350px);
+}
+.proveTop {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
+  background: var(--wash);
+}
+/* five lines, so switching a promise or the code moves nothing */
+.prove .source pre {
+  min-height: 9.75em;
+}
+.choose {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  color: var(--code-mut);
+  font-size: 15px;
+}
+.source pre + .choose {
+  margin-top: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--code-line);
+}
+.pair {
+  display: inline-flex;
+  border: 1px solid var(--code-line);
+  border-radius: var(--k);
+  overflow: hidden;
+}
+.pair button {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 0;
+  background: none;
+  color: var(--code-ink);
+  font-size: 14.5px;
+}
+.pair button[aria-pressed='true'] {
+  background: #fff;
+  color: #0a0a0b;
+  font-weight: 560;
+}
+.pair :focus-visible {
+  outline-offset: -4px;
+}
+.go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.fig .steps {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 262px;
+}
+.fig .steps li {
+  margin: 0;
+  padding: 0 0 0 28px;
+  position: relative;
+  opacity: 0.36;
+  transition: opacity 0.3s;
+}
+.fig .steps li[data-now] {
+  opacity: 1;
+}
+.steps li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--blue);
+  border-radius: 50%;
+  transition: background 0.3s, border-color 0.3s;
+}
+.steps li[data-now]::before {
+  background: var(--sun);
+}
+.steps li[data-now][data-no]::before {
+  background: var(--red);
+  border-color: var(--red);
+}
+.fig .steps .end {
+  margin-top: 4px;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+}
+.steps .end::before {
+  display: none;
+}
+.steps .end b {
+  display: block;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 630;
+  margin-bottom: 4px;
+}
+.steps .end[data-now][data-no] b {
+  color: var(--red);
+}
+.steps b {
+  font-weight: 620;
+}
+.steps .no {
+  color: var(--red);
+  overflow-wrap: anywhere;
+}
+.fig .big {
+  font-size: clamp(34px, 4.4vw, 58px);
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-weight: 630;
+  font-variant-numeric: tabular-nums;
+}
+.wire .no {
+  color: #ff6b5e;
+}
+
 /* ---- the checks and what checks them ---- */
 .checks {
   margin: 0;
@@ -582,6 +762,13 @@
 }
 
 @media (max-width: 820px) {
+  .growth {
+    padding: 16px 14px 10px;
+  }
+  .growth dl {
+    gap: 8px 26px;
+  }
+  .proveTop,
   .plant {
     grid-template-columns: minmax(0, 1fr);
   }
