@@ -5,14 +5,14 @@ import { Explain, type Meaning } from './explain';
 /** A proof of the example's third query, one line for each step. The layout is a sketch: RFC 0040 has none yet. */
 const PROOF = `exact(guessed), first half: no attack is missed
 
-  «runs:fold runs    keep the run that reads the attack»
+  «runs:fold runs    keep the run with the attack»
   «keys:fold keys    both sides group by the user name»
   «events:fold events  keep the burst and the sign-in»
   «counts:fold counts  n failures within ten minutes»
 
   «must:contract     asks for an alert when n >= 20»
   «silent:query        is silent when n < 20»
-  «closed:so           20 <= n <= 19, which no number is»
+  «closed:so           20 <= n <= 19, impossible»
 
 «proved:proved»     «accepted:accepted by opentide-check»`;
 

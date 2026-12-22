@@ -159,9 +159,9 @@ After folding, what is left is small enough to decide directly. In a prototype f
 
 ## The prover is itself proved
 
-If a program tells you that a rule is proved, you have to be able to believe the program. So we prove the prover, with [Verus](https://verus-lang.github.io/verus/guide/). Verus checks Rust code against a specification, for every input, and this is where a traditional SMT solver comes in: Verus uses Z3. That happens when opentide is built. What you install has been proved already, and contains no solver.
+If a program tells you that a rule is proved, you have to be able to believe the program. So the prover will itself be proved, with [Verus](https://verus-lang.github.io/verus/guide/). Verus checks Rust code against a specification, for every input, and this is where a traditional SMT solver comes in: Verus uses Z3. That happens when opentide is built. What you install will have been proved already, and will contain no solver.
 
-Everything from the query's tree to the verdict is covered:
+The proof covers everything from the query's tree to the verdict:
 
 - **The translation** to the MIR keeps the meaning of the query.
 - **Each fold** is a theorem: if the rule is wrong on the trace, it is wrong on the folded trace.
@@ -172,7 +172,7 @@ Everything from the query's tree to the verdict is covered:
   <Checker />
 </Figure>
 
-This is why we can be confident in the approach as a whole, and not only on the rules we tried. The prover may answer that it doesn't know. But a wrong "proved" would need a mistake in something that every report lists: Verus and its solver, the Rust compiler, or our definition of what each query language means. We test those definitions against the platforms themselves.
+This is why we can be confident in the approach as a whole, and not only on the rules we tried. The prover may answer that it doesn't know. But a wrong "proved" would need a mistake in something that every report lists: Verus and its solver, the Rust compiler, or our definition of what each query language means. Tests will compare those definitions with the platforms themselves.
 
 We already work this way. 28 of opentide's Rust crates have parts [proved with Verus](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md), and CI checks the proofs when the code changes.
 
