@@ -9,7 +9,7 @@ the layout, the scripts and the deployment; this file has the rules an agent nee
 pnpm lint
 pnpm test
 pnpm types:check
-SKIP_SYNC=1 pnpm build      # or: pnpm exec next build
+SKIP_SYNC=1 pnpm build      # or: pnpm exec next build && pnpm build:markdown
 pnpm verify:docs
 ```
 
@@ -34,6 +34,7 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
 | `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A landing field or vocabulary the synced specs no longer have, sync rules |
 | `pnpm types:check` | Frontmatter the docs schema rejects, route types |
 | `pnpm exec next build` | A page that does not compile or render (an unknown component, a bad Callout) |
+| `pnpm build:markdown` | A docs page with no Markdown to serve at its `.md` address |
 | `pnpm check:docs --worktree` | `content/docs` not synced from the trees on disk, a page left as `.md` |
 | `pnpm verify:docs` | An exported page missing or empty |
 

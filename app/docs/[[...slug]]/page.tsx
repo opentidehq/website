@@ -1,4 +1,4 @@
-import { getPageImage, getPageMarkdownUrl, source } from '@/lib/source';
+import { getPageImage, getPageMarkdownAddress, source } from '@/lib/source';
 import { DocsReleasesRedirect } from '@/components/docs/docs-releases-redirect';
 import { DocsUsageRedirect } from '@/components/docs/docs-usage-redirect';
 import {
@@ -27,7 +27,7 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   if (!page) notFound();
 
   const MDX = page.data.body;
-  const markdownUrl = getPageMarkdownUrl(page).url;
+  const markdownUrl = getPageMarkdownAddress(page);
   const githubUrl = getGithubUrl(params.slug, page.path);
 
   return (
@@ -70,6 +70,7 @@ export async function generateMetadata(
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { types: { 'text/markdown': getPageMarkdownAddress(page) } },
     openGraph: {
       images: getPageImage(page).url,
     },

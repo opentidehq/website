@@ -90,7 +90,7 @@ test('a log cannot close the summary’s code fence', () => {
 test('check:upstream runs every check the sync guards against, in order', () => {
   assert.deepEqual(
     CHECKS.map((check) => check.name),
-    ['sync:content', 'test', 'types:check', 'next build', 'check:docs', 'verify:docs'],
+    ['sync:content', 'test', 'types:check', 'next build', 'build:markdown', 'check:docs', 'verify:docs'],
   );
   // A candidate is not committed yet: freshness is checked against the trees on disk.
   assert.deepEqual(CHECKS.find((check) => check.name === 'check:docs')?.command, ['pnpm', 'check:docs', '--worktree']);

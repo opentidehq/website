@@ -17,8 +17,9 @@
  *   3. types:check    fumadocs-mdx's frontmatter schema, Next's route types, tsc
  *   4. next build     every page compiled and exported to out/ (not `pnpm build`: its prebuild
  *                     fetches PyPI, the engine and changelogs, none of which come from the tree)
- *   5. check:docs     content/docs matches the trees on disk (`--worktree`), all pages .mdx
- *   6. verify:docs    the exported pages exist and carry their content
+ *   5. build:markdown every page's Markdown, at its address with `.md`
+ *   6. check:docs     content/docs matches the trees on disk (`--worktree`), all pages .mdx
+ *   7. verify:docs    the exported pages exist and carry their content
  *
  * Lint is not in the list: ESLint covers the site's own code, which its PR CI checks, and
  * ignores vendor/ and content/.
@@ -44,6 +45,7 @@ export const CHECKS = [
   { name: 'test', command: ['pnpm', 'test'], env: { NODE_OPTIONS: `--test-skip-pattern="${GITLINK_TEST}"` } },
   { name: 'types:check', command: ['pnpm', 'types:check'] },
   { name: 'next build', command: ['pnpm', 'exec', 'next', 'build'] },
+  { name: 'build:markdown', command: ['pnpm', 'build:markdown'] },
   { name: 'check:docs', command: ['pnpm', 'check:docs', '--worktree'] },
   { name: 'verify:docs', command: ['pnpm', 'verify:docs'] },
 ];
