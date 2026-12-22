@@ -32,11 +32,26 @@ const START: Group[] = [
   {
     title: 'Start here',
     entries: [
-      { id: 'quickstart', href: '/docs/usage/quickstart/', title: words('Quickstart'), text: words('From nothing to a checked repository in five minutes') },
-      { id: 'tutorial', href: '/docs/usage/tutorial/', title: words('Tutorial'), text: words('A threat, an objective and a rule, end to end') },
+      {
+        id: 'quickstart',
+        href: '/docs/usage/quickstart/',
+        title: words('Quickstart'),
+        text: words('From nothing to a checked repository in five minutes'),
+      },
+      {
+        id: 'tutorial',
+        href: '/docs/usage/tutorial/',
+        title: words('Tutorial'),
+        text: words('A threat, an objective and a rule, end to end'),
+      },
       { id: 'commands', href: '/docs/cli/', title: words('Commands'), text: words('Every opentide command and its options') },
       { id: 'mcp', href: '/docs/mcp/installation/', title: words('Set up your agent'), text: words('The MCP server for a coding agent') },
-      { id: 'specifications', href: '/docs/specifications/', title: words('Specifications'), text: words('The objects, the platforms and the RFCs behind them') },
+      {
+        id: 'specifications',
+        href: '/docs/specifications/',
+        title: words('Specifications'),
+        text: words('The objects, the platforms and the RFCs behind them'),
+      },
     ],
   },
 ];
@@ -48,7 +63,8 @@ function results(search: Search, query: string): Group[] {
     const entries = groups.get(area) ?? [];
     groups.set(area, entries);
     entries.push({ id: page.url, href: page.url, title: page.title, text: page.text, code: page.url.includes('/diagnostics/') });
-    for (const section of page.sections.slice(0, 2)) entries.push({ id: section.url, href: section.url, title: section.title, text: section.text });
+    for (const section of page.sections.slice(0, 2))
+      entries.push({ id: section.url, href: section.url, title: section.title, text: section.text });
   }
   return [...groups].map(([title, entries]) => ({ title, entries }));
 }
@@ -78,7 +94,15 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
   }, []);
 
   const found = asked && search ? results(search, asked) : START;
-  const groups: Group[] = asked ? [...found, { title: 'Your agent', entries: [{ id: 'ask', title: words('Ask your agent'), text: words('Copy a prompt that points it at the docs') }] }] : found;
+  const groups: Group[] = asked
+    ? [
+        ...found,
+        {
+          title: 'Your agent',
+          entries: [{ id: 'ask', title: words('Ask your agent'), text: words('Copy a prompt that points it at the docs') }],
+        },
+      ]
+    : found;
   const entries = groups.flatMap((group) => group.entries);
   const at = Math.min(selected, entries.length - 1);
 
@@ -90,11 +114,21 @@ export function SearchPalette({ onClose }: { onClose: () => void }) {
     if (!entry) return;
     onClose();
     if (entry.href) router.push(entry.href);
-    else void copyText(`Read https://opentide.org/llms.txt and answer from the opentide docs, with the page you used: ${asked}`, 'Prompt copied. Paste it to your coding agent.');
+    else
+      void copyText(
+        `Read https://opentide.org/llms.txt and answer from the opentide docs, with the page you used: ${asked}`,
+        'Prompt copied. Paste it to your coding agent.',
+      );
   }
 
   return (
-    <div className="pal" role="dialog" aria-modal="true" aria-label="Search" onClick={(event) => event.target === event.currentTarget && onClose()}>
+    <div
+      className="pal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
       <div className="pal-box">
         <input
           type="text"

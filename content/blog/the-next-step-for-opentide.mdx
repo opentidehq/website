@@ -97,7 +97,7 @@ We are archiving the old implementation and companion repos. History stays. Issu
 
 Pinned submodule SHAs and existing clones keep working. Existing production instances do not have to move this week. They should move when they next touch CI.
 
-There is no one-step `opentide migrate`. The [migration guide](/docs/usage/migration/) is the path: drop the submodule, replace `Orchestration/` with the CLI, set `OPENTIDE_REPO_ROOT`, run `opentide validate --strict`. If you would rather have someone else do the mechanical edits, there is a prompt on that page. Review the diff as if a colleague wrote it.
+There is no one-step `opentide migrate`. The [migration guide](/docs/cli/migrate/) is the path: drop the submodule, replace `Orchestration/` with the CLI, set `OPENTIDE_REPO_ROOT`, run `opentide validate --strict`. If you would rather have someone else do the mechanical edits, there is a prompt on that page. Review the diff as if a colleague wrote it.
 
 <Steps>
 
@@ -140,6 +140,6 @@ The old implementation ran in production for years before it was open-sourced. 0
 <Cards>
   <Card title="Changelog" href="/changelog/" description="What's on PyPI — then migrate when you next touch CI." />
   <Card title="Usage" href="/docs/usage/" description="Install, object model, and the detection-as-code loop." />
-  <Card title="Migration" href="/docs/usage/migration/" description="Submodule to package — imports, CI, and the copy-paste prompt." />
+  <Card title="Migration" href="/docs/cli/migrate/" description="Submodule to package — imports, CI, and the copy-paste prompt." />
   <Card title="MCP" href="/docs/mcp/installation/" description="Same package, from an editor or an MCP client." />
 </Cards>

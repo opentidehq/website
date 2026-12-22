@@ -9,7 +9,7 @@ import { copyText } from '@/lib/site/toast';
 type Loaded = { pathname: string; markdown: string } | { pathname: string; failed: true };
 
 /** The page as an agent reads it: a request, then its Markdown as it arrives. */
-export function AgentView({ pathname, text }: { pathname: string; text: RefObject<HTMLPreElement | null> }) {
+export function AgentView({ pathname, textRef }: { pathname: string; textRef: RefObject<HTMLPreElement | null> }) {
   const router = useRouter();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [share, setShare] = useState(0);
@@ -31,7 +31,7 @@ export function AgentView({ pathname, text }: { pathname: string; text: RefObjec
   }, [pathname]);
 
   useEffect(() => {
-    const pre = text.current;
+    const pre = textRef.current;
     if (!pre || markdown === null) return;
     // Written by hand: the animation splits the text into words, and React must not own them.
     pre.innerHTML = agentPage(markdown);
@@ -45,10 +45,13 @@ export function AgentView({ pathname, text }: { pathname: string; text: RefObjec
       left = true;
       end?.();
     };
-  }, [markdown, text]);
+  }, [markdown, textRef]);
 
   const { bytes, tokens } = weight(markdown ?? '');
-  const size = share < 1 ? `${Math.round(tokens * share).toLocaleString('en')} tokens` : `${(bytes / 1024).toFixed(1)} KB, about ${tokens.toLocaleString('en')} tokens`;
+  const size =
+    share < 1
+      ? `${Math.round(tokens * share).toLocaleString('en')} tokens`
+      : `${(bytes / 1024).toFixed(1)} KB, about ${tokens.toLocaleString('en')} tokens`;
 
   return (
     <div className="mdview">
@@ -56,7 +59,12 @@ export function AgentView({ pathname, text }: { pathname: string; text: RefObjec
         <div className="wrap">
           <b>GET {markdownAddress(pathname, true)}</b>
           <span>{markdown === null ? '' : size}</span>
-          <button className="btn" type="button" disabled={markdown === null} onClick={() => void copyText(markdown ?? '', 'Copied as Markdown.')}>
+          <button
+            className="btn"
+            type="button"
+            disabled={markdown === null}
+            onClick={() => void copyText(markdown ?? '', 'Copied as Markdown.')}
+          >
             Copy Markdown
           </button>
           <a className="btn ghost" href="/llms.txt">
@@ -65,9 +73,11 @@ export function AgentView({ pathname, text }: { pathname: string; text: RefObjec
         </div>
       </div>
       <div className="wrap">
-        {current && 'failed' in current && <p className="mdview-none">This page has no Markdown of its own. llms.txt lists every page that has.</p>}
+        {current && 'failed' in current && (
+          <p className="mdview-none">This page has no Markdown of its own. llms.txt lists every page that has.</p>
+        )}
         <pre
-          ref={text}
+          ref={textRef}
           tabIndex={0}
           onClick={(event) => {
             const link = (event.target as Element).closest('a');

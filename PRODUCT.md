@@ -22,18 +22,16 @@ opentide is **spec-driven development for agentic detection engineering**: an **
 
 ## Brand personality
 
-**Coastal precision** — deep EU-blue tides, golden signal highlights, pixel-ocean motion, engineering credibility without corporate sterility. Agent-forward but human-first.
+Serious and approachable: Reflex Blue water, yellow for what is caught, red for threats. Engineering credibility, with motion that explains. Agent-forward, and people decide.
 
 ## Anti-references
 
-Generic SaaS gradients, glassmorphism hero cards, identical icon+heading card grids, uppercase tracked eyebrows on every section, gradient text, navy-and-gold fintech clichés.
+Generic SaaS gradients, cards of an icon and a heading, uppercase eyebrows on every section, gradient text, made-up metrics.
 
 ## Strategic principles
 
-- Inter + JetBrains Mono only; no display font drift
-- Pantone Reflex Blue `#001489` (light) and Yellow `#FFCC00` (dark) as committed brand colors (light = white+blue, dark = black+yellow)
-- One signature motion: ASCII tide hero (FLIP liquid sim rendered as monospace glyphs); restrained CSS elsewhere
-- Landing follows theme: light white+blue, dark black+yellow (same rule as docs)
-- Docs sidebar always shows root dropdown; Usage is the default entry
-- Accurate platform capability claims: say what deploys and what validates, never more
-- Prefer real artefacts (YAML, commands, JSON envelopes) over illustrations
+- Lead with the threat: every page starts from what an attacker does and ends at an alert.
+- Attackers are getting faster. Agents let detection keep up, and opentide's checks and a person's review keep the quality.
+- Accurate platform capability claims: say what deploys and what validates, never more.
+- Prefer real artefacts (YAML, commands, JSON) over illustrations.
+- The look and its rules are in `DESIGN.md`.

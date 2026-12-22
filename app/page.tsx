@@ -1,0 +1,39 @@
+import type { Metadata } from 'next';
+import { DataModel } from '@/components/home/data-model';
+import { Hero } from '@/components/home/hero';
+import { LanguageServer } from '@/components/home/language-server';
+import { Outcomes } from '@/components/home/outcomes';
+import { Platforms } from '@/components/home/platforms';
+import { Query } from '@/components/home/query';
+import { Session } from '@/components/home/session';
+import { Start } from '@/components/home/start';
+import { WhyNow } from '@/components/home/why-now';
+import { appDescription, siteOgImage } from '@/lib/shared';
+import '@/styles/home.css';
+
+const title = 'opentide: agentic detection engineering, open source';
+
+export const metadata: Metadata = {
+  title: { absolute: title },
+  description: appDescription,
+  alternates: { canonical: '/', types: { 'text/markdown': '/agents.md' } },
+  openGraph: { title, description: appDescription, images: siteOgImage },
+  twitter: { images: siteOgImage },
+};
+
+/** Why now, how it works, what it answers, and where to start. */
+export default function HomePage() {
+  return (
+    <div className="home">
+      <Hero />
+      <WhyNow />
+      <Session />
+      <DataModel />
+      <LanguageServer />
+      <Query />
+      <Outcomes />
+      <Platforms />
+      <Start />
+    </div>
+  );
+}

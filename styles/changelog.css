@@ -362,7 +362,7 @@
     white-space: nowrap;
   }
   .cl-kinds button span {
-    opacity: 0.8;
+    opacity: 0.88;
     font-variant-numeric: tabular-nums;
   }
   .cl-kinds button:hover {
