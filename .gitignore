@@ -39,3 +39,6 @@ next-env.d.ts
 
 # opentide engine for the playground (scripts/fetch-engine.mjs)
 /public/playground/engine/
+
+# opentide builds a blog post runs (scripts/fetch-blog-builds.mjs)
+/public/blog-builds/

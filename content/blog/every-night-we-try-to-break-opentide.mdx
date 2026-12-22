@@ -1,0 +1,98 @@
+---
+title: Every night, we try to break opentide
+description: We plant bugs in it, feed it queries no analyst would write, and prove parts of it correct. This is how each check works, with real bugs and the numbers of one real night.
+author: opentide
+date: 2026-12-22
+tags:
+  - quality
+  - testing
+---
+
+import { Checks } from '@/components/blog/every-night-we-try-to-break-opentide/checks';
+import { Figure } from '@/components/blog/every-night-we-try-to-break-opentide/figure';
+import { FuzzRace } from '@/components/blog/every-night-we-try-to-break-opentide/fuzz-race';
+import { LookbackWrap } from '@/components/blog/every-night-we-try-to-break-opentide/lookback-wrap';
+import { OneNight } from '@/components/blog/every-night-we-try-to-break-opentide/one-night';
+import { PlantABug } from '@/components/blog/every-night-we-try-to-break-opentide/plant-a-bug';
+
+Coding agents open most of our changes now. In the first three weeks of December we merged more than 1,100 pull requests. At that pace, "the tests pass" has to mean something.
+
+It matters more here than in most software. When a web shop has a bug, somebody complains. When a detection rule is wrong, it says nothing at all, and nothing is also what it says on a quiet day.
+
+## 16,777 tests are not enough
+
+That is how many Rust tests ran for a merge on 22 December. Another 1,616 test the Python package. Together with everything else the nightly runs, they reach 95.9% of the lines.
+
+But a line can run without anyone looking at the result. And when the agent that writes the code also writes the test, both can share the same wrong idea. So we stopped asking how many tests we have. We ask what they would notice.
+
+## Plant a bug
+
+There is a direct way to find out: break the code on purpose and see if a test fails. This is called mutation testing. A tool changes one small thing, a `>` into a `>=`, and runs the tests. If one fails, the bug is caught. If they all pass, it survives, and we have found a hole in our tests.
+
+Below is a function from opentide with the eight changes the tool makes to it. It decides whether a platform would switch your rule off for being too noisy.
+
+<Figure wide caption="The function and its eight changes are real. The four checks are the ones opentide has today, minus one: the last change survived until 17 December, when we added a check at exactly 150.">
+  <PlantABug />
+</Figure>
+
+Since 5 December this has filed 128 reports with 2,221 survivors in them. Each one got a test, or an explanation of why the change makes no difference. Half of the reports were closed within six hours.
+
+Broken code also breaks things. One planted bug made a test eat 200 MB of memory a second until its machine died. Every test now has a limit of 2 GB.
+
+## Feed it nonsense, then almost-sense
+
+Tests ask the questions we thought of. A fuzzer makes up the rest: millions of inputs, one after the other, waiting for a crash.
+
+The trouble is that most nonsense is boring. Random characters are not a query, so the parser turns them away at the door and the code behind it is never touched. A good fuzzer writes text that is almost right.
+
+We learned that from a bug in opentide 1.0.0. After fixing it, we put it back to see if our fuzzers would have found it. They ran 1.9 million inputs and missed it. Then we wrote a small generator, 60 lines that know the shape of a query. It found the bug in four seconds.
+
+You can repeat that here, against the real opentide 1.0.0.
+
+<Figure wide caption="Both lanes run opentide’s own KQL analysis, compiled to WebAssembly, on your computer. The queries are made up as you watch, so every run is different. Once one crashes, it is cut down to the smallest text that still does.">
+  <FuzzRace />
+</Figure>
+
+We now have generators like this for twelve query languages. In the night of 21 December, 48 fuzzers got through 57 million inputs.
+
+## Some bugs do not crash
+
+This one is worse. In November, a Splunk rule with an absurdly long `lookback` passed validation. opentide turned the days into minutes, the number grew too big, and it wrapped around to a negative one. Splunk would have been sent a search window that makes no sense. No crash, no warning.
+
+<Figure caption="Each dot is one lookback, converted by the old code and by today’s. Past the edge, the old answers land anywhere.">
+  <LookbackWrap />
+</Figure>
+
+A fuzzer can walk straight past this, because nothing looks broken. It has to know what the right answer is. So we now give it a second, slower way to compute the same thing, and it compares the two.
+
+For code like this we go one step further and prove it. We write down what the function promises, and a tool called Verus checks that the promise holds for every possible input, not just the ones we tried. The first round of proofs turned up 42 defects that nothing else had found.
+
+Proofs have a blind spot too. A proof can be right about the wrong promise. So we plant bugs in proved code as well, and when the proof still passes, the promise needs work. That has happened with 70 planted bugs so far.
+
+## Every check has a check
+
+That is the idea behind all of it. We do not trust a check until something has tried to fool it.
+
+<Checks />
+
+The last one paid for itself quickly. In its first days, deploying to real Elastic, Splunk and Graylog servers found 16 defects that our simulated servers had been too polite to mention.
+
+## One night
+
+Here is the night of 21 December, from start to finish: 105 jobs in four and a half hours.
+
+<Figure wide caption="Every line is a job, and every dot a planted bug at the moment its verdict came in. Two jobs failed that night, drawn in red. Most nights something fails. That is what the night is for.">
+  <OneNight />
+</Figure>
+
+The jobs had 13,431 bugs to plant and time for 1,624 of them, so each night is a sample. The 169 that survived became the next day's work.
+
+None of this slows a pull request down. It runs only the tests its change can affect, and half of them finish within 13 minutes. The heavy work waits for the night.
+
+## What this does not tell you
+
+It tells you that opentide does what it says. It checks your query, converts it and deploys it correctly. It does not tell you whether your rule catches the attacker. A flawless deployment of a wrong rule is still a wrong rule.
+
+We think the same ideas can close that gap: plant a mistake in a detection, and see if anything notices. Prove what a query can and cannot miss. We are working on that now, in [RFC 0040](https://github.com/opentidehq/specifications/blob/main/rfcs/0040-query-contracts.md).
+
+All of this is in the open. The [nightly workflow](https://github.com/opentidehq/opentide/actions/workflows/nightly.yml), the [reports on surviving bugs](https://github.com/opentidehq/opentide/issues?q=label%3Amutants) and the [fuzzers](https://github.com/opentidehq/opentide/tree/development/crates/opentide-fuzz) are on GitHub. If you find a way to break opentide that we have missed, [tell us](https://github.com/opentidehq/opentide/issues/new).
