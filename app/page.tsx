@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { DataModel } from '@/components/home/data-model';
 import { Hero } from '@/components/home/hero';
+import { HoldAnchor } from '@/components/home/hold-anchor';
 import { LanguageServer } from '@/components/home/language-server';
 import { Outcomes } from '@/components/home/outcomes';
 import { Platforms } from '@/components/home/platforms';
@@ -25,6 +26,7 @@ export const metadata: Metadata = {
 export default function HomePage() {
   return (
     <div className="home">
+      <HoldAnchor />
       <Hero />
       <WhyNow />
       <Session />
