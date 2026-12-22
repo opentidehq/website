@@ -1,44 +1,60 @@
 #!/usr/bin/env node
 /**
  * Copy each project's CHANGELOG.md from its default branch into content/releases/, which the
- * Releases page renders. The copies are committed, like content/docs, so deploy builds
+ * changelog page reads. The copies are committed, like content/docs, so deploy builds
  * (SKIP_SYNC=1) need no network; `sync-docs.yml` refreshes and commits them every hour.
  *
- * A failed fetch, or a file the Releases page's own parser rejects, keeps the committed
+ * A failed fetch, or a file the changelog's own parser rejects, keeps the committed
  * copy: an upstream changelog can never break the hourly sync or the deploy. A local
  * checkout can stand in for GitHub: OPENTIDE_CRATES_CHANGELOG=../opentide/crates/CHANGELOG.md.
  *
- * The language server is not a project of its own: it ships inside opentide from 1.0.0, at
- * opentide's version. opentide's crates/CHANGELOG.md (the engine crates and language server)
- * is synced as opentide-crates.md, and each opentide release folds in its version's section.
+ * opentide's own CHANGELOG.md is here for the detail of entries its public notes
+ * (docs/usage/releases.md, synced with the docs) give in one line. Its crates/CHANGELOG.md holds
+ * the engine crates and the language server, at opentide's version from 1.0.0.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { OPENTIDE_CRATES_NOTES, releaseProject } from '../lib/release-projects.ts';
-import { parseChangelog } from '../lib/releases.ts';
+import { SOURCES as PROJECTS, detailsOf, parseReleases } from '../lib/changelog.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT_DIR = join(ROOT, 'content', 'releases');
 const FETCH_TIMEOUT_MS = 8_000;
-const MAX_BYTES = 512 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
+/** @param {string} id */
+const project = (id) => {
+  const found = PROJECTS.find((source) => source.id === id);
+  if (!found) throw new Error(`no project ${id}`);
+  return found;
+};
 const SOURCES = [
   {
-    id: 'opentide-crates',
-    file: OPENTIDE_CRATES_NOTES.file,
+    file: 'opentide.md',
+    repo: 'opentidehq/opentide',
+    ref: 'development',
+    env: 'OPENTIDE_CHANGELOG',
+    parse: detailsOf,
+  },
+  {
+    file: 'opentide-crates.md',
     repo: 'opentidehq/opentide',
     ref: 'development',
     path: 'crates/CHANGELOG.md',
     env: 'OPENTIDE_CRATES_CHANGELOG',
-    project: OPENTIDE_CRATES_NOTES.project,
+    parse: (/** @type {string} */ text) => parseReleases(project('crates'), text),
   },
   {
-    id: 'vscode-extension',
     file: 'vscode-extension.md',
     repo: 'opentidehq/vscode-extension',
     env: 'VSCODE_EXTENSION_CHANGELOG',
+    parse: (/** @type {string} */ text) => parseReleases(project('vscode'), text),
   },
-  { id: 'explorer', file: 'explorer.md', repo: 'opentidehq/explorer', env: 'EXPLORER_CHANGELOG' },
+  {
+    file: 'explorer.md',
+    repo: 'opentidehq/explorer',
+    env: 'EXPLORER_CHANGELOG',
+    parse: (/** @type {string} */ text) => parseReleases(project('explorer'), text),
+  },
 ];
 
 /** @param {{ repo: string, ref?: string, path?: string }} source */
@@ -69,7 +85,7 @@ async function main() {
       const text = local ? readFileSync(local, 'utf8') : await fetchChangelog(source);
       if (text.length > MAX_BYTES) throw new Error(`larger than ${MAX_BYTES} bytes`);
       // Throws on anything the page could not render, with the reason.
-      parseChangelog(text, source.project ?? releaseProject(/** @type {any} */ (source.id)));
+      source.parse(text);
       writeFileSync(join(OUT_DIR, source.file), text.endsWith('\n') ? text : `${text}\n`);
       console.log(`sync-changelogs: ${source.file} from ${local ?? source.repo}`);
     } catch (error) {

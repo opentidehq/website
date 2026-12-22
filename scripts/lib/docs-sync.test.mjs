@@ -830,10 +830,10 @@ test('incomplete OPENTIDE_DOCS_PATH is rejected', () => {
 test('release notes leave the docs tree for the product page', () => {
   assert.equal(
     rewriteReleasePageLinks('See [Releases](/docs/usage/releases/) and [notes](/docs/usage/releases).'),
-    'See [Releases](/releases/) and [notes](/releases/).',
+    'See [Releases](/changelog/) and [notes](/changelog/).',
   );
   const out = postProcessMarkdown('[Releases](/docs/usage/releases/)', 'usage/index.mdx');
-  assert.equal(out.includes('](/releases/)'), true);
+  assert.equal(out.includes('](/changelog/)'), true);
   assert.equal(out.includes('/docs/usage/releases'), false);
 
   const outDir = tempDir('docs-releases-nav-');
