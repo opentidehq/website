@@ -3,13 +3,13 @@
  *
  * `opentidehq/specifications` owns the vocabularies: one `<field>.vocab.toml` per vocabulary
  * under `vocabularies/` at the repo root. This module parses that directory and writes
- * `lib/generated/vocabularies.json`, which the landing page reads. Nothing about the taxonomy
+ * `lib/generated/vocabularies.ts`, which the blog reads. Nothing about the taxonomy
  * is written down twice.
  *
  * The contract this module deliberately keeps: **an upstream vocabulary change must never fail
  * the build.** Adding, removing or renaming a vocabulary changes the generated artifact, the
- * ribbon renders whatever the artifact holds, and the deploy proceeds. Before this existed the
- * list lived in `lib/landing/vocabularies.ts` and a test asserted set-equality against the
+ * site shows whatever the artifact holds, and the deploy proceeds. Before this existed the
+ * list was written by hand and a test asserted set-equality against the
  * synced catalogue, so retiring `responders` (specifications#38) froze every deploy for ~20h
  * until a human hand-edited two TypeScript files.
  *
@@ -27,7 +27,7 @@ export const VOCAB_SUFFIX = '.vocab.toml';
 /** Where the derived artifact lands, relative to the website repo root. */
 export const GENERATED_REL = join('lib', 'generated', 'vocabularies.ts');
 
-/** How many sample values the ribbon shows per vocabulary. */
+/** How many sample values the artifact holds of each vocabulary. */
 export const SAMPLE_COUNT = 6;
 
 /**

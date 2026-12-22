@@ -1,7 +1,5 @@
 import { docs, blogPosts } from 'collections/server';
-import { loader } from 'fumadocs-core/source';
-import { lucideIconsPlugin } from 'fumadocs-core/source/plugins/lucide-icons';
-import { rfcSidebarPlugin } from '@/lib/rfc-sidebar';
+import { llms, loader } from 'fumadocs-core/source';
 import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
 import { diagnosticHref, diagnosticsRoute, diagnosticsSlugs, diagnosticUrl, parseDiagnostics, plainMeaning, type Diagnostic } from './diagnostics';
 import { cleanMarkdown } from './docs-markdown';
@@ -10,9 +8,8 @@ import { blogImageRoute, docsContentRoute, docsImageRoute, docsRoute, siteUrl } 
 export const source = loader({
   baseUrl: docsRoute,
   source: docs.toFumadocsSource(),
-  plugins: [lucideIconsPlugin(), rfcSidebarPlugin()],
   // `!releases` in the usage meta keeps the synced notes file out of the sidebar.
-  // Fallback would otherwise surface that orphan page beside the product /releases page.
+  // Fallback would otherwise surface that orphan page beside the changelog.
   pageTree: {
     generateFallback: false,
   },
@@ -99,6 +96,27 @@ export async function getLLMText(page: (typeof source)['$inferPage']) {
   return llmText(title, description, page.url, cleanMarkdown(await linkDiagnostics(text), siteUrl));
 }
 
+/** `/docs/` as Markdown: every page, by its place in the docs. */
+export const getDocsIndexText = () => cleanMarkdown(llms(source).index().replace(/^# .*\n+/, ''), siteUrl);
+
+export const getBlogText = async (post: (typeof blog)['$inferPage']) =>
+  llmText(post.data.title, post.data.description, post.url, cleanMarkdown(await post.data.getText('processed'), siteUrl));
+
+export const getBlogIndexText = () =>
+  llmText('Blog', undefined, '/blog', getBlogPosts().map(({ url, data }) => `- [${data.title}](${siteUrl}${url}.md): ${data.description}`).join('\n'));
+
 export function getBlogPosts() {
   return blog.getPages().sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
+}
+
+/** What a docs page says about itself to a browser, a search engine and a chat. */
+export function docMetadata(page: (typeof source)['$inferPage']) {
+  const images = getPageImage(page).url;
+  return {
+    title: page.data.title,
+    description: page.data.description,
+    alternates: { types: { 'text/markdown': getPageMarkdownAddress(page) } },
+    openGraph: { images },
+    twitter: { images },
+  };
 }

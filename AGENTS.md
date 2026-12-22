@@ -31,7 +31,7 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
 | Check | What it catches |
 |-------|-----------------|
 | `pnpm sync:content` | MDX the site refuses (`scripts/lib/mdx-safety.mjs`), a missing or incomplete tree |
-| `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A landing field or vocabulary the synced specs no longer have, sync rules |
+| `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A docs page without a place in the navigation, a changelog that does not parse, sync rules |
 | `pnpm types:check` | Frontmatter the docs schema rejects, route types |
 | `pnpm exec next build` | A page that does not compile or render (an unknown component, a bad Callout) |
 | `pnpm build:markdown` | A docs page with no Markdown to serve at its `.md` address |
@@ -97,9 +97,14 @@ crate change goes unchecked). The checks read no gitlink and no network.
 in the table above. Never list the checks again anywhere else, in this repository or a guard:
 the guards call the script, so they follow.
 
-## Release notes
+## The changelog
 
-`/releases/` renders opentide's `docs/usage/releases.md` (synced with the docs) and the
-`CHANGELOG.md` files `pnpm sync:changelogs` copies into `content/releases/`. `lib/releases.ts`
-parses them strictly; a file it rejects keeps the committed copy. `README.md`, "Release notes",
-has the format.
+`/changelog/` renders the `CHANGELOG.md` files `pnpm sync:changelogs` copies into
+`content/releases/`, and opentide's `docs/usage/releases.md` (synced with the docs), which says
+the same releases in fewer words. `lib/changelog.ts` parses them strictly in the sync, where a file
+it rejects keeps the committed copy, and skips what it cannot read in a build. `README.md`, "The
+changelog", has the format.
+
+## Design
+
+`DESIGN.md` has the rules of the site's look, motion and words. Read it before changing a page.

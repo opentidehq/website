@@ -1,5 +1,6 @@
 import { diagnosticHref } from '@/lib/diagnostics';
 import { rehypeCliOutput } from '@/lib/mdx/cli-output.mjs';
+import { rehypeTideYaml } from '@/lib/mdx/tide-yaml.mjs';
 import { rehypeCodeOptions } from '@/lib/mdx/code-options';
 import { getMDXComponents } from '@/components/mdx';
 import { createMarkdownRenderer } from 'fumadocs-core/content/md';
@@ -10,7 +11,7 @@ import type { ComponentProps, FC, ReactNode } from 'react';
 // A code's text is cut from its page's source, so it is rendered here with the plugins that page gets in `source.config.ts`.
 const { MarkdownServer } = createMarkdownRenderer({
   remarkPlugins: [remarkGfm, remarkHeading],
-  rehypePlugins: [rehypeCliOutput, [rehypeCode, rehypeCodeOptions]],
+  rehypePlugins: [rehypeCliOutput, rehypeTideYaml, [rehypeCode, rehypeCodeOptions]],
 });
 
 /** The site's link, with `/docs/cli/diagnostics/#<code>` taken to the code's own page. */

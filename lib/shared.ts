@@ -1,8 +1,6 @@
-import { VOCABULARIES } from '@/lib/landing/vocabularies';
-
 export const appName = 'opentide';
 export const appDescription =
-  'Spec-driven development for agentic detection engineering: an ontology and a taxonomy that keep every detection threat-aligned, maintainable and fast to ship.';
+  'Agentic detection engineering, open source. Your coding agent writes, checks and deploys the detection rules, and you review them like any other code.';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 export const blogImageRoute = '/og/blog';
@@ -12,9 +10,6 @@ export const blogIndexOgImage = `${blogImageRoute}/image.png`;
 export const docsContentRoute = '/llms.mdx/docs';
 export const siteUrl = 'https://opentide.org';
 
-/** The organisation: every repository of the project, not just this site's. */
-export const GITHUB_ORG = 'https://github.com/opentidehq';
-
 export const gitConfig = {
   user: 'opentidehq',
   repo: 'website',
@@ -23,76 +18,3 @@ export const gitConfig = {
 
 /** The library's objects in the explorer, deployed from opentidehq/library to GitHub Pages. */
 export const LIBRARY_EXPLORER_URL = 'https://opentidehq.github.io/library/';
-
-/** Marketing chrome — the wordmark already goes home, so no Home link. */
-export const siteNavLinks: readonly { label: string; href: string; external?: boolean }[] = [
-  { label: 'Docs', href: '/docs/usage/' },
-  { label: 'Playground', href: '/playground/' },
-  { label: 'Library', href: LIBRARY_EXPLORER_URL, external: true },
-  { label: 'Releases', href: '/releases/' },
-  { label: 'Blog', href: '/blog/' },
-];
-
-/**
- * Docs chrome keeps the sidebar for documentation. Releases is a product page,
- * so it stays in the header instead of the usage tree.
- */
-export const docsNavLinks: readonly { label: string; href: string; external?: boolean }[] = [
-  { label: 'Playground', href: '/playground/' },
-  { label: 'Library', href: LIBRARY_EXPLORER_URL, external: true },
-  { label: 'Releases', href: '/releases/' },
-];
-
-export type EcosystemItem = {
-  name: string;
-  description: string;
-  href?: string;
-  status: 'live' | 'soon';
-  tag: string;
-};
-
-export const ecosystemLinks: EcosystemItem[] = [
-  {
-    name: 'opentide',
-    description:
-      'The CLI, MCP server, language server and SDKs for Python, Rust and Node.js, on one Rust core, at one version on PyPI, crates.io and npm.',
-    href: 'https://github.com/opentidehq/opentide',
-    status: 'live',
-    tag: 'Toolchain',
-  },
-  {
-    name: 'specifications',
-    description: `The contract: normative object specs, ${VOCABULARIES.length} versioned vocabularies and RFCs.`,
-    href: 'https://github.com/opentidehq/specifications',
-    status: 'live',
-    tag: 'Contract',
-  },
-  {
-    name: 'library',
-    description: 'Shared content: published threats, objectives and rules at TLP:CLEAR.',
-    href: 'https://github.com/opentidehq/library',
-    status: 'live',
-    tag: 'Content',
-  },
-  {
-    name: 'explorer',
-    description: 'The interface: browse threats, objectives, signals, rules and their chains.',
-    href: 'https://github.com/opentidehq/explorer',
-    status: 'live',
-    tag: 'Interface',
-  },
-  {
-    name: 'skills',
-    description: 'The agent brain: 27 skills for Claude Code, Cursor, Codex, Copilot and Kiro.',
-    href: 'https://github.com/opentidehq/skills',
-    status: 'live',
-    tag: 'Agents',
-  },
-  {
-    name: 'vscode-extension',
-    description: 'The workbench: live checks, a catalogue, a graph and deploy previews in VS Code and its forks, with opentide bundled.',
-    href: 'https://github.com/opentidehq/vscode-extension',
-    status: 'live',
-    tag: 'Editor',
-  },
-];

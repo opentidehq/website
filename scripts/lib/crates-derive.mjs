@@ -3,10 +3,10 @@
  *
  * Every crate under `crates/` in opentidehq/opentide is published on crates.io at opentide's
  * version unless its `Cargo.toml` says `publish = false`. This module reads that directory and
- * writes `lib/generated/opentide-crates.ts`, which the releases page reads.
+ * writes `lib/generated/opentide-crates.ts`, which the changelog reads.
  *
  * Same contract as `vocab-derive.mjs`: **an upstream crate added, removed or renamed must never
- * fail the build.** The list used to be written by hand in `lib/release-projects.ts`, with a test
+ * fail the build.** The list used to be written by hand, with a test
  * asserting it equalled the checkout's crates, so every crate opentide added or retired froze the
  * hourly sync until someone edited the list (opentide-datadog and the retired opentide-tide froze
  * it for a week across 1.2.0).

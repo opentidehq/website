@@ -66,7 +66,7 @@ A few decisions shaped it:
 - **One entry point.** `opentide`, with `setup`, `validate`, `lint`, `generate`, `deploy`, `share`, `info`, `rules`, `migrate` and `mcp`.
 - **Platforms are repository configuration.** `opentide setup` enables them per repository. They are not picked at install time ([#107](https://github.com/opentidehq/opentide/pull/107)).
 - **Onboarding is a command.** `opentide setup` replaces the template repository and writes CI for GitHub, GitLab or Azure DevOps ([#64](https://github.com/opentidehq/opentide/issues/64), [#28](https://github.com/opentidehq/opentide/pull/28)).
-- **Migration is a guide, a prompt and one layout command.** Moving off CoreTide is a [documented path](/docs/usage/migration/): `opentide migrate objects` moves the old directory layout ([#100](https://github.com/opentidehq/opentide/issues/100)), and an agent prompt handles the rest, reviewed as a diff ([#104](https://github.com/opentidehq/opentide/pull/104)).
+- **Migration is a guide, a prompt and one layout command.** Moving off CoreTide is a [documented path](/docs/cli/migrate/): `opentide migrate objects` moves the old directory layout ([#100](https://github.com/opentidehq/opentide/issues/100)), and an agent prompt handles the rest, reviewed as a diff ([#104](https://github.com/opentidehq/opentide/pull/104)).
 
 The result is a tool on your `PATH` instead of scripts in your tree:
 
@@ -148,6 +148,6 @@ That is a detection repository with Sentinel and GitHub CI, an agent wired to th
 <Cards>
   <Card title="Quickstart" href="/docs/usage/quickstart/" description="From an empty folder to a validated detection repository." />
   <Card title="Agentic setup" href="/docs/usage/workflows/agentic-setup/" description="MCP, skills, and the guardrails to give your agent." />
-  <Card title="Migration" href="/docs/usage/migration/" description="From the CoreTide submodule to the package." />
-  <Card title="Releases" href="/releases/" description="Every version on PyPI, and what changed." />
+  <Card title="Migration" href="/docs/cli/migrate/" description="From the CoreTide submodule to the package." />
+  <Card title="Changelog" href="/changelog/" description="Every version on PyPI, and what changed." />
 </Cards>

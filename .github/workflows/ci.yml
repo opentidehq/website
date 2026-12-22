@@ -38,10 +38,10 @@ jobs:
 
       - run: pnpm check:docs
 
-  demos:
-    # The landing page shows demo threats, objectives, rules and platform configs as if a
-    # detection repo held them. Run them through the latest released engine so a spec change
-    # cannot leave the site showing objects that opentide rejects.
+  home:
+    # The home page shows five files of a repository and a working block of every platform. Run
+    # them through the latest released opentide, so that a change of the specifications cannot
+    # leave the site showing objects that opentide rejects.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -54,11 +54,9 @@ jobs:
         with:
           python-version: '3.12'
 
-      # typer<0.29: opentide 0.24.0 crashes on Typer 0.29 (fixed on opentide development,
-      # unreleased). Drop the cap once a release requires typer<0.29 itself.
-      - run: pip install opentide 'typer<0.29'
+      - run: pip install opentide
 
-      - run: node --experimental-strip-types --no-warnings scripts/verify-demo-objects.mjs
+      - run: node scripts/verify-home-objects.mjs
 
   build:
     runs-on: ubuntu-latest
@@ -97,11 +95,11 @@ jobs:
           version = snapshot.get('version')
           if not isinstance(version, str) or not version:
               raise SystemExit('Build did not snapshot a PyPI version')
-          # The hero's release badge, as rendered text.
-          needle = f'>v{version}<'
+          # The version beside GitHub, PyPI and crates.io in the header, as rendered text.
+          needle = f'<i>{version}</i>'
           if needle not in html:
-              raise SystemExit(f'Homepage release badge is missing {needle!r}')
-          print(f'Homepage badge shows v{version} (build snapshot; live visitors re-fetch PyPI)')
+              raise SystemExit(f'The header is missing {needle!r}')
+          print(f'The header shows {version} (build snapshot; a visitor who points at it re-fetches PyPI)')
           PY
 
       - name: Verify synced docs compiled as MDX
