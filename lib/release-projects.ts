@@ -31,9 +31,16 @@ export type ReleaseProject = {
     url: string;
     /** A page for one version, or the registry's page where it has none per version. */
     versionUrl: (version: string) => string;
+    /** The first version this registry carries, where a mirror carried earlier ones. */
+    since?: string;
   };
   /** Other registries that carry every published version, linked beside the registry. */
-  mirrors?: readonly { label: string; versionUrl: (version: string) => string }[];
+  mirrors?: readonly {
+    label: string;
+    versionUrl: (version: string) => string;
+    /** Installs a version from this mirror, for one the registry does not carry. */
+    install?: (version: string) => string;
+  }[];
   /** A version on a pre-release channel, though its number has no SemVer suffix. */
   prerelease?: (version: string) => boolean;
   install: (version: string) => string;
@@ -71,20 +78,28 @@ export const PROJECTS: readonly ReleaseProject[] = [
     gettingStarted: { label: 'the README', href: 'https://github.com/opentidehq/vscode-extension#install' },
     changelogUrl: 'https://github.com/opentidehq/vscode-extension/blob/main/CHANGELOG.md',
     changelog: 'vscode-extension.md',
-    firstPublished: '0.1.0',
+    // 0.1.0 is on neither registry: it was a `.vsix` on its GitHub Release.
+    firstPublished: '0.1.1',
     registry: {
       label: 'Visual Studio Marketplace',
-      url: 'https://marketplace.visualstudio.com/items?itemName=opentidehq.opentide',
+      // The Marketplace refuses the publisher `opentidehq`, so the id differs from Open VSX's.
+      url: 'https://marketplace.visualstudio.com/items?itemName=opentide.opentide-vscode',
       // The Marketplace has no page per version.
-      versionUrl: () => 'https://marketplace.visualstudio.com/items?itemName=opentidehq.opentide',
+      versionUrl: () => 'https://marketplace.visualstudio.com/items?itemName=opentide.opentide-vscode',
+      since: '0.3.3',
     },
     mirrors: [
-      { label: 'Open VSX', versionUrl: (version) => `https://open-vsx.org/extension/opentidehq/opentide/${version}` },
+      {
+        label: 'Open VSX',
+        versionUrl: (version) => `https://open-vsx.org/extension/opentidehq/opentide/${version}`,
+        // VS Code installs from the Marketplace only; VSCodium reads Open VSX.
+        install: (version) => `codium --install-extension opentidehq.opentide@${version}`,
+      },
     ],
-    // An odd minor is the pre-release channel; the Marketplace takes no `-beta` suffix.
-    prerelease: (version) => Number(version.split('.')[1]) % 2 === 1,
+    // Before 1.0 an odd minor was the pre-release channel. From 1.1.0 every release is stable.
+    prerelease: (version) => version.startsWith('0.') && Number(version.split('.')[1]) % 2 === 1,
     // A pinned version installs whatever its channel; `--pre-release` only picks the newest.
-    install: (version) => `code --install-extension opentidehq.opentide@${version}`,
+    install: (version) => `code --install-extension opentide.opentide-vscode@${version}`,
   },
   {
     id: 'explorer',

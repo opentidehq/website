@@ -5,7 +5,7 @@ import { Check, Copy } from 'lucide-react';
 import { useCopy } from '@/lib/hooks/use-copy';
 
 /**
- * A command, with a line break allowed before a version pin's `@` (`opentidehq.opentide@0.1.0`),
+ * A command, with a line break allowed before a version pin's `@` (`opentide.opentide-vscode@1.4.2`),
  * so a narrow panel wraps it there instead of inside the version.
  */
 function Wrappable({ command }: { command: string }) {

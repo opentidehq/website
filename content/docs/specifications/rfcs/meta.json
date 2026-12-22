@@ -6,6 +6,8 @@
   "pages": [
     "index",
     "---Draft---",
+    "0043-harfanglab-rule-block-corrections",
+    "0042-harfanglab-sources-and-yara-ids",
     "0040-query-contracts",
     "0036-sigma-language",
     "0030-splunk-2.0-saved-searches",

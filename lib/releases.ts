@@ -689,6 +689,9 @@ export function parseChangelog(markdown: string, project: ReleaseProject): Relea
     const parsed = assemble({ ...introBlock, paragraphs: introParagraphs.slice(1) }, segments, extraLinks);
     const published =
       !yanked && project.firstPublished !== undefined && compareVersions(version, project.firstPublished) >= 0;
+    const { since } = project.registry;
+    const onRegistry = published && (since === undefined || compareVersions(version, since) >= 0);
+    const installMirror = project.mirrors?.find((mirror) => mirror.install !== undefined)?.install;
 
     releases.push({
       version,
@@ -701,16 +704,14 @@ export function parseChangelog(markdown: string, project: ReleaseProject): Relea
       upgrade: parsed.upgrade,
       sections: parsed.sections,
       links: [
+        ...(onRegistry ? [{ label: project.registry.label, href: project.registry.versionUrl(version) }] : []),
         ...(published
-          ? [
-              { label: project.registry.label, href: project.registry.versionUrl(version) },
-              ...(project.mirrors ?? []).map((mirror) => ({ label: mirror.label, href: mirror.versionUrl(version) })),
-            ]
+          ? (project.mirrors ?? []).map((mirror) => ({ label: mirror.label, href: mirror.versionUrl(version) }))
           : []),
         { label: 'GitHub Release', href: `${project.repository}/releases/tag/v${version}` },
         ...extraLinks,
       ],
-      installCommand: published ? project.install(version) : null,
+      installCommand: onRegistry ? project.install(version) : published ? (installMirror?.(version) ?? null) : null,
     });
   }
 

@@ -99,6 +99,13 @@ test('check:upstream runs every check the sync guards against, in order', () => 
   assert.equal(suite.includes(`test('${GITLINK_TEST}`), true, 'the skipped test still exists under that name');
 });
 
+test('types:check writes .source/ last, just before tsc reads it', () => {
+  // `next typegen` loads next.config.mjs, whose createMDX() rewrites .source/ without being awaited:
+  // typegen can exit mid-write and leave the files empty ("server.ts is not a module").
+  const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'));
+  assert.deepEqual(pkg.scripts['types:check'].split(' && '), ['next typegen', 'fumadocs-mdx', 'tsc --noEmit']);
+});
+
 test('the sync job decides through check:upstream, and AGENTS.md documents it', () => {
   const workflow = readFileSync(new URL('../../.github/workflows/sync-docs.yml', import.meta.url), 'utf8');
   assert.match(workflow, /node scripts\/sync-upstream\.mjs/);
