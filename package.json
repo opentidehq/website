@@ -12,12 +12,13 @@
     "check:upstream": "node scripts/check-upstream.mjs",
     "verify:demos": "node --experimental-strip-types --no-warnings scripts/verify-demo-objects.mjs",
     "prebuild": "pnpm fetch:pypi && pnpm fetch:engine && pnpm sync:changelogs && pnpm sync:content",
-    "build": "next build && touch out/.nojekyll",
+    "build": "next build && pnpm build:markdown && touch out/.nojekyll",
+    "build:markdown": "node scripts/markdown-addresses.mjs",
     "dev": "pnpm fetch:pypi && pnpm fetch:engine && pnpm sync:changelogs && pnpm sync:content && next dev",
     "start": "serve out",
     "lint": "eslint .",
     "types:check": "next typegen && fumadocs-mdx && tsc --noEmit",
-    "test": "node --test --experimental-strip-types --test-reporter spec scripts/lib/*.test.mjs lib/mdx/*.test.mjs lib/mdx/*.test.ts lib/docs-github-url.test.ts lib/releases.test.ts lib/markdown-text.test.ts lib/safe-href.test.ts lib/playground/*.test.ts lib/landing/*.test.ts components/landing/sea/*.test.ts",
+    "test": "node --test --experimental-strip-types --test-reporter spec scripts/lib/*.test.mjs lib/mdx/*.test.mjs lib/mdx/*.test.ts lib/docs-github-url.test.ts lib/docs-markdown.test.ts lib/diagnostics.test.ts lib/search.test.ts lib/releases.test.ts lib/markdown-text.test.ts lib/safe-href.test.ts lib/playground/*.test.ts lib/landing/*.test.ts components/landing/sea/*.test.ts",
     "postinstall": "fumadocs-mdx"
   },
   "dependencies": {
@@ -34,7 +35,6 @@
     "@codemirror/view": "^6.43.15",
     "@lezer/highlight": "^1.2.5",
     "@opentide/lsp-worker": "1.0.0",
-    "@orama/orama": "^3.1.18",
     "@pierre/diffs": "^1.2.11",
     "@pierre/trees": "1.0.0-beta.4",
     "class-variance-authority": "^0.7.1",

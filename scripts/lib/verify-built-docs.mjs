@@ -103,3 +103,23 @@ export function verifyBuiltDocs(outDir) {
     quickstart,
   };
 }
+
+/** The page of all the codes stays a list, and the links on it lead to a page for each. */
+export function verifyDiagnostics(outDir) {
+  const list = readHtml(outDir, 'docs/cli/diagnostics/index.html');
+  const codes = new Set([...list.matchAll(/href="\/docs\/cli\/diagnostics\/([a-z0-9_]+)\/"/g)].map((match) => match[1]));
+  if (codes.size === 0) throw new Error('/docs/cli/diagnostics lists no code');
+  for (const code of codes) {
+    if (!existsSync(join(outDir, 'docs/cli/diagnostics', code, 'index.html'))) throw new Error(`/docs/cli/diagnostics/${code}/ was not built`);
+  }
+}
+
+/** What a reader loads at the first key of a search. It was 75 MB as an exported index. */
+export const SEARCH_BYTES = 12_000_000;
+
+export function verifySearch(outDir) {
+  const text = readHtml(outDir, 'api/search');
+  const pages = JSON.parse(text);
+  if (!pages.some((page) => page.url === '/docs/cli/validate' && page.sections.length > 1)) throw new Error('/api/search is missing the text of /docs/cli/validate');
+  if (text.length > SEARCH_BYTES) throw new Error(`/api/search is ${text.length} bytes, over ${SEARCH_BYTES}`);
+}

@@ -1,4 +1,7 @@
-import { getPageImage, getPageMarkdownUrl, source } from '@/lib/source';
+import { diagnosticFamilies, plainMeaning } from '@/lib/diagnostics';
+import { getDiagnostics, getPageImage, getPageMarkdownAddress, isDiagnosticsPage, source } from '@/lib/source';
+import { DiagnosticIndex } from '@/components/docs/diagnostic-index';
+import { diagnosticLink, DiagnosticMarkdown } from '@/components/docs/diagnostic-markdown';
 import { DocsReleasesRedirect } from '@/components/docs/docs-releases-redirect';
 import { DocsUsageRedirect } from '@/components/docs/docs-usage-redirect';
 import {
@@ -26,12 +29,25 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
+  const { intro, diagnostics } = await getDiagnostics();
+  const codes = new Set(diagnostics.map(({ code }) => code));
+  // Each code has a page of its own, so the codes' page is the way to them and not all their text.
+  const families = isDiagnosticsPage(page)
+    ? diagnosticFamilies(diagnostics).map(({ name, diagnostics: members }) => ({
+        name,
+        id: `family-${name.replace(/\W+/g, '-').toLowerCase()}`,
+        entries: members.map(({ code, meaning }) => ({ code, text: plainMeaning(meaning) })),
+      }))
+    : [];
   const MDX = page.data.body;
-  const markdownUrl = getPageMarkdownUrl(page).url;
+  const markdownUrl = getPageMarkdownAddress(page);
   const githubUrl = getGithubUrl(params.slug, page.path);
 
   return (
-    <DocsPage toc={page.data.toc} full={page.data.full}>
+    <DocsPage
+      toc={families.length > 0 ? families.map(({ name, id }) => ({ title: name, url: `#${id}`, depth: 2 })) : page.data.toc}
+      full={page.data.full}
+    >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row gap-2 items-center border-b pb-6">
@@ -39,11 +55,18 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
         <ViewOptionsPopover markdownUrl={markdownUrl} githubUrl={githubUrl} />
       </div>
       <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            a: createRelativeLink(source, page),
-          })}
-        />
+        {families.length > 0 ? (
+          <>
+            <DiagnosticMarkdown codes={codes}>{intro}</DiagnosticMarkdown>
+            <DiagnosticIndex families={families} />
+          </>
+        ) : (
+          <MDX
+            components={getMDXComponents({
+              a: createRelativeLink(source, page, diagnosticLink(codes)),
+            })}
+          />
+        )}
       </DocsBody>
     </DocsPage>
   );
@@ -70,6 +93,7 @@ export async function generateMetadata(
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: { types: { 'text/markdown': getPageMarkdownAddress(page) } },
     openGraph: {
       images: getPageImage(page).url,
     },

@@ -9,7 +9,7 @@ the layout, the scripts and the deployment; this file has the rules an agent nee
 pnpm lint
 pnpm test
 pnpm types:check
-SKIP_SYNC=1 pnpm build      # or: pnpm exec next build
+SKIP_SYNC=1 pnpm build      # or: pnpm exec next build && pnpm build:markdown
 pnpm verify:docs
 ```
 
@@ -34,6 +34,7 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
 | `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A landing field or vocabulary the synced specs no longer have, sync rules |
 | `pnpm types:check` | Frontmatter the docs schema rejects, route types |
 | `pnpm exec next build` | A page that does not compile or render (an unknown component, a bad Callout) |
+| `pnpm build:markdown` | A docs page with no Markdown to serve at its `.md` address |
 | `pnpm check:docs --worktree` | `content/docs` not synced from the trees on disk, a page left as `.md` |
 | `pnpm verify:docs` | An exported page missing or empty |
 
@@ -51,6 +52,11 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
 - This repository's CI (`upstream` in `.github/workflows/ci.yml`), on every PR with opentide's
   `development` and the specifications' `main`, so a site change that fails only on the real
   upstream trees fails in its PR, not in the next sync.
+
+**Diagnostic codes and search.** opentide generates one page for all its diagnostic codes
+(`docs/cli/diagnostics.md`). `lib/diagnostics.ts` cuts it into a page a code
+(`/docs/cli/diagnostics/<code>/`), and old `#<code>` links go there. Search is `lib/search.ts`: the
+docs' text at `/api/search`, scanned in the browser. Keep it text: Fumadocs' exported index was 75 MB.
 
 **Derive, never transcribe.** Anything the site shows about an upstream repository (its crates,
 its vocabularies, its pages) is read from the upstream tree by the sync
