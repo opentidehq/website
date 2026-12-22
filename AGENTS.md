@@ -31,7 +31,7 @@ It runs, on the trees in `vendor/` as they are on disk, and stops at the first f
 | Check | What it catches |
 |-------|-----------------|
 | `pnpm sync:content` | MDX the site refuses (`scripts/lib/mdx-safety.mjs`), a missing or incomplete tree |
-| `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A landing field or vocabulary the synced specs no longer have, sync rules |
+| `pnpm test` (without the test that compares `content/docs` with HEAD's gitlinks) | A docs page without a place in the navigation, a changelog that does not parse, sync rules |
 | `pnpm types:check` | Frontmatter the docs schema rejects, route types |
 | `pnpm exec next build` | A page that does not compile or render (an unknown component, a bad Callout) |
 | `pnpm build:markdown` | A docs page with no Markdown to serve at its `.md` address |

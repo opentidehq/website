@@ -11,7 +11,7 @@ type MovedProps = {
 const go = ({ to, anchors }: MovedProps) =>
   anchors
     ? `(function(a){var h=location.hash.slice(1),v=a.versions[(h.match(/^v[\\d-]*\\d|^\\d+(?=--)/)||[])[0]];location.replace(v?'/changelog/#'+a.project+'-'+v:${JSON.stringify(to)})})(${JSON.stringify(anchors)})`
-    : `location.replace(${JSON.stringify(to)}+location.hash)`;
+    : `location.replace(${JSON.stringify(to)}${to.includes('#') ? '' : '+location.hash'})`;
 
 /**
  * A page whose address changed. The site is files on GitHub Pages, which cannot answer with a
@@ -32,4 +32,8 @@ export function Moved(props: MovedProps) {
   );
 }
 
-export const movedMetadata = (to: string, title: string) => ({ title, robots: { index: false, follow: true }, alternates: { canonical: to } });
+export const movedMetadata = (to: string, title: string) => ({
+  title,
+  robots: { index: false, follow: true },
+  alternates: { canonical: to },
+});

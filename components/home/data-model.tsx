@@ -49,7 +49,7 @@ export function DataModel() {
             <h3>Words come from closed lists</h3>
             <p>
               Severity, surface and ATT&amp;CK ids have to exist. Write <code>T1003.099</code> and it answers{' '}
-              <q>did you mean "T1003.001"?</q>
+              <q>{'did you mean "T1003.001"?'}</q>
             </p>
           </div>
           <div>

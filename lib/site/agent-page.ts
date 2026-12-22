@@ -1,4 +1,4 @@
-import { escapeHtml, tint } from './tint';
+import { escapeHtml, tint } from './tint.ts';
 
 const FENCE = /^(```[^\n]*\n[\s\S]*?\n[ \t]*```)$/m;
 

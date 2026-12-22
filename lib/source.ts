@@ -1,5 +1,5 @@
 import { docs, blogPosts } from 'collections/server';
-import { loader } from 'fumadocs-core/source';
+import { llms, loader } from 'fumadocs-core/source';
 import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
 import { diagnosticHref, diagnosticsRoute, diagnosticsSlugs, diagnosticUrl, parseDiagnostics, plainMeaning, type Diagnostic } from './diagnostics';
 import { cleanMarkdown } from './docs-markdown';
@@ -95,6 +95,15 @@ export async function getLLMText(page: (typeof source)['$inferPage']) {
 
   return llmText(title, description, page.url, cleanMarkdown(await linkDiagnostics(text), siteUrl));
 }
+
+/** `/docs/` as Markdown: every page, by its place in the docs. */
+export const getDocsIndexText = () => cleanMarkdown(llms(source).index().replace(/^# .*\n+/, ''), siteUrl);
+
+export const getBlogText = async (post: (typeof blog)['$inferPage']) =>
+  llmText(post.data.title, post.data.description, post.url, cleanMarkdown(await post.data.getText('processed'), siteUrl));
+
+export const getBlogIndexText = () =>
+  llmText('Blog', undefined, '/blog', getBlogPosts().map(({ url, data }) => `- [${data.title}](${siteUrl}${url}.md): ${data.description}`).join('\n'));
 
 export function getBlogPosts() {
   return blog.getPages().sort((a, b) => b.data.date.getTime() - a.data.date.getTime());

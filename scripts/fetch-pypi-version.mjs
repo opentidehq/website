@@ -2,7 +2,7 @@
 /**
  * Snapshot the current opentide version from PyPI at build/dev time.
  * Never commit a real version — this file is regenerated locally and in CI.
- * The landing page also re-fetches in the browser so a new release does not
+ * The header also re-fetches it in the browser so a new release does not
  * require a website rebuild.
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -59,7 +59,7 @@ async function main() {
   } catch (error) {
     writeSnapshot(null);
     const message = error instanceof Error ? error.message : String(error);
-    console.warn(`Could not snapshot PyPI version (${message}); landing will omit it until the client fetch.`);
+    console.warn(`Could not snapshot PyPI version (${message}); the header will omit it.`);
   } finally {
     clearTimeout(timeout);
   }

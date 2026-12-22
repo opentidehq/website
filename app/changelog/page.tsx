@@ -7,6 +7,7 @@ import '@/styles/changelog.css';
 export const metadata: Metadata = {
   title: 'Changelog',
   description: 'Every release of opentide, its engine crates, the VS Code extension and the Explorer: what is new, what breaks, and how to upgrade.',
+  alternates: { types: { 'text/markdown': '/changelog.md' } },
 };
 
 const day = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });

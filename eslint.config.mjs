@@ -3,7 +3,7 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 
 const eslintConfig = defineConfig([
   ...nextVitals,
-  globalIgnores(['.source/**', 'out/**', 'content/docs/**', 'public/playground/engine/**', 'vendor/**']),
+  globalIgnores(['.source/**', 'out/**', 'content/docs/**', 'public/engine/**', 'vendor/**']),
 ]);
 
 export default eslintConfig;

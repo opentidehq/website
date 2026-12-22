@@ -33,6 +33,9 @@ export const blogPosts = defineCollections({
     tags: z.array(z.string()).optional(),
     image: z.string().optional(),
   }),
+  postprocess: {
+    includeProcessedMarkdown: true,
+  },
 });
 
 export default defineConfig({
