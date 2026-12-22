@@ -38,4 +38,4 @@ next-env.d.ts
 # vendor/
 
 # opentide engine for the playground (scripts/fetch-engine.mjs)
-/public/playground/engine/
+/public/engine/

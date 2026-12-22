@@ -7,7 +7,6 @@
     color: #fff;
     overflow: hidden;
     isolation: isolate;
-    margin-top: var(--bar);
     padding: max(clamp(30px, 5vh, 58px), 12vh - 60px) 0 clamp(72px, 9vh, 104px);
   }
   .water,
