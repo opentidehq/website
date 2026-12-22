@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AGENT_NEEDS } from '@/lib/landing/agent-needs';
+import { AGENT_NEEDS } from './agent-needs';
 import { source } from '@/lib/source';
 import { Table } from '../mdx/parts';
 

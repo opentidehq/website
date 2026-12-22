@@ -2,20 +2,20 @@
 
 Source for the opentide web presence — deployed on GitHub Pages at [opentide.org](https://opentide.org).
 
-Built with [Next.js](https://nextjs.org/) and [Fumadocs](https://fumadocs.dev/), exported as a static site for GitHub Pages.
+Built with [Next.js](https://nextjs.org/), with [Fumadocs](https://fumadocs.dev/) for the content (MDX, page tree, search data) and the site's own layout, exported as a static site for GitHub Pages.
 
 ## What's here
 
 | Section | Source | Path |
 |---------|--------|------|
-| Landing page | This repo | `/` |
+| Home page | This repo: `components/home/`, `lib/motion/`, `lib/home/` | `/` |
 | Documentation | Synced at build time | `/docs` |
 | Specifications | [specifications](https://github.com/opentidehq/specifications) repo | `/docs/specifications` |
 | RFCs | specifications `rfcs/` | `/docs/specifications/rfcs` |
 | Usage, CLI, MCP, SDK | [opentide](https://github.com/opentidehq/opentide) `docs/` | `/docs/{usage,cli,mcp,sdk}` |
 | Blog | This repo `content/blog/` | `/blog/` |
-| Playground | This repo, on opentide's WebAssembly build (`pnpm fetch:engine`) | `/playground/` |
-| Releases | opentide's release notes, and the `CHANGELOG.md` of vscode-extension and explorer synced into `content/releases/`. The language server ships with opentide from 1.0.0; `/releases/language-server/` says so | `/releases/`, `/releases/<project>/` |
+| Changelog | opentide's release notes and the `CHANGELOG.md` of every project, synced into `content/releases/` | `/changelog/` |
+| For agents | `content/agents.md`, and every page as Markdown | `/agents.md`, `/llms.txt`, any address with `.md` |
 
 Documentation prose is synced from the opentide and specifications repos via `pnpm sync:content` and **committed** under `content/docs/` as `.mdx` so Fumadocs can compile JSX and private-repo CI can build without cross-repository access. `content/docs/.sync-stamp.json` records the vendor SHAs; `pnpm check:docs` fails if those gitlinks moved without a refresh. A GitHub Actions workflow (`sync-docs.yml`) does this on a schedule and on `repository_dispatch`, then deploys — you do not need to run sync by hand after a package release.
 
@@ -63,41 +63,39 @@ Environment overrides (first match wins):
 |---------|-------------|
 | `pnpm dev` | Sync docs + start dev server |
 | `pnpm fetch:pypi` | Snapshot the current PyPI version for local/dev first paint |
-| `pnpm fetch:engine` | Download the pinned `opentide-wasm-web` zip from opentide's release into `public/playground/engine/` (gitignored); bump `ENGINE_VERSION` and `ENGINE_SHA256` in `scripts/fetch-engine.mjs` together, with the VS Code extension's `pins.json` |
+| `pnpm fetch:engine` | Download the pinned `opentide-wasm-web` zip from opentide's release into `public/engine/` (gitignored), for the language server on the home page; bump `ENGINE_VERSION` and `ENGINE_SHA256` in `scripts/fetch-engine.mjs` together, with the VS Code extension's `pins.json` |
 | `pnpm fetch:blog-builds` | Download the two released builds the quality-testing post runs in the reader's browser into `public/blog-builds/` (gitignored); they stay at 1.0.0 and 1.4.1 for good |
 | `pnpm sync:content` | Copy opentide + specifications docs into `content/docs/` as `.mdx` |
 | `pnpm check:docs` | Fail if `content/docs` does not match the pinned vendor gitlinks |
 | `pnpm check:upstream` | Every check the site runs on the upstream trees in `vendor/` (sync, test, types, `next build`, docs freshness, built docs): what the hourly sync and the source repositories' PR guards run. See `AGENTS.md` |
 | `pnpm test` | Unit tests for sync, freshness, and GitHub source URLs |
-| `pnpm verify:demos` | Run the landing demo objects through `opentide validate --strict`, `lint --strict` and a dry-run deploy (needs `pip install opentide`) |
+| `pnpm verify:home` | Run the files and the platform blocks the home page shows through `opentide validate --strict` and a dry-run deploy (needs `pip install opentide`) |
 | `pnpm build` | Snapshot PyPI + sync docs + static export to `out/`, then `pnpm build:markdown` |
-| `pnpm build:markdown` | Put each docs page's Markdown at the page's address with `.md` (`/docs/cli/validate.md`), from the export in `out/` |
+| `pnpm build:markdown` | Put each page's Markdown at the page's address with `.md` (`/docs/cli/validate.md`), from the export in `out/` |
 | `pnpm verify:docs` | Check the exported pages in `out/`: components rendered, a page for each diagnostic code, and the size of what search loads |
 | `pnpm lint` | ESLint |
 | `pnpm types:check` | TypeScript + Fumadocs MDX types |
 
-## Release notes
+## The changelog
 
-`/releases/` reads each project's notes in one shape, the release-notes standard every project's
-repository carries as its `release-notes` skill (opentide: `.agents/skills/release-notes/` and,
-for the engine crates and language server, `.agents/skills/engine-release-notes/`;
-vscode-extension and explorer: `.agents/skills/release-notes/`). `lib/releases.ts` parses it:
+`lib/changelog.ts` reads every project's notes in one shape, the release-notes standard each
+repository carries as its `release-notes` skill (and `engine-release-notes` for the engine crates):
 
 | In the notes | On the page |
 |--------------|-------------|
-| The first paragraph under a version | The summary, large |
-| `Upgrade` | Numbered steps in a tinted panel, ahead of the changes, and "N upgrade steps" in the counts |
-| `Breaking`, `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` | One list each, in that order whatever order they were written in, under an icon, the label and a count; the counts again beside every earlier version |
+| The first paragraph under a version | The summary |
+| `Upgrade` | Steps, first in the release and in "From 1.2.0 to 1.4.1" |
+| `Breaking`, `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security` | One list each, in that order whatever order they were written in |
 | `####` under a category | A group inside that category's list |
-| An entry starting `**Breaking: …**` under another category | A `breaking` tag on the entry and on the release, and a place in the breaking count |
-| `See the [CHANGELOG](…) for every change.` | A "Full changelog" link beside the install command |
-| Any other heading | Its list, as written, after the categories |
+| An entry starting `**Breaking: …**` under another category | A breaking change |
 
 Headings are `###` in a Keep a Changelog file and bold lines (`**Added**`) in opentide's
-`docs/usage/releases.md`. Older spellings still parse (`What this version fixes` is Fixed,
-`Security: regenerate GitHub CI` is Security). Categories are told apart by icon and label,
-never by colour. A part added to or renamed in the standard changes `CHANGE_CATEGORIES` and
-`classifyHeading` here, and the four skills, together.
+`docs/usage/releases.md`. Older spellings still parse (`Bug fixes` is Fixed). An entry that
+opentide's notes give in one line takes its detail from opentide's `CHANGELOG.md`. A kind added to
+or renamed in the standard changes `KINDS` and `headingPart` here, and the four skills, together.
+
+One release is `/changelog/#opentide-1.4.1`; what changed since a version is
+`/changelog/#since-opentide-1.2.0`. The old `/releases/` addresses and their anchors lead there.
 
 ## Writing a blog post
 
@@ -118,6 +116,10 @@ Your content here.
 
 Open a pull request. Posts appear at `/blog/<filename-without-extension>/`.
 
+A post can be interactive. Its components live in `components/blog/<slug>/`, as client components
+with CSS modules, and are imported in the MDX file. `<Figure caption="…" wide>` frames one. The
+animated cover is a component registered under the post's slug in `components/blog/covers.tsx`.
+
 ## Deployment
 
 ### Prerequisites
@@ -129,7 +131,7 @@ Pushes to `main` deploy to **GitHub Pages** via `.github/workflows/deploy.yml`. 
 
 ### Package releases
 
-The landing page reads the current `opentide` version from the PyPI JSON API in the browser. Publishing a wheel does **not** require a website rebuild for that number to update.
+The header shows the `opentide` version of the last build, and reads the current one from PyPI when someone points at it. Publishing a wheel does **not** require a website rebuild for that number to update.
 
 Docs, changelog pages, specs, and RFCs **do** need a rebuild. `.github/workflows/sync-docs.yml` handles that without a human. RFC pages are not a separate publish step: `pnpm sync:content` rebuilds `/docs/specifications/rfcs/` from `specifications/rfcs/` (including reserved numbers that only exist in the README) every time the specifications pin moves.
 

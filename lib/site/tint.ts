@@ -45,7 +45,12 @@ export const shell = (text: string) =>
     const command = line.match(/^(\$ )?(opentide|pip|npm|uv|git|cargo)((?: (?!-)[a-z][\w-]*)*)/);
     if (!command) return scan(line, SHELL);
     const [whole, prompt = '', program, words] = command;
-    return span('o', prompt) + span('f', program) + (program === 'opentide' ? span('k', words) : escapeHtml(words)) + scan(line.slice(whole.length), SHELL);
+    return (
+      span('o', prompt) +
+      span('f', program) +
+      (program === 'opentide' ? span('k', words) : escapeHtml(words)) +
+      scan(line.slice(whole.length), SHELL)
+    );
   });
 
 const VALUES: Rules = [
@@ -71,28 +76,47 @@ export const yaml = (text: string) =>
     if (!pair) return /^\s*#/.test(line) ? span('m', line) : scan(line, VALUES);
     const [, indent, key, colon, value] = pair;
     const plain = value.match(/^(\s+)([^\s"'#[{&*|>\d][^#]*?)(\s+#.*)?$/);
-    return escapeHtml(indent) + span('y', key) + colon + (plain ? plain[1] + span('s', plain[2]) + span('m', plain[3] ?? '') : scan(value, VALUES));
+    return (
+      escapeHtml(indent) +
+      span('y', key) +
+      colon +
+      (plain ? plain[1] + span('s', plain[2]) + span('m', plain[3] ?? '') : scan(value, VALUES))
+    );
   });
 
-const tag = (name: string, text: string, bold = false) => (bold ? `<b class="t-${name}">${escapeHtml(text)}</b>` : `<span class="t-${name}">${escapeHtml(text)}</span>`);
+const tag = (name: string, html: string, bold = false) =>
+  bold ? `<b class="t-${name}">${html}</b>` : `<span class="t-${name}">${html}</span>`;
+
+/**
+ * Text opentide's own highlighter coloured ahead of time: U+E000, a class and U+E001 around each
+ * token. The home page's data carries its YAML and queries this way.
+ */
+export const marked = (text: string) => escapeHtml(text).replace(/\uE000(.)([^\uE001]*)\uE001/g, '<span class="x$1">$2</span>');
 
 /** What the command line prints, in its own order of importance. */
 export function cli(text: string): string {
   const diff = /^--- a\//m.test(text);
   return lines(text, (line) => {
+    const html = marked(line);
     if (line.startsWith('$ ')) return shell(line);
     const error = line.match(/^(error\[[^\]]+\])(.*)$/);
-    if (error) return `${tag('err', error[1], true)}<b>${escapeHtml(error[2])}</b>`;
+    if (error) return `${tag('err', escapeHtml(error[1]), true)}<b>${escapeHtml(error[2])}</b>`;
     const warning = line.match(/^(warning(?:\[[^\]]+\])?:?)(.*)$/);
-    if (warning) return tag('warn', warning[1], true) + escapeHtml(warning[2]);
-    if (diff && /^(---|\+\+\+|@@)/.test(line)) return tag('dim', line);
-    if (diff && line.startsWith('-')) return tag('del', line);
-    if (diff && line.startsWith('+')) return tag('add', line);
-    if (/^✓|^fixed:/.test(line)) return tag('ok', line, true);
-    if (line.startsWith('✗')) return tag('bad', line, true);
+    if (warning) return tag('warn', escapeHtml(warning[1]), true) + escapeHtml(warning[2]);
+    if (diff && /^(---|\+\+\+|@@)/.test(line)) return tag('dim', html);
+    if (diff && line.startsWith('-')) return tag('del', html);
+    if (diff && line.startsWith('+')) return tag('add', html);
+    if (/^✓|^fixed:/.test(line)) return tag('ok', html, true);
+    if (line.startsWith('✗')) return tag('bad', html, true);
+    const next = line.match(/^→ (.*?)( · .*)$/);
+    if (next) return `${tag('dim', '→')} ${shell(next[1])}${tag('dim', escapeHtml(next[2]))}`;
+    if (line.includes('━')) return html.replace(/━+/, '<span class="t-mark">$&</span>').replace(/^( *│)/, '<span class="t-dim">$1</span>');
     const frame = line.match(/^( *\d* *[│╭╰][─▶]*)(.*)$/);
-    if (frame) return tag('dim', frame[1]) + escapeHtml(frame[2]).replace(/━+/, '<span class="t-mark">$&</span>');
-    return escapeHtml(line);
+    if (frame) return tag('dim', escapeHtml(frame[1])) + marked(frame[2]);
+    const created = line.match(/^( +)(\+ create[^ ]*(?: or update)?|\+)(.*)$/);
+    if (created) return created[1] + tag('ok', escapeHtml(created[2]), true) + escapeHtml(created[3]);
+    if (/^(… \+|dry run)/.test(line)) return tag('dim', html);
+    return html;
   });
 }
 

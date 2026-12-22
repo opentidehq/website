@@ -392,10 +392,13 @@
     background: var(--bg);
     width: min(1080px, 100%);
   }
-  @media (min-width: 1300px) {
+  /* From the text's left edge to the page's right one: the list of sections keeps its column. */
+  @media (min-width: 901px) {
     .fig[data-wide] {
-      width: min(1080px, 100vw - 2 * var(--gut));
-      margin-left: calc(820px - min(1080px, 100vw - 2 * var(--gut)));
+      width: min(1080px, 50vw + min(100vw - 2 * var(--gut), 1280px) / 4 - 0.75 * clamp(24px, 4vw, 64px) - var(--gut));
     }
+  }
+  .bl-b {
+    padding: 46px 0 130px;
   }
 }

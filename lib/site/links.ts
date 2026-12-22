@@ -1,4 +1,4 @@
-import { LIBRARY_EXPLORER_URL } from '@/lib/shared';
+import { LIBRARY_EXPLORER_URL } from '../shared.ts';
 
 export type SiteLink = { label: string; href: string };
 

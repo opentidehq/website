@@ -85,11 +85,17 @@ export function SiteFrame({ version, children }: { version: string | null; child
       <a className="skip" href="#main">
         Skip to the content
       </a>
-      <SiteHeader version={version} reader={reader} onReader={(next) => void read(next)} onSearch={() => setSearching(true)} onMenu={() => setMenu(true)} />
+      <SiteHeader
+        version={version}
+        reader={reader}
+        onReader={(next) => void read(next)}
+        onSearch={() => setSearching(true)}
+        onMenu={() => setMenu(true)}
+      />
       <main id="main" tabIndex={-1} hidden={agent}>
         {children}
       </main>
-      {agent && <AgentView pathname={pathname} text={text} />}
+      {agent && <AgentView pathname={pathname} textRef={text} />}
       {!agent && <SiteFooter />}
       {searching && <SearchPalette onClose={() => setSearching(false)} />}
       {menu && <MenuSheet version={version} onClose={() => setMenu(false)} />}

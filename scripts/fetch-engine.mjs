@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
  * Fetch the opentide engine built for the browser (`opentide-wasm`, wasm-bindgen `--target web`)
- * from its opentide release (the same pin as the VS Code extension's `pins.json`) into `public/playground/engine/`, where the playground's
- * worker loads it. The module is EUPL-1.2 and its NOTICE asks whoever serves it to ship its
+ * from its opentide release (the same pin as the VS Code extension's `pins.json`) into `public/engine/`, where the
+ * home page's worker loads it. The module is EUPL-1.2 and its NOTICE asks whoever serves it to ship its
  * LICENSE, NOTICE and third-party licences with it, so the whole release zip is unpacked.
  *
  * The version and the zip's SHA-256 are pinned here; bump both together. Nothing is fetched when
- * the pinned version is already unpacked. Outside CI a failed download only warns: the playground
- * then says the engine could not be loaded. In CI it fails the build.
+ * the pinned version is already unpacked. Outside CI a failed download only warns: the page
+ * then says the language server could not start. In CI it fails the build.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -15,15 +15,15 @@ import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-export const ENGINE_VERSION = '1.0.0';
-const ENGINE_SHA256 = 'e4c6d59889a1a218642367f0dd513bbbfe5ccf951b30a9f3542c2afa0724b8e3';
+export const ENGINE_VERSION = '1.4.1';
+const ENGINE_SHA256 = '6da17d77d0401027049841551e525d56b254c9bd802ad2a5bea5c2fc42f2c7ef';
 const ENGINE_URL = `https://github.com/opentidehq/opentide/releases/download/v${ENGINE_VERSION}/opentide-wasm-web-v${ENGINE_VERSION}.zip`;
 /** The licences of every crate the module links, an asset of the same release. */
 const LICENSES_URL = `https://github.com/opentidehq/opentide/releases/download/v${ENGINE_VERSION}/THIRD-PARTY-LICENSES.html`;
-const LICENSES_SHA256 = 'b36b00ba4ac4f13e52d45ed67bbfe4f0fe7099c4a2935df9913bd61bc3ae3c12';
+const LICENSES_SHA256 = '4daa3e13e65982219365817fcd49f8d008cdf9e15de26189ac4c215db5909360';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = join(ROOT, 'public', 'playground', 'engine');
+const OUT = join(ROOT, 'public', 'engine');
 const STAMP = join(OUT, 'engine.json');
 const FETCH_TIMEOUT_MS = 120_000;
 
@@ -65,7 +65,7 @@ function installed() {
 
 async function main() {
   if (installed()) {
-    console.log(`opentide engine ${ENGINE_VERSION} (WASM) already in public/playground/engine`);
+    console.log(`opentide engine ${ENGINE_VERSION} (WASM) already in public/engine`);
     return;
   }
   const controller = new AbortController();
@@ -84,7 +84,8 @@ async function main() {
     if (!licences.ok) throw new Error(`GitHub responded ${licences.status} for ${LICENSES_URL}`);
     const licencesBytes = Buffer.from(await licences.arrayBuffer());
     const licencesDigest = createHash('sha256').update(licencesBytes).digest('hex');
-    if (licencesDigest !== LICENSES_SHA256) throw new Error(`THIRD-PARTY-LICENSES.html SHA-256 ${licencesDigest} does not match the pinned ${LICENSES_SHA256}`);
+    if (licencesDigest !== LICENSES_SHA256)
+      throw new Error(`THIRD-PARTY-LICENSES.html SHA-256 ${licencesDigest} does not match the pinned ${LICENSES_SHA256}`);
 
     rmSync(OUT, { recursive: true, force: true });
     for (const { name, data } of unzip(zip)) {
@@ -94,18 +95,18 @@ async function main() {
       writeFileSync(target, data);
     }
     writeFileSync(join(OUT, 'THIRD-PARTY-LICENSES.html'), licencesBytes);
-    // The playground reads this before it loads the engine: the version, and the module's size for
+    // The worker reads this before it loads the engine: the version, and the module's size for
     // its download progress (a gzipped response's Content-Length is not the size it streams).
     const wasmBytes = readFileSync(join(OUT, 'opentide_wasm_bg.wasm')).length;
     writeFileSync(STAMP, `${JSON.stringify({ version: ENGINE_VERSION, wasmBytes, source: ENGINE_URL }, null, 2)}\n`);
-    console.log(`opentide engine ${ENGINE_VERSION} (WASM) → public/playground/engine`);
+    console.log(`opentide engine ${ENGINE_VERSION} (WASM) → public/engine`);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     if (process.env.CI) {
       console.error(`Could not fetch the opentide engine: ${message}`);
       process.exitCode = 1;
     } else {
-      console.warn(`Could not fetch the opentide engine (${message}); the playground will run without it.`);
+      console.warn(`Could not fetch the opentide engine (${message}); the home page will run without it.`);
     }
   } finally {
     clearTimeout(timeout);

@@ -53,7 +53,7 @@ export function verifyBuiltDocs(outDir) {
   if (!installation.includes('One install gets the CLI')) {
     throw new Error('/docs/usage/installation dropped the Callout body');
   }
-  if (!installation.includes('--callout-color') && !installation.toLowerCase().includes('callout')) {
+  if (!/<aside[^>]*class="note/.test(installation)) {
     throw new Error('/docs/usage/installation did not render a Callout component');
   }
   assertTabsRendered(installation, '/docs/usage/installation', ['venv + pip', 'uv']);
@@ -63,7 +63,7 @@ export function verifyBuiltDocs(outDir) {
   if (!usageIndex.includes('How opentide works')) {
     throw new Error('/docs/usage dropped the Cards content');
   }
-  if (!usageIndex.includes('data-card="true"')) {
+  if (!/class="card"/.test(usageIndex)) {
     throw new Error('/docs/usage did not render Card components');
   }
 
@@ -72,7 +72,7 @@ export function verifyBuiltDocs(outDir) {
   if (!quickstart.includes('Install and point at your repo')) {
     throw new Error('/docs/usage/quickstart dropped the Steps content');
   }
-  if (!quickstart.includes('fd-steps')) {
+  if (!/class="steps"/.test(quickstart)) {
     throw new Error('/docs/usage/quickstart did not render the Steps component');
   }
 
