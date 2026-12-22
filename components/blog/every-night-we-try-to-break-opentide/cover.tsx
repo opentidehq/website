@@ -36,7 +36,7 @@ interface Bug {
   since: number;
 }
 
-export function Cover({ className }: { className?: string }) {
+export function Cover() {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -242,7 +242,7 @@ export function Cover({ className }: { className?: string }) {
     };
 
     const stage = startStage(canvas, draw, build);
-    const area = canvas.parentElement ?? canvas;
+    const area = canvas.closest<HTMLElement>('a, header') ?? canvas;
     const move = (event: PointerEvent) => {
       const box = canvas.getBoundingClientRect();
       const x = event.clientX - box.left;
@@ -265,7 +265,5 @@ export function Cover({ className }: { className?: string }) {
       area.removeEventListener('pointerleave', leave);
     };
   }, []);
-  return <canvas ref={ref} className={className} aria-hidden="true" />;
+  return <canvas ref={ref} aria-hidden="true" style={{ display: 'block', width: '100%', height: '100%' }} />;
 }
-
-export default Cover;

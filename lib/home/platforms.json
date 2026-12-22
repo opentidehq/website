@@ -1,0 +1,7099 @@
+[
+ {
+  "k": "sentinel",
+  "n": "Microsoft Sentinel",
+  "i": "sentinel.svg",
+  "lang": "KQL",
+  "doc": "/docs/specifications/specs/platforms/sentinel-1.0/",
+  "ven": [
+   "Microsoft docs",
+   "https://learn.microsoft.com/en-us/azure/sentinel/scheduled-rules-overview"
+  ],
+  "know": [
+   [
+    943,
+    "tables"
+   ],
+   [
+    457,
+    "functions"
+   ],
+   [
+    1019,
+    "ASIM parsers"
+   ]
+  ],
+  "ex": "csentinel:\n  cenabled: btrue\n  cschema: splatform::sentinel::1.0\n  cstatus: sSTAGING\n  cquery: |\n    tDeviceEvents\n    p| kwhere cActionType o== s\"OpenProcessApiCall\"\n    p| kwhere cFileName o=~ s\"lsass.exe\"\n    p| ksummarize vOpens o= fcount() kby cDeviceName, cInitiatingProcessFileName\n  cscheduling:\n    cfrequency: s1h\n    clookback: s2h\n  calert:\n    ctitle: sLSASS read by {{sInitiatingProcessFileName}}\n    cseverity: sHigh\n    csuppression: bfalse\n    ccreate_incident: btrue\n    ctactics:\n      - sCredentialAccess\n    ctechniques:\n      - bT1003.001\n  ctrigger:\n    coperator: sGreaterThan\n    cthreshold: n0\n  cgrouping:\n    cevent: sAlertPerResult\n    calert:\n      cenabled: btrue\n      cgrouping_lookback: s5h\n      cmatching: sAllEntities\n  centities:\n    - centity: sHost\n      cmappings:\n        - cidentifier: sHostName\n          ccolumn: sDeviceName\n  cexclusions:\n    - cquery: s'| where InitiatingProcessFileName != \"MsMpEng.exe\"'\n      creason: sDefender reads LSASS on purpose.",
+  "all": "ysentinel:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::sentinel::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yquery: |  m# opentide:placeholder\n    o...\n  yscheduling:\n    m#nrt: false\n    yfrequency: s1h  m# opentide:placeholder\n    ylookback: s1h  m# opentide:placeholder\n  yalert:\n    m#title: \n    m#description: |\n      m#...\n    m#severity: \n    ysuppression: bfalse\n    ycreate_incident: btrue\n    m#tactics:\n      m#- \n    m#techniques:\n      m#- \n    m#custom_details:\n      m#- key: \n        m#column: \n    m#dynamic_properties:\n      m#- property: \n        m#column: \n  m#exclusions:\n    m#- query: |\n        m#...\n      m#reason: \n      m#tenant: \n      m#let:\n        m#key: \n  m#template:\n    m#uuid: \n    m#version: \n  m#trigger:\n    m#operator: \n    m#threshold: 3\n  ygrouping:\n    yevent: sSingleAlert\n    yalert:\n      yenabled: bfalse\n      m#reopen_closed_incidents: false\n      m#grouping_lookback: \n      m#matching: \n      m#group_by_entities:\n        m#- \n      m#group_by_alert_details:\n        m#- \n      m#group_by_custom_details:\n        m#- \n  m#entities:\n    m#- entity: \n      m#mappings:\n        m#- identifier: \n          m#column: ",
+  "exp": [
+   "sentinel",
+   "sentinel.enabled",
+   "sentinel.schema",
+   "sentinel.status",
+   "sentinel.query",
+   "sentinel.query",
+   "sentinel.query",
+   "sentinel.query",
+   "sentinel.query",
+   "sentinel.scheduling",
+   "sentinel.scheduling.frequency",
+   "sentinel.scheduling.lookback",
+   "sentinel.alert",
+   "sentinel.alert.title",
+   "sentinel.alert.severity",
+   "sentinel.alert.suppression",
+   "sentinel.alert.create_incident",
+   "sentinel.alert.tactics",
+   "sentinel.alert.tactics",
+   "sentinel.alert.techniques",
+   "sentinel.alert.techniques",
+   "sentinel.trigger",
+   "sentinel.trigger.operator",
+   "sentinel.trigger.threshold",
+   "sentinel.grouping",
+   "sentinel.grouping.event",
+   "sentinel.grouping.alert",
+   "sentinel.grouping.alert.enabled",
+   "sentinel.grouping.alert.grouping_lookback",
+   "sentinel.grouping.alert.matching",
+   "sentinel.entities",
+   "sentinel.entities.entity",
+   "sentinel.entities.mappings",
+   "sentinel.entities.mappings.identifier",
+   "sentinel.entities.mappings.column",
+   "sentinel.exclusions",
+   "sentinel.exclusions.query",
+   "sentinel.exclusions.reason"
+  ],
+  "alp": [
+   "sentinel",
+   "sentinel.enabled",
+   "sentinel.name",
+   "sentinel.schema",
+   "sentinel.status",
+   "sentinel.flags",
+   "sentinel.flags",
+   "sentinel.tenants",
+   "sentinel.tenants",
+   "sentinel.contributors",
+   "sentinel.contributors",
+   "sentinel.query",
+   "sentinel.query",
+   "sentinel.scheduling",
+   "sentinel.scheduling.nrt",
+   "sentinel.scheduling.frequency",
+   "sentinel.scheduling.lookback",
+   "sentinel.alert",
+   "sentinel.alert.title",
+   "sentinel.alert.description",
+   "sentinel.alert.description",
+   "sentinel.alert.severity",
+   "sentinel.alert.suppression",
+   "sentinel.alert.create_incident",
+   "sentinel.alert.tactics",
+   "sentinel.alert.tactics",
+   "sentinel.alert.techniques",
+   "sentinel.alert.techniques",
+   "sentinel.alert.custom_details",
+   "sentinel.alert.custom_details.key",
+   "sentinel.alert.custom_details.column",
+   "sentinel.alert.dynamic_properties",
+   "sentinel.alert.dynamic_properties.property",
+   "sentinel.alert.dynamic_properties.column",
+   "sentinel.exclusions",
+   "sentinel.exclusions.query",
+   "sentinel.exclusions.query",
+   "sentinel.exclusions.reason",
+   "sentinel.exclusions.tenant",
+   "sentinel.exclusions.let",
+   "sentinel.exclusions.let",
+   "sentinel.template",
+   "sentinel.template.uuid",
+   "sentinel.template.version",
+   "sentinel.trigger",
+   "sentinel.trigger.operator",
+   "sentinel.trigger.threshold",
+   "sentinel.grouping",
+   "sentinel.grouping.event",
+   "sentinel.grouping.alert",
+   "sentinel.grouping.alert.enabled",
+   "sentinel.grouping.alert.reopen_closed_incidents",
+   "sentinel.grouping.alert.grouping_lookback",
+   "sentinel.grouping.alert.matching",
+   "sentinel.grouping.alert.group_by_entities",
+   "sentinel.grouping.alert.group_by_entities",
+   "sentinel.grouping.alert.group_by_alert_details",
+   "sentinel.grouping.alert.group_by_alert_details",
+   "sentinel.grouping.alert.group_by_custom_details",
+   "sentinel.grouping.alert.group_by_custom_details",
+   "sentinel.entities",
+   "sentinel.entities.entity",
+   "sentinel.entities.mappings",
+   "sentinel.entities.mappings.identifier",
+   "sentinel.entities.mappings.column"
+  ],
+  "f": {
+   "sentinel": [
+    "Sentinel",
+    "object",
+    0,
+    "Microsoft Sentinel analytics rule (platform::sentinel::1.0).",
+    [],
+    0
+   ],
+   "sentinel.alert": [
+    "Alert",
+    "object",
+    1,
+    "Alert and incident presentation.",
+    [],
+    0
+   ],
+   "sentinel.alert.create_incident": [
+    "Create Incident",
+    "boolean",
+    0,
+    "Whether a firing alert opens an incident.",
+    [],
+    0
+   ],
+   "sentinel.alert.custom_details": [
+    "Custom Details",
+    "array",
+    0,
+    "Extra alert properties.",
+    [],
+    0
+   ],
+   "sentinel.alert.custom_details.column": [
+    "Column",
+    "string",
+    1,
+    "Column of the query result that supplies its value.",
+    [],
+    0
+   ],
+   "sentinel.alert.custom_details.key": [
+    "Key",
+    "string",
+    1,
+    "Alert property name.",
+    [],
+    0
+   ],
+   "sentinel.alert.description": [
+    "Description",
+    "string",
+    0,
+    "Alert description format.",
+    [],
+    0
+   ],
+   "sentinel.alert.dynamic_properties": [
+    "Dynamic Properties",
+    "array",
+    0,
+    "Column-driven alert properties.",
+    [],
+    0
+   ],
+   "sentinel.alert.dynamic_properties.column": [
+    "Column",
+    "string",
+    1,
+    "Column of the query result that supplies its value.",
+    [],
+    0
+   ],
+   "sentinel.alert.dynamic_properties.property": [
+    "Property",
+    "string",
+    1,
+    "Sentinel alert property. Tactics and Severity are sent as the tactics and severity column overrides. Any other value is an alert dynamic property.",
+    [],
+    0
+   ],
+   "sentinel.alert.severity": [
+    "Severity",
+    "string",
+    0,
+    "Sentinel severity. When omitted, deploy uses response.alert_severity. Critical is sent as High.",
+    [],
+    0
+   ],
+   "sentinel.alert.suppression": [
+    "Suppression",
+    "string",
+    0,
+    "false disables suppression and sends a one-hour duration. A duration, ISO 8601 or shorthand, enables suppression for that long. Boolean true fails deploy.",
+    [],
+    0
+   ],
+   "sentinel.alert.tactics": [
+    "Tactics",
+    "array",
+    0,
+    "Sentinel tactic names (the ARM AttackTactic enum), sent when set; an empty list counts as unset. Left out, the tactics are those of the techniques that are sent: each att&ck stage maps to the tactic of the same name. Stealth, Defense Impairment, and the ICS Evasion tactic map to DefenseEvasion. A stage with no Sentinel tactic is dropped.",
+    [],
+    0
+   ],
+   "sentinel.alert.techniques": [
+    "Techniques",
+    "array",
+    0,
+    "ATT&CK v18 technique and sub-technique ids, the ATT&CK version Sentinel is aligned to. A sub-technique is sent in subTechniques and its parent in techniques. Sent when set; an empty list counts as unset. Left out, the techniques of the rule's objective are sent.",
+    [
+     "T0800",
+     "T0801",
+     "T0802",
+     "T0803",
+     "T0804",
+     "T0805",
+     "T0806"
+    ],
+    898
+   ],
+   "sentinel.alert.title": [
+    "Title",
+    "string",
+    0,
+    "Alert display-name format. Empty leaves the Sentinel default. The rule name is still the analytics-rule display name.",
+    [],
+    0
+   ],
+   "sentinel.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "sentinel.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "sentinel.entities": [
+    "Entities",
+    "array",
+    0,
+    "Entity mappings from result columns.",
+    [],
+    0
+   ],
+   "sentinel.entities.entity": [
+    "Entity",
+    "string",
+    1,
+    "Sentinel entity type (Account, Host, IP, URL, …).",
+    [],
+    0
+   ],
+   "sentinel.entities.mappings": [
+    "Mappings",
+    "array",
+    1,
+    "Column bindings for that entity.",
+    [],
+    0
+   ],
+   "sentinel.entities.mappings.column": [
+    "Column",
+    "string",
+    1,
+    "Column of the query result that holds the identifier.",
+    [],
+    0
+   ],
+   "sentinel.entities.mappings.identifier": [
+    "Identifier",
+    "string",
+    1,
+    "Entity identifier (Name, Address, …).",
+    [],
+    0
+   ],
+   "sentinel.exclusions": [
+    "Exclusions",
+    "array",
+    0,
+    "Per-tenant KQL fragments appended to query.",
+    [],
+    0
+   ],
+   "sentinel.exclusions.let": [
+    "Let",
+    "object",
+    0,
+    "KQL let bindings prepended to the query. Values may be string, number, or boolean. Other types are skipped. The last definition of a name wins.",
+    [],
+    0
+   ],
+   "sentinel.exclusions.query": [
+    "Query",
+    "string",
+    1,
+    "KQL fragment appended after the base query. The key is required. An empty string is accepted (this field is not the non-blank rule query).",
+    [],
+    0
+   ],
+   "sentinel.exclusions.reason": [
+    "Reason",
+    "string",
+    1,
+    "Why the exclusion exists. Not sent to Sentinel.",
+    [],
+    0
+   ],
+   "sentinel.exclusions.tenant": [
+    "Tenant",
+    "string",
+    0,
+    "Limit the exclusion to one tenant name.",
+    [],
+    0
+   ],
+   "sentinel.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "sentinel.grouping": [
+    "Grouping",
+    "object",
+    0,
+    "Event grouping and incident grouping. Required at deploy.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert": [
+    "Alert",
+    "object",
+    0,
+    "Incident grouping. Required at deploy.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.enabled": [
+    "Enabled",
+    "boolean",
+    1,
+    "Group alerts into one incident.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.group_by_alert_details": [
+    "Group By Alert Details",
+    "array",
+    0,
+    "Alert-detail fields used when matching is selective.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.group_by_custom_details": [
+    "Group By Custom Details",
+    "array",
+    0,
+    "Custom-detail keys used when matching is selective.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.group_by_entities": [
+    "Group By Entities",
+    "array",
+    0,
+    "Entity types used when matching is selective.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.grouping_lookback": [
+    "Grouping Lookback",
+    "string",
+    0,
+    "Duration: ISO 8601, or shorthand converted to ISO 8601. Required at deploy when enabled is true. When enabled is false and this is omitted, deploy sends PT1H.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.matching": [
+    "Matching",
+    "string",
+    0,
+    "Sentinel matching method. Deploy sends AllEntities when omitted.",
+    [],
+    0
+   ],
+   "sentinel.grouping.alert.reopen_closed_incidents": [
+    "Reopen Closed Incidents",
+    "boolean",
+    0,
+    "Reopen a matching closed incident. Deploy sends false when omitted.",
+    [],
+    0
+   ],
+   "sentinel.grouping.event": [
+    "Event",
+    "string",
+    1,
+    "Sentinel aggregationKind. SingleAlert groups events into one alert. AlertPerResult emits one alert per row.",
+    [],
+    0
+   ],
+   "sentinel.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "sentinel.query": [
+    "Query",
+    "string",
+    1,
+    "KQL. Multiline. Compiled with matching exclusions before deploy.",
+    [],
+    0
+   ],
+   "sentinel.scheduling": [
+    "Scheduling",
+    "object",
+    1,
+    "Run cadence, or NRT.",
+    [],
+    0
+   ],
+   "sentinel.scheduling.frequency": [
+    "Frequency",
+    "string",
+    0,
+    "Duration: ISO 8601, or shorthand converted to ISO 8601. How often a scheduled rule runs (PT1H). Required at deploy unless nrt is true.",
+    [],
+    0
+   ],
+   "sentinel.scheduling.lookback": [
+    "Lookback",
+    "string",
+    0,
+    "Duration: ISO 8601, or shorthand converted to ISO 8601. Query window (PT2H). Required at deploy unless nrt is true.",
+    [],
+    0
+   ],
+   "sentinel.scheduling.nrt": [
+    "Nrt",
+    "boolean",
+    0,
+    "true deploys kind: NRT and skips frequency, lookback, and trigger.",
+    [],
+    0
+   ],
+   "sentinel.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "sentinel.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "sentinel.template": [
+    "Template",
+    "object",
+    0,
+    "Analytics-rule template this rule was built from.",
+    [],
+    0
+   ],
+   "sentinel.template.uuid": [
+    "Uuid",
+    "string",
+    1,
+    "Sentinel alert-rule template name.",
+    [],
+    0
+   ],
+   "sentinel.template.version": [
+    "Version",
+    "string",
+    1,
+    "Version of the alert-rule template the rule follows.",
+    [],
+    0
+   ],
+   "sentinel.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "sentinel.trigger": [
+    "Trigger",
+    "object",
+    0,
+    "Result threshold. Ignored when scheduling.nrt is true.",
+    [],
+    0
+   ],
+   "sentinel.trigger.operator": [
+    "Operator",
+    "string",
+    1,
+    "Sentinel trigger operator.",
+    [],
+    0
+   ],
+   "sentinel.trigger.threshold": [
+    "Threshold",
+    "integer",
+    1,
+    "Sentinel trigger threshold.",
+    [],
+    0
+   ]
+  },
+  "total": 52,
+  "d": "KQL analytics rule",
+  "bt": "replayed"
+ },
+ {
+  "k": "microsoft_defender",
+  "n": "Microsoft Defender",
+  "i": "defender.svg",
+  "lang": "KQL",
+  "doc": "/docs/specifications/specs/platforms/microsoft-defender-1.0/",
+  "ven": [
+   "Microsoft docs",
+   "https://learn.microsoft.com/en-us/defender-xdr/custom-detection-rules"
+  ],
+  "know": [
+   [
+    65,
+    "tables"
+   ],
+   [
+    1653,
+    "columns"
+   ],
+   [
+    457,
+    "functions"
+   ]
+  ],
+  "ex": "cmicrosoft_defender:\n  cenabled: btrue\n  cschema: splatform::microsoft_defender::1.0\n  cstatus: sSTAGING\n  cquery: |\n    tDeviceEvents\n    p| kwhere cActionType o== s\"OpenProcessApiCall\" kand cFileName o=~ s\"lsass.exe\"\n    p| kproject cTimestamp, cReportId, cDeviceId, cDeviceName, cInitiatingProcessSHA1,\n        cInitiatingProcessFileName, cInitiatingProcessAccountSid\n  cschedule:\n    cfrequency: s1H\n    clookback: s4H\n  calert:\n    ctitle: sLSASS memory access\n    cseverity: sHigh\n    crecommendation: sIsolate the device and reset the credentials used on it.\n    ctechniques:\n      - bT1003.001\n    ccustom_details:\n      cReader: sInitiatingProcessFileName\n    cgrouping: ssingle_alert\n  centities:\n    chosts:\n      - cdevice_id: sDeviceId\n        cname: sDeviceName\n    caccounts:\n      - csid: sInitiatingProcessAccountSid\n    cprocesses:\n      - csha1: sInitiatingProcessSHA1\n  cactions:\n    cisolate_devices:\n      - cdevice_id: sDeviceId\n        cisolation_type: sselective\n    ccollect_investigation_packages:\n      - cdevice_id: sDeviceId\n  cscope:\n    cdevice_groups:\n      - sWorkstations",
+  "all": "ymicrosoft_defender:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::microsoft_defender::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yquery: |  m# opentide:placeholder\n    o...\n  yschedule:\n    yfrequency: s1H\n    m#lookback: \n  m#alert:\n    m#title: \n    m#description: |\n      m#...\n    m#severity: \n    m#recommendation: \n    m#techniques:\n      m#- \n    m#custom_details:\n      m#key: \n    m#grouping: alert_per_event\n  m#entities:\n    m#hosts:\n      m#- device_id: \n        m#name: \n        m#dns_domain: \n        m#netbios_name: \n        m#nt_domain: \n    m#accounts:\n      m#- aad_user_id: \n        m#sid: \n        m#upn: \n        m#upn_suffix: \n        m#name: \n        m#nt_domain: \n        m#dns_domain: \n    m#mailboxes:\n      m#- primary_address: \n    m#files:\n      m#- name: \n        m#sha1: \n        m#sha256: \n    m#processes:\n      m#- sha1: \n        m#sha256: \n    m#ips:\n      m#- address: \n        m#scope: \n    m#urls:\n      m#- address: \n    m#dns:\n      m#- domain_name: \n        m#host_ip_address: \n        m#server_ip: \n    m#registry_values:\n      m#- key: \n        m#value_name: \n    m#mail_messages:\n      m#- network_message_id: \n        m#recipient: \n        m#sender: \n        m#subject: \n    m#mail_clusters:\n      m#- query: \n        m#source: \n    m#cloud_applications:\n      m#- app_id: \n        m#name: \n    m#oauth_applications:\n      m#- oauth_app_id: \n    m#security_groups:\n      m#- object_id: \n        m#sid: \n        m#distinguished_name: \n    m#azure_resources:\n      m#- resource_id: \n    m#amazon_resources:\n      m#- amazon_resource_id: \n    m#google_cloud_resources:\n      m#- full_resource_name: \n  m#actions:\n    m#isolate_devices:\n      m#- device_id: \n        m#isolation_type: full\n    m#collect_investigation_packages:\n      m#- device_id: \n    m#run_antivirus_scans:\n      m#- device_id: \n    m#initiate_investigations:\n      m#- device_id: \n    m#restrict_app_executions:\n      m#- device_id: \n    m#allow_files:\n      m#- sha1: \n        m#sha256: \n        m#device_groups:\n          m#- \n    m#block_files:\n      m#- sha1: \n        m#sha256: \n        m#device_groups:\n          m#- \n    m#stop_and_quarantine_files:\n      m#- device_id: \n        m#sha1: \n    m#disable_users:\n      m#- account_sid: \n    m#force_user_password_resets:\n      m#- account_sid: \n    m#mark_users_as_compromised:\n      m#- account_object_id: \n    m#soft_delete_emails:\n      m#- network_message_id: \n        m#recipient: \n    m#hard_delete_emails:\n      m#- network_message_id: \n        m#recipient: \n    m#move_emails_to_deleted_items:\n      m#- network_message_id: \n        m#recipient: \n    m#move_emails_to_inbox:\n      m#- network_message_id: \n        m#recipient: \n    m#move_emails_to_junk:\n      m#- network_message_id: \n        m#recipient: \n  yscope:\n    ydevice_groups:\n      - s...  m# opentide:placeholder\n  m#incident:\n    m#exclude_from_correlation: false\n  m#exclusions:\n    m#- query: |\n        m#...\n      m#reason: \n      m#tenant: \n      m#let:\n        m#key: ",
+  "exp": [
+   "microsoft_defender",
+   "microsoft_defender.enabled",
+   "microsoft_defender.schema",
+   "microsoft_defender.status",
+   "microsoft_defender.query",
+   "microsoft_defender.query",
+   "microsoft_defender.query",
+   "microsoft_defender.query",
+   "microsoft_defender.query",
+   "microsoft_defender.schedule",
+   "microsoft_defender.schedule.frequency",
+   "microsoft_defender.schedule.lookback",
+   "microsoft_defender.alert",
+   "microsoft_defender.alert.title",
+   "microsoft_defender.alert.severity",
+   "microsoft_defender.alert.recommendation",
+   "microsoft_defender.alert.techniques",
+   "microsoft_defender.alert.techniques",
+   "microsoft_defender.alert.custom_details",
+   "microsoft_defender.alert.custom_details",
+   "microsoft_defender.alert.grouping",
+   "microsoft_defender.entities",
+   "microsoft_defender.entities.hosts",
+   "microsoft_defender.entities.hosts.device_id",
+   "microsoft_defender.entities.hosts.name",
+   "microsoft_defender.entities.accounts",
+   "microsoft_defender.entities.accounts.sid",
+   "microsoft_defender.entities.processes",
+   "microsoft_defender.entities.processes.sha1",
+   "microsoft_defender.actions",
+   "microsoft_defender.actions.isolate_devices",
+   "microsoft_defender.actions.isolate_devices.device_id",
+   "microsoft_defender.actions.isolate_devices.isolation_type",
+   "microsoft_defender.actions.collect_investigation_packages",
+   "microsoft_defender.actions.collect_investigation_packages.device_id",
+   "microsoft_defender.scope",
+   "microsoft_defender.scope.device_groups",
+   "microsoft_defender.scope.device_groups"
+  ],
+  "alp": [
+   "microsoft_defender",
+   "microsoft_defender.enabled",
+   "microsoft_defender.name",
+   "microsoft_defender.schema",
+   "microsoft_defender.status",
+   "microsoft_defender.flags",
+   "microsoft_defender.flags",
+   "microsoft_defender.tenants",
+   "microsoft_defender.tenants",
+   "microsoft_defender.contributors",
+   "microsoft_defender.contributors",
+   "microsoft_defender.query",
+   "microsoft_defender.query",
+   "microsoft_defender.schedule",
+   "microsoft_defender.schedule.frequency",
+   "microsoft_defender.schedule.lookback",
+   "microsoft_defender.alert",
+   "microsoft_defender.alert.title",
+   "microsoft_defender.alert.description",
+   "microsoft_defender.alert.description",
+   "microsoft_defender.alert.severity",
+   "microsoft_defender.alert.recommendation",
+   "microsoft_defender.alert.techniques",
+   "microsoft_defender.alert.techniques",
+   "microsoft_defender.alert.custom_details",
+   "microsoft_defender.alert.custom_details",
+   "microsoft_defender.alert.grouping",
+   "microsoft_defender.entities",
+   "microsoft_defender.entities.hosts",
+   "microsoft_defender.entities.hosts.device_id",
+   "microsoft_defender.entities.hosts.name",
+   "microsoft_defender.entities.hosts.dns_domain",
+   "microsoft_defender.entities.hosts.netbios_name",
+   "microsoft_defender.entities.hosts.nt_domain",
+   "microsoft_defender.entities.accounts",
+   "microsoft_defender.entities.accounts.aad_user_id",
+   "microsoft_defender.entities.accounts.sid",
+   "microsoft_defender.entities.accounts.upn",
+   "microsoft_defender.entities.accounts.upn_suffix",
+   "microsoft_defender.entities.accounts.name",
+   "microsoft_defender.entities.accounts.nt_domain",
+   "microsoft_defender.entities.accounts.dns_domain",
+   "microsoft_defender.entities.mailboxes",
+   "microsoft_defender.entities.mailboxes.primary_address",
+   "microsoft_defender.entities.files",
+   "microsoft_defender.entities.files.name",
+   "microsoft_defender.entities.files.sha1",
+   "microsoft_defender.entities.files.sha256",
+   "microsoft_defender.entities.processes",
+   "microsoft_defender.entities.processes.sha1",
+   "microsoft_defender.entities.processes.sha256",
+   "microsoft_defender.entities.ips",
+   "microsoft_defender.entities.ips.address",
+   "microsoft_defender.entities.ips.scope",
+   "microsoft_defender.entities.urls",
+   "microsoft_defender.entities.urls.address",
+   "microsoft_defender.entities.dns",
+   "microsoft_defender.entities.dns.domain_name",
+   "microsoft_defender.entities.dns.host_ip_address",
+   "microsoft_defender.entities.dns.server_ip",
+   "microsoft_defender.entities.registry_values",
+   "microsoft_defender.entities.registry_values.key",
+   "microsoft_defender.entities.registry_values.value_name",
+   "microsoft_defender.entities.mail_messages",
+   "microsoft_defender.entities.mail_messages.network_message_id",
+   "microsoft_defender.entities.mail_messages.recipient",
+   "microsoft_defender.entities.mail_messages.sender",
+   "microsoft_defender.entities.mail_messages.subject",
+   "microsoft_defender.entities.mail_clusters",
+   "microsoft_defender.entities.mail_clusters.query",
+   "microsoft_defender.entities.mail_clusters.source",
+   "microsoft_defender.entities.cloud_applications",
+   "microsoft_defender.entities.cloud_applications.app_id",
+   "microsoft_defender.entities.cloud_applications.name",
+   "microsoft_defender.entities.oauth_applications",
+   "microsoft_defender.entities.oauth_applications.oauth_app_id",
+   "microsoft_defender.entities.security_groups",
+   "microsoft_defender.entities.security_groups.object_id",
+   "microsoft_defender.entities.security_groups.sid",
+   "microsoft_defender.entities.security_groups.distinguished_name",
+   "microsoft_defender.entities.azure_resources",
+   "microsoft_defender.entities.azure_resources.resource_id",
+   "microsoft_defender.entities.amazon_resources",
+   "microsoft_defender.entities.amazon_resources.amazon_resource_id",
+   "microsoft_defender.entities.google_cloud_resources",
+   "microsoft_defender.entities.google_cloud_resources.full_resource_name",
+   "microsoft_defender.actions",
+   "microsoft_defender.actions.isolate_devices",
+   "microsoft_defender.actions.isolate_devices.device_id",
+   "microsoft_defender.actions.isolate_devices.isolation_type",
+   "microsoft_defender.actions.collect_investigation_packages",
+   "microsoft_defender.actions.collect_investigation_packages.device_id",
+   "microsoft_defender.actions.run_antivirus_scans",
+   "microsoft_defender.actions.run_antivirus_scans.device_id",
+   "microsoft_defender.actions.initiate_investigations",
+   "microsoft_defender.actions.initiate_investigations.device_id",
+   "microsoft_defender.actions.restrict_app_executions",
+   "microsoft_defender.actions.restrict_app_executions.device_id",
+   "microsoft_defender.actions.allow_files",
+   "microsoft_defender.actions.allow_files.sha1",
+   "microsoft_defender.actions.allow_files.sha256",
+   "microsoft_defender.actions.allow_files.device_groups",
+   "microsoft_defender.actions.allow_files.device_groups",
+   "microsoft_defender.actions.block_files",
+   "microsoft_defender.actions.block_files.sha1",
+   "microsoft_defender.actions.block_files.sha256",
+   "microsoft_defender.actions.block_files.device_groups",
+   "microsoft_defender.actions.block_files.device_groups",
+   "microsoft_defender.actions.stop_and_quarantine_files",
+   "microsoft_defender.actions.stop_and_quarantine_files.device_id",
+   "microsoft_defender.actions.stop_and_quarantine_files.sha1",
+   "microsoft_defender.actions.disable_users",
+   "microsoft_defender.actions.disable_users.account_sid",
+   "microsoft_defender.actions.force_user_password_resets",
+   "microsoft_defender.actions.force_user_password_resets.account_sid",
+   "microsoft_defender.actions.mark_users_as_compromised",
+   "microsoft_defender.actions.mark_users_as_compromised.account_object_id",
+   "microsoft_defender.actions.soft_delete_emails",
+   "microsoft_defender.actions.soft_delete_emails.network_message_id",
+   "microsoft_defender.actions.soft_delete_emails.recipient",
+   "microsoft_defender.actions.hard_delete_emails",
+   "microsoft_defender.actions.hard_delete_emails.network_message_id",
+   "microsoft_defender.actions.hard_delete_emails.recipient",
+   "microsoft_defender.actions.move_emails_to_deleted_items",
+   "microsoft_defender.actions.move_emails_to_deleted_items.network_message_id",
+   "microsoft_defender.actions.move_emails_to_deleted_items.recipient",
+   "microsoft_defender.actions.move_emails_to_inbox",
+   "microsoft_defender.actions.move_emails_to_inbox.network_message_id",
+   "microsoft_defender.actions.move_emails_to_inbox.recipient",
+   "microsoft_defender.actions.move_emails_to_junk",
+   "microsoft_defender.actions.move_emails_to_junk.network_message_id",
+   "microsoft_defender.actions.move_emails_to_junk.recipient",
+   "microsoft_defender.scope",
+   "microsoft_defender.scope.device_groups",
+   "microsoft_defender.scope.device_groups",
+   "microsoft_defender.incident",
+   "microsoft_defender.incident.exclude_from_correlation",
+   "microsoft_defender.exclusions",
+   "microsoft_defender.exclusions.query",
+   "microsoft_defender.exclusions.query",
+   "microsoft_defender.exclusions.reason",
+   "microsoft_defender.exclusions.tenant",
+   "microsoft_defender.exclusions.let",
+   "microsoft_defender.exclusions.let"
+  ],
+  "f": {
+   "microsoft_defender": [
+    "Microsoft Defender",
+    "object",
+    0,
+    "Microsoft Defender custom detection (platform::microsoft_defender::1.0).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions": [
+    "Actions",
+    "object",
+    0,
+    "Automated actions run on the entities a detection finds.",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.allow_files": [
+    "Allow Files",
+    "array",
+    0,
+    "Allow the files (allowFiles).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.allow_files.device_groups": [
+    "Device Groups",
+    "array",
+    0,
+    "Device group names the action applies to (deviceGroupNames). Omitted: every device group.",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.allow_files.sha1": [
+    "Sha1",
+    "string",
+    0,
+    "Column holding the file's SHA-1 (sha1Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.allow_files.sha256": [
+    "Sha256",
+    "string",
+    0,
+    "Column holding the file's SHA-256 (sha256Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.block_files": [
+    "Block Files",
+    "array",
+    0,
+    "Block the files (blockFiles).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.block_files.device_groups": [
+    "Device Groups",
+    "array",
+    0,
+    "Device group names the action applies to (deviceGroupNames). Omitted: every device group.",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.block_files.sha1": [
+    "Sha1",
+    "string",
+    0,
+    "Column holding the file's SHA-1 (sha1Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.block_files.sha256": [
+    "Sha256",
+    "string",
+    0,
+    "Column holding the file's SHA-256 (sha256Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.collect_investigation_packages": [
+    "Collect Investigation Packages",
+    "array",
+    0,
+    "Collect an investigation package (collectInvestigationPackages).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.collect_investigation_packages.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.disable_users": [
+    "Disable Users",
+    "array",
+    0,
+    "Disable the users (disableUsers).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.disable_users.account_sid": [
+    "Account Sid",
+    "string",
+    0,
+    "Column holding the account's SID (accountSidColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.force_user_password_resets": [
+    "Force User Password Resets",
+    "array",
+    0,
+    "Force a password reset (forceUserPasswordResets).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.force_user_password_resets.account_sid": [
+    "Account Sid",
+    "string",
+    0,
+    "Column holding the account's SID (accountSidColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.hard_delete_emails": [
+    "Hard Delete Emails",
+    "array",
+    0,
+    "Hard-delete the emails (hardDeleteEmails).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.hard_delete_emails.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.hard_delete_emails.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.initiate_investigations": [
+    "Initiate Investigations",
+    "array",
+    0,
+    "Start an automated investigation (initiateInvestigations).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.initiate_investigations.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.isolate_devices": [
+    "Isolate Devices",
+    "array",
+    0,
+    "Isolate the devices (isolateDevices).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.isolate_devices.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.isolate_devices.isolation_type": [
+    "Isolation Type",
+    "string",
+    0,
+    "full or selective (isolationType).",
+    [
+     "full",
+     "selective"
+    ],
+    2
+   ],
+   "microsoft_defender.actions.mark_users_as_compromised": [
+    "Mark Users As Compromised",
+    "array",
+    0,
+    "Mark the users as compromised (markUsersAsCompromised).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.mark_users_as_compromised.account_object_id": [
+    "Account Object Id",
+    "string",
+    0,
+    "Column holding the account's Microsoft Entra object id (accountObjectIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_deleted_items": [
+    "Move Emails To Deleted Items",
+    "array",
+    0,
+    "Move the emails to Deleted Items (moveEmailsToDeletedItems).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_deleted_items.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_deleted_items.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_inbox": [
+    "Move Emails To Inbox",
+    "array",
+    0,
+    "Move the emails to the inbox (moveEmailsToInbox).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_inbox.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_inbox.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_junk": [
+    "Move Emails To Junk",
+    "array",
+    0,
+    "Move the emails to Junk (moveEmailsToJunk).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_junk.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.move_emails_to_junk.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.restrict_app_executions": [
+    "Restrict App Executions",
+    "array",
+    0,
+    "Restrict app execution (restrictAppExecutions).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.restrict_app_executions.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.run_antivirus_scans": [
+    "Run Antivirus Scans",
+    "array",
+    0,
+    "Run an antivirus scan (runAntivirusScans).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.run_antivirus_scans.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.soft_delete_emails": [
+    "Soft Delete Emails",
+    "array",
+    0,
+    "Soft-delete the emails (softDeleteEmails).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.soft_delete_emails.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.soft_delete_emails.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.stop_and_quarantine_files": [
+    "Stop And Quarantine Files",
+    "array",
+    0,
+    "Stop and quarantine the files (stopAndQuarantineFiles).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.stop_and_quarantine_files.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.actions.stop_and_quarantine_files.sha1": [
+    "Sha1",
+    "string",
+    0,
+    "Column holding the file's SHA-1 (sha1Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.alert": [
+    "Alert",
+    "object",
+    0,
+    "The alert template. Every field has a deploy-time default.",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.custom_details": [
+    "Custom Details",
+    "object",
+    0,
+    "Alert custom details: detail name to result column. Unset: not sent on create, {} on update.",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.description": [
+    "Description",
+    "string",
+    0,
+    "Alert description. No Graph constraint.",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.grouping": [
+    "Grouping",
+    "string",
+    0,
+    "Beta-only. alert_per_event (sent as alertPerEvent) or single_alert (singleAlert). single_alert groups the events of one run into one alert; it does not merge alerts across runs. Omitted, Defender creates one alert per event.",
+    [
+     "alert_per_event",
+     "single_alert"
+    ],
+    2
+   ],
+   "microsoft_defender.alert.recommendation": [
+    "Recommendation",
+    "string",
+    0,
+    "Recommended actions text. When unset, a create omits it and an update sends \"\" (Unset keys). No Graph constraint.",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.severity": [
+    "Severity",
+    "string",
+    0,
+    "Informational, Low, Medium, High, or Critical, sent lower-cased; Critical is sent as high.",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.techniques": [
+    "Techniques",
+    "array",
+    0,
+    "MITRE ATT&CK technique or sub-technique ids (T1528, T1059.001). An empty list counts as unset. Left out, the techniques of the rule's objective are used. Sent grouped by tactic (ATT&CK).",
+    [],
+    0
+   ],
+   "microsoft_defender.alert.title": [
+    "Title",
+    "string",
+    0,
+    "Alert title. No Graph constraint.",
+    [],
+    0
+   ],
+   "microsoft_defender.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "microsoft_defender.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "microsoft_defender.entities": [
+    "Entities",
+    "object",
+    0,
+    "Result columns mapped to the alert's entities.",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts": [
+    "Accounts",
+    "array",
+    0,
+    "User accounts (accounts).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.aad_user_id": [
+    "Aad User Id",
+    "string",
+    0,
+    "Column holding the Microsoft Entra object id (aadUserIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.dns_domain": [
+    "Dns Domain",
+    "string",
+    0,
+    "Column holding the DNS domain (dnsDomainColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.name": [
+    "Name",
+    "string",
+    0,
+    "Column holding the account name (nameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.nt_domain": [
+    "Nt Domain",
+    "string",
+    0,
+    "Column holding the NT domain (ntDomainColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.sid": [
+    "Sid",
+    "string",
+    0,
+    "Column holding the SID (sidColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.upn": [
+    "Upn",
+    "string",
+    0,
+    "Column holding the user principal name (upnColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.accounts.upn_suffix": [
+    "Upn Suffix",
+    "string",
+    0,
+    "Column holding the UPN suffix (upnSuffixColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.amazon_resources": [
+    "Amazon Resources",
+    "array",
+    0,
+    "Amazon resources (amazonResources).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.amazon_resources.amazon_resource_id": [
+    "Amazon Resource Id",
+    "string",
+    0,
+    "Column holding the Amazon resource id (amazonResourceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.azure_resources": [
+    "Azure Resources",
+    "array",
+    0,
+    "Azure resources (azureResources).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.azure_resources.resource_id": [
+    "Resource Id",
+    "string",
+    0,
+    "Column holding the resource id (resourceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.cloud_applications": [
+    "Cloud Applications",
+    "array",
+    0,
+    "Cloud applications (cloudApplications).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.cloud_applications.app_id": [
+    "App Id",
+    "string",
+    0,
+    "Column holding the application id (appIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.cloud_applications.name": [
+    "Name",
+    "string",
+    0,
+    "Column holding the application name (nameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.dns": [
+    "Dns",
+    "array",
+    0,
+    "DNS resolutions (dns).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.dns.domain_name": [
+    "Domain Name",
+    "string",
+    0,
+    "Column holding the domain name (domainNameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.dns.host_ip_address": [
+    "Host Ip Address",
+    "string",
+    0,
+    "Column holding the host's IP address (hostIpAddressColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.dns.server_ip": [
+    "Server Ip",
+    "string",
+    0,
+    "Column holding the DNS server's IP (serverIpColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.files": [
+    "Files",
+    "array",
+    0,
+    "Files (files).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.files.name": [
+    "Name",
+    "string",
+    0,
+    "Column holding the file name (nameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.files.sha1": [
+    "Sha1",
+    "string",
+    0,
+    "Column holding the SHA-1 (sha1Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.files.sha256": [
+    "Sha256",
+    "string",
+    0,
+    "Column holding the SHA-256 (sha256Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.google_cloud_resources": [
+    "Google Cloud Resources",
+    "array",
+    0,
+    "Google Cloud resources (googleCloudResources).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.google_cloud_resources.full_resource_name": [
+    "Full Resource Name",
+    "string",
+    0,
+    "Column holding the full resource name (fullResourceNameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts": [
+    "Hosts",
+    "array",
+    0,
+    "Devices (hosts).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts.device_id": [
+    "Device Id",
+    "string",
+    0,
+    "Column holding the device id (deviceIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts.dns_domain": [
+    "Dns Domain",
+    "string",
+    0,
+    "Column holding the DNS domain (dnsDomainColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts.name": [
+    "Name",
+    "string",
+    0,
+    "Column holding the device name (nameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts.netbios_name": [
+    "Netbios Name",
+    "string",
+    0,
+    "Column holding the NetBIOS name (netBiosNameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.hosts.nt_domain": [
+    "Nt Domain",
+    "string",
+    0,
+    "Column holding the NT domain (ntDomainColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.ips": [
+    "Ips",
+    "array",
+    0,
+    "IP addresses (ips).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.ips.address": [
+    "Address",
+    "string",
+    0,
+    "Column holding the address (addressColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.ips.scope": [
+    "Scope",
+    "string",
+    0,
+    "Column holding the address's scope (scopeColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_clusters": [
+    "Mail Clusters",
+    "array",
+    0,
+    "Mail clusters (mailClusters).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_clusters.query": [
+    "Query",
+    "string",
+    0,
+    "Column holding the cluster's query (queryColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_clusters.source": [
+    "Source",
+    "string",
+    0,
+    "Column holding the cluster's source (sourceColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_messages": [
+    "Mail Messages",
+    "array",
+    0,
+    "Mail messages (mailMessages).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_messages.network_message_id": [
+    "Network Message Id",
+    "string",
+    0,
+    "Column holding the network message id (networkMessageIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_messages.recipient": [
+    "Recipient",
+    "string",
+    0,
+    "Column holding the recipient (recipientColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_messages.sender": [
+    "Sender",
+    "string",
+    0,
+    "Column holding the sender (senderColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mail_messages.subject": [
+    "Subject",
+    "string",
+    0,
+    "Column holding the subject (subjectColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mailboxes": [
+    "Mailboxes",
+    "array",
+    0,
+    "Mailboxes (mailboxes).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.mailboxes.primary_address": [
+    "Primary Address",
+    "string",
+    0,
+    "Column holding the primary address (primaryAddressColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.oauth_applications": [
+    "Oauth Applications",
+    "array",
+    0,
+    "OAuth applications (oAuthApplications).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.oauth_applications.oauth_app_id": [
+    "Oauth App Id",
+    "string",
+    0,
+    "Column holding the OAuth application id (oAuthAppIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.processes": [
+    "Processes",
+    "array",
+    0,
+    "Processes (processes).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.processes.sha1": [
+    "Sha1",
+    "string",
+    0,
+    "Column holding the image's SHA-1 (sha1Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.processes.sha256": [
+    "Sha256",
+    "string",
+    0,
+    "Column holding the image's SHA-256 (sha256Column).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.registry_values": [
+    "Registry Values",
+    "array",
+    0,
+    "Registry values (registryValues).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.registry_values.key": [
+    "Key",
+    "string",
+    0,
+    "Column holding the registry key (keyColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.registry_values.value_name": [
+    "Value Name",
+    "string",
+    0,
+    "Column holding the value name (valueNameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.security_groups": [
+    "Security Groups",
+    "array",
+    0,
+    "Security groups (securityGroups).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.security_groups.distinguished_name": [
+    "Distinguished Name",
+    "string",
+    0,
+    "Column holding the distinguished name (distinguishedNameColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.security_groups.object_id": [
+    "Object Id",
+    "string",
+    0,
+    "Column holding the group's object id (objectIdColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.security_groups.sid": [
+    "Sid",
+    "string",
+    0,
+    "Column holding the group's SID (sidColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.urls": [
+    "Urls",
+    "array",
+    0,
+    "URLs (urls).",
+    [],
+    0
+   ],
+   "microsoft_defender.entities.urls.address": [
+    "Address",
+    "string",
+    0,
+    "Column holding the URL (addressColumn).",
+    [],
+    0
+   ],
+   "microsoft_defender.exclusions": [
+    "Exclusions",
+    "array",
+    0,
+    "Per-tenant KQL fragments appended to query.",
+    [],
+    0
+   ],
+   "microsoft_defender.exclusions.let": [
+    "Let",
+    "object",
+    0,
+    "KQL let bindings. String, number, or boolean.",
+    [],
+    0
+   ],
+   "microsoft_defender.exclusions.query": [
+    "Query",
+    "string",
+    1,
+    "KQL fragment appended after the base query. The key is required. An empty string is accepted.",
+    [],
+    0
+   ],
+   "microsoft_defender.exclusions.reason": [
+    "Reason",
+    "string",
+    1,
+    "Why the exclusion exists. Not sent to Defender.",
+    [],
+    0
+   ],
+   "microsoft_defender.exclusions.tenant": [
+    "Tenant",
+    "string",
+    0,
+    "Limit the exclusion to one tenant name.",
+    [],
+    0
+   ],
+   "microsoft_defender.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "microsoft_defender.incident": [
+    "Incident",
+    "object",
+    0,
+    "Beta-only. Incident correlation.",
+    [],
+    0
+   ],
+   "microsoft_defender.incident.exclude_from_correlation": [
+    "Exclude From Correlation",
+    "boolean",
+    1,
+    "true: each alert opens its own single-alert incident. false: alerts may be correlated with related alerts (Defender's default).",
+    [],
+    0
+   ],
+   "microsoft_defender.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "microsoft_defender.query": [
+    "Query",
+    "string",
+    1,
+    "KQL. Multiline. Compiled with matching exclusions before deploy.",
+    [],
+    0
+   ],
+   "microsoft_defender.schedule": [
+    "Schedule",
+    "object",
+    1,
+    "How often the rule runs, and how far back each run reads.",
+    [],
+    0
+   ],
+   "microsoft_defender.schedule.frequency": [
+    "Frequency",
+    "string",
+    1,
+    "NRT, <n>H, or <n>D, n a positive integer without a leading zero.",
+    [],
+    0
+   ],
+   "microsoft_defender.schedule.lookback": [
+    "Lookback",
+    "string",
+    0,
+    "Beta-only. <n>H or <n>D. Omitted, Defender derives the lookback from the frequency; an update then sends the one Defender applies, when it has one (Request body).",
+    [],
+    0
+   ],
+   "microsoft_defender.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "microsoft_defender.scope": [
+    "Scope",
+    "object",
+    0,
+    "Device groups the rule applies to. Omitted: every device.",
+    [],
+    0
+   ],
+   "microsoft_defender.scope.device_groups": [
+    "Device Groups",
+    "array",
+    1,
+    "Device group names.",
+    [],
+    0
+   ],
+   "microsoft_defender.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "microsoft_defender.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 131,
+  "d": "KQL custom detection",
+  "bt": "replayed"
+ },
+ {
+  "k": "splunk",
+  "n": "Splunk Enterprise Security",
+  "i": "splunk.svg",
+  "lang": "SPL",
+  "doc": "/docs/specifications/specs/platforms/splunk-1.0/",
+  "ven": [
+   "Splunk docs",
+   "https://help.splunk.com/en/splunk-enterprise-security-8"
+  ],
+  "know": [
+   [
+    174,
+    "commands"
+   ],
+   [
+    148,
+    "functions"
+   ],
+   [
+    125,
+    "data models"
+   ]
+  ],
+  "ex": "csplunk:\n  cenabled: btrue\n  cschema: splatform::splunk::1.0\n  cstatus: sSTAGING\n  cquery: |\n    cindexo=vsysmon cEventCodeo=n10 cTargetImageo=s\"*\\\\lsass.exe\"\n    p| kstats fcount fmin(c_time) kas ffirst kby chost, vSourceImage\n    p| kwhere fcount o> n3\n  cscheduling:\n    cschedule:\n      cfrequency: s1h\n    ctimerange:\n      clookback: s2h\n  ctrigger:\n    ccondition: snumber of events\n    ccomparator: sgreater than\n    cthreshold: n0\n    cthrottling:\n      cduration: s1h\n      cfields:\n        - shost\n  cactions:\n    callowed:\n      - snotable\n    cnotable:\n      cevent:\n        ctitle: sLSASS read on $host$\n      csecurity_domain: sendpoint",
+  "all": "ysplunk:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::splunk::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yquery: |  m# opentide:placeholder\n    v...\n  m#scheduling:\n    m#type: \n    m#expires: \n    m#schedule:\n      m#frequency: \n      m#cron: \n      m#custom_time: \n    m#timerange:\n      m#lookback: \n      m#earliest: \n      m#latest: \n  m#trigger:\n    m#condition: \n    m#comparator: \n    m#threshold: 3\n    m#severity: 3\n    m#custom_condition: \n    m#type: \n    m#throttling:\n      m#fields:\n        m#- \n      m#duration: \n      m#group_name: \n  m#actions:\n    m#notable:\n      m#event:\n        m#title: \n        m#description: |\n          m#...\n      m#drilldown:\n        m#name: \n        m#search: \n      m#security_domain: \n    m#risk:\n      m#message: \n      m#risk_objects:\n        m#- field: \n          m#type: \n          m#score: 3\n      m#threat_objects:\n        m#- field: \n          m#type: \n    m#email:\n      m#to: \n      m#cc: \n      m#bcc: \n      m#priority: \n      m#subject: \n      m#message: \n      m#content_type: \n      m#send_csv: false\n      m#send_pdf: false\n      m#inline_results: false\n      m#include:\n        m#results_link: false\n        m#search_string: false\n        m#trigger_condition: false\n        m#trigger_time: false\n    m#allowed:\n      m#- \n  m#correlation_search: false",
+  "exp": [
+   "splunk",
+   "splunk.enabled",
+   "splunk.schema",
+   "splunk.status",
+   "splunk.query",
+   "splunk.query",
+   "splunk.query",
+   "splunk.query",
+   "splunk.scheduling",
+   "splunk.scheduling.schedule",
+   "splunk.scheduling.schedule.frequency",
+   "splunk.scheduling.timerange",
+   "splunk.scheduling.timerange.lookback",
+   "splunk.trigger",
+   "splunk.trigger.condition",
+   "splunk.trigger.comparator",
+   "splunk.trigger.threshold",
+   "splunk.trigger.throttling",
+   "splunk.trigger.throttling.duration",
+   "splunk.trigger.throttling.fields",
+   "splunk.trigger.throttling.fields",
+   "splunk.actions",
+   "splunk.actions.allowed",
+   "splunk.actions.allowed",
+   "splunk.actions.notable",
+   "splunk.actions.notable.event",
+   "splunk.actions.notable.event.title",
+   "splunk.actions.notable.security_domain"
+  ],
+  "alp": [
+   "splunk",
+   "splunk.enabled",
+   "splunk.name",
+   "splunk.schema",
+   "splunk.status",
+   "splunk.flags",
+   "splunk.flags",
+   "splunk.tenants",
+   "splunk.tenants",
+   "splunk.contributors",
+   "splunk.contributors",
+   "splunk.query",
+   "splunk.query",
+   "splunk.scheduling",
+   "splunk.scheduling.type",
+   "splunk.scheduling.expires",
+   "splunk.scheduling.schedule",
+   "splunk.scheduling.schedule.frequency",
+   "splunk.scheduling.schedule.cron",
+   "splunk.scheduling.schedule.custom_time",
+   "splunk.scheduling.timerange",
+   "splunk.scheduling.timerange.lookback",
+   "splunk.scheduling.timerange.earliest",
+   "splunk.scheduling.timerange.latest",
+   "splunk.trigger",
+   "splunk.trigger.condition",
+   "splunk.trigger.comparator",
+   "splunk.trigger.threshold",
+   "splunk.trigger.severity",
+   "splunk.trigger.custom_condition",
+   "splunk.trigger.type",
+   "splunk.trigger.throttling",
+   "splunk.trigger.throttling.fields",
+   "splunk.trigger.throttling.fields",
+   "splunk.trigger.throttling.duration",
+   "splunk.trigger.throttling.group_name",
+   "splunk.actions",
+   "splunk.actions.notable",
+   "splunk.actions.notable.event",
+   "splunk.actions.notable.event.title",
+   "splunk.actions.notable.event.description",
+   "splunk.actions.notable.event.description",
+   "splunk.actions.notable.drilldown",
+   "splunk.actions.notable.drilldown.name",
+   "splunk.actions.notable.drilldown.search",
+   "splunk.actions.notable.security_domain",
+   "splunk.actions.risk",
+   "splunk.actions.risk.message",
+   "splunk.actions.risk.risk_objects",
+   "splunk.actions.risk.risk_objects.field",
+   "splunk.actions.risk.risk_objects.type",
+   "splunk.actions.risk.risk_objects.score",
+   "splunk.actions.risk.threat_objects",
+   "splunk.actions.risk.threat_objects.field",
+   "splunk.actions.risk.threat_objects.type",
+   "splunk.actions.email",
+   "splunk.actions.email.to",
+   "splunk.actions.email.cc",
+   "splunk.actions.email.bcc",
+   "splunk.actions.email.priority",
+   "splunk.actions.email.subject",
+   "splunk.actions.email.message",
+   "splunk.actions.email.content_type",
+   "splunk.actions.email.send_csv",
+   "splunk.actions.email.send_pdf",
+   "splunk.actions.email.inline_results",
+   "splunk.actions.email.include",
+   "splunk.actions.email.include.results_link",
+   "splunk.actions.email.include.search_string",
+   "splunk.actions.email.include.trigger_condition",
+   "splunk.actions.email.include.trigger_time",
+   "splunk.actions.allowed",
+   "splunk.actions.allowed",
+   "splunk.correlation_search"
+  ],
+  "f": {
+   "splunk": [
+    "Splunk",
+    "object",
+    0,
+    "Splunk saved search (platform::splunk::1.0).",
+    [],
+    0
+   ],
+   "splunk.actions": [
+    "Actions",
+    "object",
+    0,
+    "Notable, risk, and email actions.",
+    [],
+    0
+   ],
+   "splunk.actions.allowed": [
+    "Allowed",
+    "array",
+    0,
+    "The actions of the tenant's actions_enabled (its default_actions included) this rule may trigger. Unset: every one. []: none. A name the tenant does not enable is ignored. A modifier sets it to narrow a rule's actions by status, flag or tenant.",
+    [],
+    0
+   ],
+   "splunk.actions.email": [
+    "Email",
+    "object",
+    0,
+    "Email action.",
+    [],
+    0
+   ],
+   "splunk.actions.email.bcc": [
+    "Bcc",
+    "string",
+    0,
+    "Blind carbon-copy recipients.",
+    [],
+    0
+   ],
+   "splunk.actions.email.cc": [
+    "Cc",
+    "string",
+    0,
+    "Carbon-copy recipients.",
+    [],
+    0
+   ],
+   "splunk.actions.email.content_type": [
+    "Content Type",
+    "string",
+    0,
+    "action.email.content_type.",
+    [],
+    0
+   ],
+   "splunk.actions.email.include": [
+    "Include",
+    "object",
+    0,
+    "What the email includes: results link, search string, trigger condition and trigger time.",
+    [],
+    0
+   ],
+   "splunk.actions.email.include.results_link": [
+    "Results Link",
+    "boolean",
+    0,
+    "action.email.include.results_link.",
+    [],
+    0
+   ],
+   "splunk.actions.email.include.search_string": [
+    "Search String",
+    "boolean",
+    0,
+    "action.email.include.search.",
+    [],
+    0
+   ],
+   "splunk.actions.email.include.trigger_condition": [
+    "Trigger Condition",
+    "boolean",
+    0,
+    "action.email.include.trigger.",
+    [],
+    0
+   ],
+   "splunk.actions.email.include.trigger_time": [
+    "Trigger Time",
+    "boolean",
+    0,
+    "action.email.include.trigger_time.",
+    [],
+    0
+   ],
+   "splunk.actions.email.inline_results": [
+    "Inline Results",
+    "boolean",
+    0,
+    "action.email.inline as 1 or 0.",
+    [],
+    0
+   ],
+   "splunk.actions.email.message": [
+    "Message",
+    "string",
+    0,
+    "Body. Deploy key action.email.message.alert.",
+    [],
+    0
+   ],
+   "splunk.actions.email.priority": [
+    "Priority",
+    "string",
+    0,
+    "Mail priority.",
+    [],
+    0
+   ],
+   "splunk.actions.email.send_csv": [
+    "Send Csv",
+    "boolean",
+    0,
+    "action.email.sendcsv as 1 or 0.",
+    [],
+    0
+   ],
+   "splunk.actions.email.send_pdf": [
+    "Send Pdf",
+    "boolean",
+    0,
+    "action.email.sendpdf as 1 or 0.",
+    [],
+    0
+   ],
+   "splunk.actions.email.subject": [
+    "Subject",
+    "string",
+    0,
+    "Subject line. Deploy key action.email.subject.",
+    [],
+    0
+   ],
+   "splunk.actions.email.to": [
+    "To",
+    "string",
+    0,
+    "Recipients.",
+    [],
+    0
+   ],
+   "splunk.actions.notable": [
+    "Notable",
+    "object",
+    0,
+    "Enterprise Security notable event. Sent only when the tenant has Enterprise Security enabled.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.drilldown": [
+    "Drilldown",
+    "object",
+    0,
+    "Drilldown search name and query.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.drilldown.name": [
+    "Name",
+    "string",
+    0,
+    "action.notable.param.drilldown_name.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.drilldown.search": [
+    "Search",
+    "string",
+    0,
+    "action.notable.param.drilldown_search.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.event": [
+    "Event",
+    "object",
+    0,
+    "Notable event title and description.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.event.description": [
+    "Description",
+    "string",
+    0,
+    "action.notable.param.rule_description.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.event.title": [
+    "Title",
+    "string",
+    0,
+    "action.notable.param.rule_title.",
+    [],
+    0
+   ],
+   "splunk.actions.notable.security_domain": [
+    "Security Domain",
+    "string",
+    0,
+    "action.notable.param.security_domain, lowercased.",
+    [],
+    0
+   ],
+   "splunk.actions.risk": [
+    "Risk",
+    "object",
+    0,
+    "Enterprise Security risk action. Sent only when the tenant has Enterprise Security enabled.",
+    [],
+    0
+   ],
+   "splunk.actions.risk.message": [
+    "Message",
+    "string",
+    0,
+    "action.risk.param._risk_message.",
+    [],
+    0
+   ],
+   "splunk.actions.risk.risk_objects": [
+    "Risk Objects",
+    "array",
+    0,
+    "Each item requires field (string), type (string), and score (int).",
+    [],
+    0
+   ],
+   "splunk.actions.risk.risk_objects.field": [
+    "Field",
+    "string",
+    1,
+    "Result field holding the risk object.",
+    [],
+    0
+   ],
+   "splunk.actions.risk.risk_objects.score": [
+    "Score",
+    "integer",
+    1,
+    "Risk score added to the object.",
+    [],
+    0
+   ],
+   "splunk.actions.risk.risk_objects.type": [
+    "Type",
+    "string",
+    1,
+    "Risk object type (system, user, other).",
+    [],
+    0
+   ],
+   "splunk.actions.risk.threat_objects": [
+    "Threat Objects",
+    "array",
+    0,
+    "Each item requires field (string) and type (string).",
+    [],
+    0
+   ],
+   "splunk.actions.risk.threat_objects.field": [
+    "Field",
+    "string",
+    1,
+    "Result field holding the threat object.",
+    [],
+    0
+   ],
+   "splunk.actions.risk.threat_objects.type": [
+    "Type",
+    "string",
+    1,
+    "Threat object type (ip_address, domain, …).",
+    [],
+    0
+   ],
+   "splunk.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "splunk.correlation_search": [
+    "Correlation Search",
+    "boolean",
+    0,
+    "Force the Enterprise Security correlation-search action on or off. null follows the tenant.",
+    [],
+    0
+   ],
+   "splunk.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "splunk.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "splunk.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "splunk.query": [
+    "Query",
+    "string",
+    1,
+    "The search the rule runs, in SPL.",
+    [],
+    0
+   ],
+   "splunk.scheduling": [
+    "Scheduling",
+    "object",
+    0,
+    "Cron or frequency, and the search time range.",
+    [],
+    0
+   ],
+   "splunk.scheduling.expires": [
+    "Expires",
+    "string",
+    0,
+    "Splunk alert.expires (2h, 1d).",
+    [],
+    0
+   ],
+   "splunk.scheduling.schedule": [
+    "Schedule",
+    "object",
+    0,
+    "When the search runs.",
+    [],
+    0
+   ],
+   "splunk.scheduling.schedule.cron": [
+    "Cron",
+    "string",
+    0,
+    "Cron expression. Wins over frequency when both are set.",
+    [],
+    0
+   ],
+   "splunk.scheduling.schedule.custom_time": [
+    "Custom Time",
+    "string",
+    0,
+    "Anchor for frequency when the tenant mode is custom. Format HHhmm (09h15). Required at deploy for that mode.",
+    [],
+    0
+   ],
+   "splunk.scheduling.schedule.frequency": [
+    "Frequency",
+    "string",
+    0,
+    "Nm, Nh, or Nd (5m, 1h, 1d). Expected ranges are 1–59 minutes, 1–23 hours, 1–30 days. Values outside the range still convert, with a warning.",
+    [],
+    0
+   ],
+   "splunk.scheduling.timerange": [
+    "Timerange",
+    "object",
+    0,
+    "Window the search covers.",
+    [],
+    0
+   ],
+   "splunk.scheduling.timerange.earliest": [
+    "Earliest",
+    "string",
+    0,
+    "Raw Splunk earliest time. Wins over lookback.",
+    [],
+    0
+   ],
+   "splunk.scheduling.timerange.latest": [
+    "Latest",
+    "string",
+    0,
+    "Raw Splunk latest time.",
+    [],
+    0
+   ],
+   "splunk.scheduling.timerange.lookback": [
+    "Lookback",
+    "string",
+    0,
+    "Nm, Nh, or Nd. Deploy converts it to a Splunk earliest time (-90m@m), including the tenant skew and offset.",
+    [],
+    0
+   ],
+   "splunk.scheduling.type": [
+    "Type",
+    "string",
+    0,
+    "Real Time deploys dispatch.earliest_time and dispatch.latest_time as rt. Any other non-empty value, or a schedule with no type, deploys is_scheduled = 1.",
+    [],
+    0
+   ],
+   "splunk.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "splunk.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "splunk.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "splunk.trigger": [
+    "Trigger",
+    "object",
+    0,
+    "Alert threshold, severity, and throttling.",
+    [],
+    0
+   ],
+   "splunk.trigger.comparator": [
+    "Comparator",
+    "string",
+    0,
+    "Splunk relation (greater than, less than, …).",
+    [],
+    0
+   ],
+   "splunk.trigger.condition": [
+    "Condition",
+    "string",
+    0,
+    "Splunk counttype (number of events, number of hosts, …).",
+    [],
+    0
+   ],
+   "splunk.trigger.custom_condition": [
+    "Custom Condition",
+    "string",
+    0,
+    "Splunk alert_condition search.",
+    [],
+    0
+   ],
+   "splunk.trigger.severity": [
+    "Severity",
+    "integer",
+    0,
+    "Splunk alert.severity (1–6). When omitted, deploy maps response.alert_severity.",
+    [],
+    0
+   ],
+   "splunk.trigger.threshold": [
+    "Threshold",
+    "integer",
+    0,
+    "Splunk quantity.",
+    [],
+    0
+   ],
+   "splunk.trigger.throttling": [
+    "Throttling",
+    "object",
+    0,
+    "Suppression window.",
+    [],
+    0
+   ],
+   "splunk.trigger.throttling.duration": [
+    "Duration",
+    "string",
+    0,
+    "alert.suppress.period. When set, deploy also sets alert.suppress true.",
+    [],
+    0
+   ],
+   "splunk.trigger.throttling.fields": [
+    "Fields",
+    "array",
+    0,
+    "alert.suppress.fields, joined with commas.",
+    [],
+    0
+   ],
+   "splunk.trigger.throttling.group_name": [
+    "Group Name",
+    "string",
+    0,
+    "alert.suppress.group_name.",
+    [],
+    0
+   ],
+   "splunk.trigger.type": [
+    "Type",
+    "string",
+    0,
+    "once (any case) sets alert.digest_mode true. Any other value sets it false.",
+    [],
+    0
+   ]
+  },
+  "total": 67,
+  "d": "SPL saved search",
+  "bt": "replayed"
+ },
+ {
+  "k": "sentinel_one",
+  "n": "SentinelOne",
+  "i": "sentinelone.svg",
+  "lang": "S1QL 2.0",
+  "doc": "/docs/specifications/specs/platforms/sentinel-one-1.0/",
+  "ven": null,
+  "know": [
+   [
+    123,
+    "fields"
+   ],
+   [
+    61,
+    "functions"
+   ]
+  ],
+  "ex": "csentinel_one:\n  cenabled: btrue\n  cschema: splatform::sentinel_one::1.0\n  cstatus: sSTAGING\n  ccondition:\n    ctype: sSingle Event\n    csingle_event:\n      cquery: |\n        sevent.type = 'Open Remote Process Handle' AND tgt.process.name contains 'lsass.exe'\n    ccool_off: s30m\n  cresponse:\n    ctreat_as_threat: sSuspicious\n    cnetwork_quarantine: bfalse\n  cdetails:\n    cname: sLSASS memory access\n    cseverity: sHigh",
+  "all": "ysentinel_one:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::sentinel_one::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  ycondition:\n    ytype: s\"Single Event\"\n    ysingle_event:\n      yquery: |  m# opentide:placeholder\n        s...\n    m#correlation:\n      m#entity: \n      m#match_in_order: false\n      m#time_window: \n      m#sub_queries:\n        m#- query: |\n            m#...\n          m#matches_required: 3\n    m#cool_off: \n  m#response:\n    m#treat_as_threat: false\n    m#network_quarantine: false\n  m#details:\n    m#name: \n    m#description: |\n      m#...\n    m#severity: \n    m#expiration: ",
+  "exp": [
+   "sentinel_one",
+   "sentinel_one.enabled",
+   "sentinel_one.schema",
+   "sentinel_one.status",
+   "sentinel_one.condition",
+   "sentinel_one.condition.type",
+   "sentinel_one.condition.single_event",
+   "sentinel_one.condition.single_event.query",
+   "sentinel_one.condition.single_event.query",
+   "sentinel_one.condition.cool_off",
+   "sentinel_one.response",
+   "sentinel_one.response.treat_as_threat",
+   "sentinel_one.response.network_quarantine",
+   "sentinel_one.details",
+   "sentinel_one.details.name",
+   "sentinel_one.details.severity"
+  ],
+  "alp": [
+   "sentinel_one",
+   "sentinel_one.enabled",
+   "sentinel_one.name",
+   "sentinel_one.schema",
+   "sentinel_one.status",
+   "sentinel_one.flags",
+   "sentinel_one.flags",
+   "sentinel_one.tenants",
+   "sentinel_one.tenants",
+   "sentinel_one.contributors",
+   "sentinel_one.contributors",
+   "sentinel_one.condition",
+   "sentinel_one.condition.type",
+   "sentinel_one.condition.single_event",
+   "sentinel_one.condition.single_event.query",
+   "sentinel_one.condition.single_event.query",
+   "sentinel_one.condition.correlation",
+   "sentinel_one.condition.correlation.entity",
+   "sentinel_one.condition.correlation.match_in_order",
+   "sentinel_one.condition.correlation.time_window",
+   "sentinel_one.condition.correlation.sub_queries",
+   "sentinel_one.condition.correlation.sub_queries.query",
+   "sentinel_one.condition.correlation.sub_queries.query",
+   "sentinel_one.condition.correlation.sub_queries.matches_required",
+   "sentinel_one.condition.cool_off",
+   "sentinel_one.response",
+   "sentinel_one.response.treat_as_threat",
+   "sentinel_one.response.network_quarantine",
+   "sentinel_one.details",
+   "sentinel_one.details.name",
+   "sentinel_one.details.description",
+   "sentinel_one.details.description",
+   "sentinel_one.details.severity",
+   "sentinel_one.details.expiration"
+  ],
+  "f": {
+   "sentinel_one": [
+    "Sentinel One",
+    "object",
+    0,
+    "SentinelOne STAR rule (platform::sentinel_one::1.0).",
+    [],
+    0
+   ],
+   "sentinel_one.condition": [
+    "Condition",
+    "object",
+    1,
+    "Single-event or correlation query.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.cool_off": [
+    "Cool Off",
+    "string",
+    0,
+    "Renotify window (30m, 1h). Intended to become renotifyMinutes. The current deployer does not convert it.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation": [
+    "Correlation",
+    "object",
+    0,
+    "Required at deploy when type is Correlation.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.entity": [
+    "Entity",
+    "string",
+    1,
+    "Entity the sub-queries correlate on (host, user, …).",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.match_in_order": [
+    "Match In Order",
+    "boolean",
+    1,
+    "Whether sub-queries must match in list order.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.sub_queries": [
+    "Sub Queries",
+    "array",
+    1,
+    "Each item has query (S1QL) and matches_required (int).",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.sub_queries.matches_required": [
+    "Matches Required",
+    "integer",
+    1,
+    "Number of matches this sub-query needs within the correlation window.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.sub_queries.query": [
+    "Query",
+    "string",
+    1,
+    "The sub-query, in S1QL.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.correlation.time_window": [
+    "Time Window",
+    "string",
+    1,
+    "Correlation window (1h, 30m).",
+    [],
+    0
+   ],
+   "sentinel_one.condition.single_event": [
+    "Single Event",
+    "object",
+    0,
+    "Required at deploy when type is Single Event.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.single_event.query": [
+    "Query",
+    "string",
+    1,
+    "S1QL. Multiline. Sent as queryType: events.",
+    [],
+    0
+   ],
+   "sentinel_one.condition.type": [
+    "Type",
+    "string",
+    1,
+    "Single Event or Correlation.",
+    [
+     "Single Event",
+     "Correlation"
+    ],
+    2
+   ],
+   "sentinel_one.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "sentinel_one.details": [
+    "Details",
+    "object",
+    0,
+    "Overrides for name, description, severity, and expiration.",
+    [],
+    0
+   ],
+   "sentinel_one.details.description": [
+    "Description",
+    "string",
+    0,
+    "STAR description. Deploy uses the Tide rule description when omitted.",
+    [],
+    0
+   ],
+   "sentinel_one.details.expiration": [
+    "Expiration",
+    "string",
+    0,
+    "When set, the rule is Temporary and this value is the expiration. When omitted, the rule is Permanent.",
+    [],
+    0
+   ],
+   "sentinel_one.details.name": [
+    "Name",
+    "string",
+    0,
+    "STAR rule name. Deploy uses the Tide rule name when omitted.",
+    [],
+    0
+   ],
+   "sentinel_one.details.severity": [
+    "Severity",
+    "string",
+    0,
+    "Sent as the STAR severity string. When omitted, deploy maps response.alert_severity: Informational and Low become Low; Medium, High, and Critical keep those names.",
+    [],
+    0
+   ],
+   "sentinel_one.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "sentinel_one.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "sentinel_one.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "sentinel_one.response": [
+    "Response",
+    "object",
+    0,
+    "Threat verdict and network quarantine. Omitted means neither action is sent.",
+    [],
+    0
+   ],
+   "sentinel_one.response.network_quarantine": [
+    "Network Quarantine",
+    "boolean",
+    1,
+    "Quarantine the endpoint from the network.",
+    [],
+    0
+   ],
+   "sentinel_one.response.treat_as_threat": [
+    "Treat As Threat",
+    "any",
+    1,
+    "false is sent as UNDEFINED.",
+    [
+     "false",
+     "Malicious",
+     "Suspicious"
+    ],
+    3
+   ],
+   "sentinel_one.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "sentinel_one.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "sentinel_one.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 27,
+  "d": "S1QL STAR rule",
+  "bt": "estimated"
+ },
+ {
+  "k": "carbon_black_cloud",
+  "n": "Carbon Black Cloud",
+  "i": "carbon-black.svg",
+  "lang": "Lucene",
+  "doc": "/docs/specifications/specs/platforms/carbon-black-cloud-1.0/",
+  "ven": [
+   "Carbon Black docs",
+   "https://developer.carbonblack.com/reference/carbon-black-cloud/cb-threathunter/latest/watchlist-api/"
+  ],
+  "know": [
+   [
+    76,
+    "fields"
+   ]
+  ],
+  "ex": "ccarbon_black_cloud:\n  cenabled: btrue\n  cschema: splatform::carbon_black_cloud::1.0\n  cstatus: sSTAGING\n  cquery: |\n    ccrossproc_nameo:slsass.exe kAND o-cprocess_nameo:sMsMpEng.exe\n  cwatchlist: sopentide\n  ctags:\n    - swindows\n    - scredential-access",
+  "all": "ycarbon_black_cloud:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::carbon_black_cloud::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yquery: |  m# opentide:placeholder\n    s...\n  m#organizations:\n    m#- \n  m#watchlist: \n  m#tags:\n    m#- ",
+  "exp": [
+   "carbon_black_cloud",
+   "carbon_black_cloud.enabled",
+   "carbon_black_cloud.schema",
+   "carbon_black_cloud.status",
+   "carbon_black_cloud.query",
+   "carbon_black_cloud.query",
+   "carbon_black_cloud.watchlist",
+   "carbon_black_cloud.tags",
+   "carbon_black_cloud.tags",
+   "carbon_black_cloud.tags"
+  ],
+  "alp": [
+   "carbon_black_cloud",
+   "carbon_black_cloud.enabled",
+   "carbon_black_cloud.name",
+   "carbon_black_cloud.schema",
+   "carbon_black_cloud.status",
+   "carbon_black_cloud.flags",
+   "carbon_black_cloud.flags",
+   "carbon_black_cloud.tenants",
+   "carbon_black_cloud.tenants",
+   "carbon_black_cloud.contributors",
+   "carbon_black_cloud.contributors",
+   "carbon_black_cloud.query",
+   "carbon_black_cloud.query",
+   "carbon_black_cloud.organizations",
+   "carbon_black_cloud.organizations",
+   "carbon_black_cloud.watchlist",
+   "carbon_black_cloud.tags",
+   "carbon_black_cloud.tags"
+  ],
+  "f": {
+   "carbon_black_cloud": [
+    "Carbon Black Cloud",
+    "object",
+    0,
+    "Carbon Black Cloud watchlist report (platform::carbon_black_cloud::1.0).",
+    [],
+    0
+   ],
+   "carbon_black_cloud.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.organizations": [
+    "Organizations",
+    "array",
+    0,
+    "Accepted. The current deployer targets the tenant the run selects and does not filter on this list.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.query": [
+    "Query",
+    "string",
+    1,
+    "Lucene query. Multiline in YAML. Deploy joins lines with spaces.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.tags": [
+    "Tags",
+    "array",
+    0,
+    "Extra report tags, appended after the tags opentide always writes.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "carbon_black_cloud.watchlist": [
+    "Watchlist",
+    "string",
+    0,
+    "Watchlist name. Deploy uses the tenant watchlist when omitted. The watchlist must already exist.",
+    [],
+    0
+   ]
+  },
+  "total": 11,
+  "d": "Lucene watchlist IOC",
+  "bt": "estimated"
+ },
+ {
+  "k": "crowdstrike",
+  "n": "CrowdStrike Falcon",
+  "i": "crowdstrike.svg",
+  "lang": "CQL",
+  "doc": "/docs/specifications/specs/platforms/crowdstrike-1.0/",
+  "ven": [
+   "CrowdStrike docs",
+   "https://library.humio.com/data-analysis/"
+  ],
+  "know": [
+   [
+    395,
+    "events"
+   ],
+   [
+    219,
+    "fields"
+   ],
+   [
+    199,
+    "functions"
+   ]
+  ],
+  "ex": "ccrowdstrike:\n  cenabled: btrue\n  cschema: splatform::crowdstrike::1.0\n  cstatus: sSTAGING\n  cquery: |\n    t#event_simpleNameo=sProcessRollup2\n    p| cFileNameo=s/procdump/bi cCommandLineo=s/lsass/bi\n    p| fgroupBy([cComputerName, cFileName], vfunctiono=fcount())\n  cdetails:\n    ctrigger: ssummary\n    coutcome: sdetection\n    cname: sLSASS dumped with procdump\n    cseverity: sHigh\n    ctactic: sCredential Access\n    ctechnique: bT1003.001\n  cschedule:\n    cfrequency: s1h\n    clookback: s2h\n    cstart: s\"2026-12-22T00:00:00Z\"",
+  "all": "ycrowdstrike:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::crowdstrike::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  ydetails:\n    ytrigger: sverbose  m# opentide:placeholder\n    youtcome: sdetection  m# opentide:placeholder\n    m#name: \n    m#description: |\n      m#...\n    m#severity: \n    m#tactic: \n    m#technique: \n  yschedule:\n    yfrequency: s...  m# opentide:placeholder\n    ylookback: s...  m# opentide:placeholder\n    m#start: \n    m#end: \n  yquery: |  m# opentide:placeholder\n    s...",
+  "exp": [
+   "crowdstrike",
+   "crowdstrike.enabled",
+   "crowdstrike.schema",
+   "crowdstrike.status",
+   "crowdstrike.query",
+   "crowdstrike.query",
+   "crowdstrike.query",
+   "crowdstrike.query",
+   "crowdstrike.details",
+   "crowdstrike.details.trigger",
+   "crowdstrike.details.outcome",
+   "crowdstrike.details.name",
+   "crowdstrike.details.severity",
+   "crowdstrike.details.tactic",
+   "crowdstrike.details.technique",
+   "crowdstrike.schedule",
+   "crowdstrike.schedule.frequency",
+   "crowdstrike.schedule.lookback",
+   "crowdstrike.schedule.start"
+  ],
+  "alp": [
+   "crowdstrike",
+   "crowdstrike.enabled",
+   "crowdstrike.name",
+   "crowdstrike.schema",
+   "crowdstrike.status",
+   "crowdstrike.flags",
+   "crowdstrike.flags",
+   "crowdstrike.tenants",
+   "crowdstrike.tenants",
+   "crowdstrike.contributors",
+   "crowdstrike.contributors",
+   "crowdstrike.details",
+   "crowdstrike.details.trigger",
+   "crowdstrike.details.outcome",
+   "crowdstrike.details.name",
+   "crowdstrike.details.description",
+   "crowdstrike.details.description",
+   "crowdstrike.details.severity",
+   "crowdstrike.details.tactic",
+   "crowdstrike.details.technique",
+   "crowdstrike.schedule",
+   "crowdstrike.schedule.frequency",
+   "crowdstrike.schedule.lookback",
+   "crowdstrike.schedule.start",
+   "crowdstrike.schedule.end",
+   "crowdstrike.query",
+   "crowdstrike.query"
+  ],
+  "f": {
+   "crowdstrike": [
+    "Crowdstrike",
+    "object",
+    0,
+    "CrowdStrike Falcon correlation rule (platform::crowdstrike::1.0).",
+    [],
+    0
+   ],
+   "crowdstrike.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "crowdstrike.details": [
+    "Details",
+    "object",
+    1,
+    "Correlation outcome, trigger mode, and alert metadata.",
+    [],
+    0
+   ],
+   "crowdstrike.details.description": [
+    "Description",
+    "string",
+    0,
+    "Falcon description. Deploy uses the Tide rule description when omitted.",
+    [],
+    0
+   ],
+   "crowdstrike.details.name": [
+    "Name",
+    "string",
+    0,
+    "Falcon rule name. Deploy uses the Tide rule name when omitted.",
+    [],
+    0
+   ],
+   "crowdstrike.details.outcome": [
+    "Outcome",
+    "string",
+    1,
+    "detection or incident, any case. Deploy lowercases the value.",
+    [],
+    0
+   ],
+   "crowdstrike.details.severity": [
+    "Severity",
+    "string",
+    0,
+    "Informational, Low, Medium, High, or Critical. Deploy uses response.alert_severity when omitted.",
+    [],
+    0
+   ],
+   "crowdstrike.details.tactic": [
+    "Tactic",
+    "string",
+    0,
+    "Falcon tactic. Sent as given; an update sends \"\" when omitted (see Deploy).",
+    [],
+    0
+   ],
+   "crowdstrike.details.technique": [
+    "Technique",
+    "string",
+    0,
+    "Falcon technique. Sent as given; an update sends \"\" when omitted (see Deploy).",
+    [],
+    0
+   ],
+   "crowdstrike.details.trigger": [
+    "Trigger",
+    "string",
+    1,
+    "verbose or summary, any case. Deploy lowercases the value.",
+    [],
+    0
+   ],
+   "crowdstrike.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "crowdstrike.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "crowdstrike.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "crowdstrike.query": [
+    "Query",
+    "string",
+    1,
+    "Correlation filter. Multiline. Sent as the rule filter.",
+    [],
+    0
+   ],
+   "crowdstrike.schedule": [
+    "Schedule",
+    "object",
+    1,
+    "How often the correlation search runs and how far it looks back.",
+    [],
+    0
+   ],
+   "crowdstrike.schedule.end": [
+    "End",
+    "string",
+    0,
+    "Stop running at this UTC time.",
+    [],
+    0
+   ],
+   "crowdstrike.schedule.frequency": [
+    "Frequency",
+    "string",
+    1,
+    "Run interval. Deploy sends it as @every <frequency> (@every 1h).",
+    [],
+    0
+   ],
+   "crowdstrike.schedule.lookback": [
+    "Lookback",
+    "string",
+    1,
+    "How far back each run searches. Sent as the search lookback.",
+    [],
+    0
+   ],
+   "crowdstrike.schedule.start": [
+    "Start",
+    "string",
+    0,
+    "Do not run before this UTC time.",
+    [],
+    0
+   ],
+   "crowdstrike.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "crowdstrike.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "crowdstrike.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 21,
+  "d": "correlation rule",
+  "bt": "replayed"
+ },
+ {
+  "k": "harfanglab",
+  "n": "HarfangLab",
+  "i": "harfanglab.png",
+  "lang": "YARA, Sigma",
+  "doc": "/docs/specifications/specs/platforms/harfanglab-1.0/",
+  "ven": null,
+  "know": [
+   [
+    745,
+    "Sigma fields"
+   ],
+   [
+    64,
+    "categories"
+   ],
+   [
+    21,
+    "modifiers"
+   ]
+  ],
+  "ex": "charfanglab:\n  cenabled: btrue\n  cschema: splatform::harfanglab::1.0\n  cstatus: sSTAGING\n  cmaturity: sTesting\n  cconfidence: sStrong\n  caction: sAlert\n  ctags:\n    - sattack.credential_access\n    - sattack.t1003.001\n  csigma:\n    clogsource:\n      ccategory: sprocess_access\n      cproduct: swindows\n    cselections:\n      - cname: sselection\n        cfield: sTargetImage\n        cvalue: s\\lsass.exe\n        cmodifiers:\n          - sendswith\n    ccondition: sselection\n    cfalse_positives:\n      - sEndpoint security agents",
+  "all": "yharfanglab:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::harfanglab::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  m#maturity: Experimental\n  m#confidence: Moderate\n  m#action: Alert\n  m#tags:\n    m#- \n  ysigma:\n    ylogsource:\n      ycategory: s...  m# opentide:placeholder\n      yproduct: s...  m# opentide:placeholder\n    yselections:\n      - yname: s...  m# opentide:placeholder\n        yfield: s...  m# opentide:placeholder\n        yvalue: s...  m# opentide:placeholder\n        m#modifiers:\n          m#- \n    ycondition: s...  m# opentide:placeholder\n    m#false_positives:\n      m#- \n  m#yara:\n    m#signature: |\n      m#...\n    m#meta:\n      m#context:\n        m#- \n      m#os: \n      m#arch:\n        m#- \n      m#score: \n      m#classification: \n    m#strings: \n    m#condition: \n    m#imports:\n      m#- ",
+  "exp": [
+   "harfanglab",
+   "harfanglab.enabled",
+   "harfanglab.schema",
+   "harfanglab.status",
+   "harfanglab.maturity",
+   "harfanglab.confidence",
+   "harfanglab.action",
+   "harfanglab.tags",
+   "harfanglab.tags",
+   "harfanglab.tags",
+   "harfanglab.sigma",
+   "harfanglab.sigma.logsource",
+   "harfanglab.sigma.logsource.category",
+   "harfanglab.sigma.logsource.product",
+   "harfanglab.sigma.selections",
+   "harfanglab.sigma.selections.name",
+   "harfanglab.sigma.selections.field",
+   "harfanglab.sigma.selections.value",
+   "harfanglab.sigma.selections.modifiers",
+   "harfanglab.sigma.selections.modifiers",
+   "harfanglab.sigma.condition",
+   "harfanglab.sigma.false_positives",
+   "harfanglab.sigma.false_positives"
+  ],
+  "alp": [
+   "harfanglab",
+   "harfanglab.enabled",
+   "harfanglab.name",
+   "harfanglab.schema",
+   "harfanglab.status",
+   "harfanglab.flags",
+   "harfanglab.flags",
+   "harfanglab.tenants",
+   "harfanglab.tenants",
+   "harfanglab.contributors",
+   "harfanglab.contributors",
+   "harfanglab.maturity",
+   "harfanglab.confidence",
+   "harfanglab.action",
+   "harfanglab.tags",
+   "harfanglab.tags",
+   "harfanglab.sigma",
+   "harfanglab.sigma.logsource",
+   "harfanglab.sigma.logsource.category",
+   "harfanglab.sigma.logsource.product",
+   "harfanglab.sigma.selections",
+   "harfanglab.sigma.selections.name",
+   "harfanglab.sigma.selections.field",
+   "harfanglab.sigma.selections.value",
+   "harfanglab.sigma.selections.modifiers",
+   "harfanglab.sigma.selections.modifiers",
+   "harfanglab.sigma.condition",
+   "harfanglab.sigma.false_positives",
+   "harfanglab.sigma.false_positives",
+   "harfanglab.yara",
+   "harfanglab.yara.signature",
+   "harfanglab.yara.signature",
+   "harfanglab.yara.meta",
+   "harfanglab.yara.meta.context",
+   "harfanglab.yara.meta.context",
+   "harfanglab.yara.meta.os",
+   "harfanglab.yara.meta.arch",
+   "harfanglab.yara.meta.arch",
+   "harfanglab.yara.meta.score",
+   "harfanglab.yara.meta.classification",
+   "harfanglab.yara.strings",
+   "harfanglab.yara.condition",
+   "harfanglab.yara.imports",
+   "harfanglab.yara.imports"
+  ],
+  "f": {
+   "harfanglab": [
+    "Harfanglab",
+    "object",
+    0,
+    "HarfangLab Sigma or YARA rule (platform::harfanglab::1.0).",
+    [],
+    0
+   ],
+   "harfanglab.action": [
+    "Action",
+    "string",
+    0,
+    "What the agent does on a match. Mapped to global_state.",
+    [],
+    0
+   ],
+   "harfanglab.confidence": [
+    "Confidence",
+    "string",
+    0,
+    "Analyst confidence. Mapped to rule_confidence_override.",
+    [],
+    0
+   ],
+   "harfanglab.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "harfanglab.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "harfanglab.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "harfanglab.maturity": [
+    "Maturity",
+    "string",
+    0,
+    "Rule maturity. Mapped to HarfangLab hl_status.",
+    [],
+    0
+   ],
+   "harfanglab.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "harfanglab.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "harfanglab.sigma": [
+    "Sigma",
+    "object",
+    0,
+    "Behavioural rule. Not with yara.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.condition": [
+    "Condition",
+    "string",
+    1,
+    "Sigma condition expression (selection, selection1 and selection2).",
+    [],
+    0
+   ],
+   "harfanglab.sigma.false_positives": [
+    "False Positives",
+    "array",
+    0,
+    "Sigma false-positive notes.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.logsource": [
+    "Logsource",
+    "object",
+    1,
+    "Sigma logsource: category and product.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.logsource.category": [
+    "Category",
+    "string",
+    1,
+    "Sigma logsource category (process_creation).",
+    [],
+    0
+   ],
+   "harfanglab.sigma.logsource.product": [
+    "Product",
+    "string",
+    1,
+    "Sigma logsource product (windows).",
+    [],
+    0
+   ],
+   "harfanglab.sigma.selections": [
+    "Selections",
+    "array",
+    1,
+    "Named selections.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.selections.field": [
+    "Field",
+    "string",
+    1,
+    "Event field (Image, CommandLine).",
+    [],
+    0
+   ],
+   "harfanglab.sigma.selections.modifiers": [
+    "Modifiers",
+    "array",
+    0,
+    "Sigma modifiers (contains, endswith). Empty when omitted.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.selections.name": [
+    "Name",
+    "string",
+    1,
+    "Selection name used by condition.",
+    [],
+    0
+   ],
+   "harfanglab.sigma.selections.value": [
+    "Value",
+    "array",
+    1,
+    "Match value. A list is a Sigma list.",
+    [],
+    0
+   ],
+   "harfanglab.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "harfanglab.tags": [
+    "Tags",
+    "array",
+    0,
+    "Sigma tags, and the YARA tags meta line of the decomposed form.",
+    [],
+    0
+   ],
+   "harfanglab.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "harfanglab.yara": [
+    "Yara",
+    "object",
+    0,
+    "File or memory scan rule. Not with sigma.",
+    [],
+    0
+   ],
+   "harfanglab.yara.condition": [
+    "Condition",
+    "string",
+    0,
+    "Decomposed form: YARA condition body, without the condition: header. Required without signature.",
+    [],
+    0
+   ],
+   "harfanglab.yara.imports": [
+    "Imports",
+    "array",
+    0,
+    "Decomposed form: YARA modules (pe, elf). Each becomes import \"<module>\".",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta": [
+    "Meta",
+    "object",
+    0,
+    "Decomposed form: scan context, OS, and optional score override. Required without signature.",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta.arch": [
+    "Arch",
+    "array",
+    0,
+    "Architectures, joined with commas.",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta.classification": [
+    "Classification",
+    "string",
+    0,
+    "Free-form classification written to meta.",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta.context": [
+    "Context",
+    "array",
+    1,
+    "Scan contexts. The value file is rewritten from os: Windows → file.pe, MacOS → file.macho, Linux → file.elf. Other context values are kept.",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta.os": [
+    "Os",
+    "string",
+    1,
+    "Windows, MacOS, or Linux. Also written to meta os.",
+    [],
+    0
+   ],
+   "harfanglab.yara.meta.score": [
+    "Score",
+    "string",
+    0,
+    "Informational, Low, Medium, High, or Critical. A known value overrides the score taken from response.alert_severity. An unknown value falls back to that severity, then to 50.",
+    [],
+    0
+   ],
+   "harfanglab.yara.signature": [
+    "Signature",
+    "string",
+    0,
+    "A whole YARA text: imports, then one or more YARA rules, written out in the block. Deploy sends it as the YaraFile content, verbatim.",
+    [],
+    0
+   ],
+   "harfanglab.yara.strings": [
+    "Strings",
+    "string",
+    0,
+    "Decomposed form: YARA string section body, one definition per line, without the strings: header. Required without signature.",
+    [],
+    0
+   ]
+  },
+  "total": 33,
+  "d": "Sigma or YARA rule",
+  "bt": ""
+ },
+ {
+  "k": "elastic",
+  "n": "Elastic Security",
+  "i": "elastic.svg",
+  "lang": "ES|QL, EQL, KQL, Lucene",
+  "doc": "/docs/specifications/specs/platforms/elastic-1.0/",
+  "ven": [
+   "Elastic docs",
+   "https://www.elastic.co/docs/solutions/security/detect-and-alert"
+  ],
+  "know": [
+   [
+    2734,
+    "ECS fields"
+   ],
+   [
+    243,
+    "ES|QL functions"
+   ],
+   [
+    16,
+    "EQL functions"
+   ]
+  ],
+  "ex": "celastic:\n  cenabled: btrue\n  cschema: splatform::elastic::1.0\n  cstatus: sSTAGING\n  ctype: seql\n  cquery: |\n    ksequence kby chost.cid kwith kmaxspano=n5bm\n      [tprocess kwhere cevent.ctype o== s\"start\" kand cprocess.cname o: s\"procdump*.exe\"]\n      [tfile kwhere cfile.cextension o== s\"dmp\"]\n  cindex:\n    - slogs-endpoint.events.*\n  cscheduling:\n    cinterval: s5m\n    clookback: s1m\n    cmax_alerts: n100\n  cseverity:\n    cdefault: shigh\n  crisk:\n    cscore: n73\n  csuppression:\n    cgroup_by:\n      - shost.id\n    cduration: s1h\n  chighlighted_fields:\n    - sprocess.command_line\n  cguide:\n    cinvestigation: sRead the command line, then find where the dump went.\n  cfalse_positives:\n    - sAdministrators who debug a crash\n  ctags:\n    - s\"OS: Windows\"",
+  "all": "yelastic:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::elastic::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  ytype: bquery\n  yquery: |  m# opentide:placeholder\n    s...\n  m#language: kuery\n  m#index:\n    m#- \n  m#data_view_id: \n  m#filters:\n    m#- field: \n      m#value: \n      m#negate: false\n      m#meta:\n        m#key: \n      m#query:\n        m#key: \n  m#scheduling:\n    m#interval: 5m\n    m#lookback: 1m\n    m#max_alerts: 3\n  m#severity:\n    m#default: \n    m#mapping:\n      m#- field: \n        m#value: \n        m#operator: equals\n        m#severity: low\n  m#risk:\n    m#score: 3\n    m#mapping:\n      m#- field: \n        m#operator: equals\n        m#value: \n  m#suppression:\n    m#group_by:\n      m#- \n    m#duration: \n    m#missing_fields_strategy: suppress\n  m#highlighted_fields:\n    m#- \n  m#threshold:\n    m#field:\n      m#- \n    m#value: 3\n    m#cardinality:\n      m#field: \n      m#value: 3\n  m#new_terms:\n    m#fields:\n      m#- \n    m#history_window_start: \n  m#eql:\n    m#timestamp_field: \n    m#event_category_override: \n    m#tiebreaker_field: \n  m#threat:\n    m#index:\n      m#- \n    m#query: |\n      m#...\n    m#language: kuery\n    m#mapping:\n      m#- entries:\n          m#- field: \n            m#value: \n            m#type: mapping\n            m#negate: false\n    m#filters:\n      m#- key: \n    m#indicator_path: \n  m#machine_learning:\n    m#job_id:\n      m#- \n    m#anomaly_threshold: 3\n  m#integration:\n    m#- package: \n      m#integration: \n      m#version: \"*\"\n  m#required_fields:\n    m#- name: \n      m#type: keyword\n  m#guide:\n    m#investigation: \n    m#setup: \n  m#false_positives:\n    m#- \n  m#tags:\n    m#- \n  m#exceptions:\n    m#endpoint: false\n    m#lists:\n      m#- id: \n        m#list_id: \n        m#namespace_type: single\n        m#type: detection\n  m#building_block: false\n  m#overrides:\n    m#name: \n    m#timestamp: \n    m#disable_fallback: false\n  m#actions:\n    m#notify:\n      m#- key: \n    m#respond:\n      m#- key: \n    m#timeline:\n      m#id: \n      m#title: ",
+  "exp": [
+   "elastic",
+   "elastic.enabled",
+   "elastic.schema",
+   "elastic.status",
+   "elastic.type",
+   "elastic.query",
+   "elastic.query",
+   "elastic.query",
+   "elastic.query",
+   "elastic.index",
+   "elastic.index",
+   "elastic.scheduling",
+   "elastic.scheduling.interval",
+   "elastic.scheduling.lookback",
+   "elastic.scheduling.max_alerts",
+   "elastic.severity",
+   "elastic.severity.default",
+   "elastic.risk",
+   "elastic.risk.score",
+   "elastic.suppression",
+   "elastic.suppression.group_by",
+   "elastic.suppression.group_by",
+   "elastic.suppression.duration",
+   "elastic.highlighted_fields",
+   "elastic.highlighted_fields",
+   "elastic.guide",
+   "elastic.guide.investigation",
+   "elastic.false_positives",
+   "elastic.false_positives",
+   "elastic.tags",
+   "elastic.tags"
+  ],
+  "alp": [
+   "elastic",
+   "elastic.enabled",
+   "elastic.name",
+   "elastic.schema",
+   "elastic.status",
+   "elastic.flags",
+   "elastic.flags",
+   "elastic.tenants",
+   "elastic.tenants",
+   "elastic.contributors",
+   "elastic.contributors",
+   "elastic.type",
+   "elastic.query",
+   "elastic.query",
+   "elastic.language",
+   "elastic.index",
+   "elastic.index",
+   "elastic.data_view_id",
+   "elastic.filters",
+   "elastic.filters.field",
+   "elastic.filters.value",
+   "elastic.filters.negate",
+   "elastic.filters.meta",
+   "elastic.filters.meta",
+   "elastic.filters.query",
+   "elastic.filters.query",
+   "elastic.scheduling",
+   "elastic.scheduling.interval",
+   "elastic.scheduling.lookback",
+   "elastic.scheduling.max_alerts",
+   "elastic.severity",
+   "elastic.severity.default",
+   "elastic.severity.mapping",
+   "elastic.severity.mapping.field",
+   "elastic.severity.mapping.value",
+   "elastic.severity.mapping.operator",
+   "elastic.severity.mapping.severity",
+   "elastic.risk",
+   "elastic.risk.score",
+   "elastic.risk.mapping",
+   "elastic.risk.mapping.field",
+   "elastic.risk.mapping.operator",
+   "elastic.risk.mapping.value",
+   "elastic.suppression",
+   "elastic.suppression.group_by",
+   "elastic.suppression.group_by",
+   "elastic.suppression.duration",
+   "elastic.suppression.missing_fields_strategy",
+   "elastic.highlighted_fields",
+   "elastic.highlighted_fields",
+   "elastic.threshold",
+   "elastic.threshold.field",
+   "elastic.threshold.field",
+   "elastic.threshold.value",
+   "elastic.threshold.cardinality",
+   "elastic.threshold.cardinality.field",
+   "elastic.threshold.cardinality.value",
+   "elastic.new_terms",
+   "elastic.new_terms.fields",
+   "elastic.new_terms.fields",
+   "elastic.new_terms.history_window_start",
+   "elastic.eql",
+   "elastic.eql.timestamp_field",
+   "elastic.eql.event_category_override",
+   "elastic.eql.tiebreaker_field",
+   "elastic.threat",
+   "elastic.threat.index",
+   "elastic.threat.index",
+   "elastic.threat.query",
+   "elastic.threat.query",
+   "elastic.threat.language",
+   "elastic.threat.mapping",
+   "elastic.threat.mapping.entries",
+   "elastic.threat.mapping.entries.field",
+   "elastic.threat.mapping.entries.value",
+   "elastic.threat.mapping.entries.type",
+   "elastic.threat.mapping.entries.negate",
+   "elastic.threat.filters",
+   "elastic.threat.filters",
+   "elastic.threat.indicator_path",
+   "elastic.machine_learning",
+   "elastic.machine_learning.job_id",
+   "elastic.machine_learning.job_id",
+   "elastic.machine_learning.anomaly_threshold",
+   "elastic.integration",
+   "elastic.integration.package",
+   "elastic.integration.integration",
+   "elastic.integration.version",
+   "elastic.required_fields",
+   "elastic.required_fields.name",
+   "elastic.required_fields.type",
+   "elastic.guide",
+   "elastic.guide.investigation",
+   "elastic.guide.setup",
+   "elastic.false_positives",
+   "elastic.false_positives",
+   "elastic.tags",
+   "elastic.tags",
+   "elastic.exceptions",
+   "elastic.exceptions.endpoint",
+   "elastic.exceptions.lists",
+   "elastic.exceptions.lists.id",
+   "elastic.exceptions.lists.list_id",
+   "elastic.exceptions.lists.namespace_type",
+   "elastic.exceptions.lists.type",
+   "elastic.building_block",
+   "elastic.overrides",
+   "elastic.overrides.name",
+   "elastic.overrides.timestamp",
+   "elastic.overrides.disable_fallback",
+   "elastic.actions",
+   "elastic.actions.notify",
+   "elastic.actions.notify",
+   "elastic.actions.respond",
+   "elastic.actions.respond",
+   "elastic.actions.timeline",
+   "elastic.actions.timeline.id",
+   "elastic.actions.timeline.title"
+  ],
+  "f": {
+   "elastic": [
+    "Elastic",
+    "object",
+    0,
+    "Elastic Security detection rule (platform::elastic::1.0).",
+    [],
+    0
+   ],
+   "elastic.actions": [
+    "Actions",
+    "object",
+    0,
+    "Rule actions, response actions, and the Timeline template.",
+    [],
+    0
+   ],
+   "elastic.actions.notify": [
+    "Notify",
+    "array",
+    0,
+    "Rule actions: connector id, action_type_id, group, params, and frequency, in Kibana's shape. Copied unchanged.",
+    [],
+    0
+   ],
+   "elastic.actions.respond": [
+    "Respond",
+    "array",
+    0,
+    "Response actions: {endpoint: <command>, field?, comment?} or {osquery: {...}}.",
+    [],
+    0
+   ],
+   "elastic.actions.timeline": [
+    "Timeline",
+    "object",
+    0,
+    "Timeline template attached to the rule: id and title, both optional strings.",
+    [],
+    0
+   ],
+   "elastic.actions.timeline.id": [
+    "Id",
+    "string",
+    0,
+    "Timeline template id.",
+    [],
+    0
+   ],
+   "elastic.actions.timeline.title": [
+    "Title",
+    "string",
+    0,
+    "Timeline template title.",
+    [],
+    0
+   ],
+   "elastic.building_block": [
+    "Building Block",
+    "boolean",
+    0,
+    "Building block rule: alerts are hidden from the default Alerts view.",
+    [],
+    0
+   ],
+   "elastic.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "elastic.data_view_id": [
+    "Data View Id",
+    "string",
+    0,
+    "One existing Kibana data view. Replaces index.",
+    [],
+    0
+   ],
+   "elastic.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "elastic.eql": [
+    "Eql",
+    "object",
+    0,
+    "EQL-only settings.",
+    [],
+    0
+   ],
+   "elastic.eql.event_category_override": [
+    "Event Category Override",
+    "string",
+    0,
+    "Event category field.",
+    [],
+    0
+   ],
+   "elastic.eql.tiebreaker_field": [
+    "Tiebreaker Field",
+    "string",
+    0,
+    "Tiebreaker for events with equal timestamps.",
+    [],
+    0
+   ],
+   "elastic.eql.timestamp_field": [
+    "Timestamp Field",
+    "string",
+    0,
+    "Timestamp field for EQL sequencing.",
+    [],
+    0
+   ],
+   "elastic.exceptions": [
+    "Exceptions",
+    "object",
+    0,
+    "Exception lists to attach.",
+    [],
+    0
+   ],
+   "elastic.exceptions.endpoint": [
+    "Endpoint",
+    "boolean",
+    0,
+    "Attach the Elastic Endpoint exception list.",
+    [],
+    0
+   ],
+   "elastic.exceptions.lists": [
+    "Lists",
+    "array",
+    0,
+    "Existing exception lists.",
+    [],
+    0
+   ],
+   "elastic.exceptions.lists.id": [
+    "Id",
+    "string",
+    1,
+    "Exception list id.",
+    [],
+    0
+   ],
+   "elastic.exceptions.lists.list_id": [
+    "List Id",
+    "string",
+    1,
+    "Exception list list_id.",
+    [],
+    0
+   ],
+   "elastic.exceptions.lists.namespace_type": [
+    "Namespace Type",
+    "string",
+    1,
+    "single (one space) or agnostic (every space).",
+    [
+     "single",
+     "agnostic"
+    ],
+    2
+   ],
+   "elastic.exceptions.lists.type": [
+    "Type",
+    "string",
+    1,
+    "detection or rule_default.",
+    [
+     "detection",
+     "rule_default"
+    ],
+    2
+   ],
+   "elastic.false_positives": [
+    "False Positives",
+    "array",
+    0,
+    "Known false positives.",
+    [],
+    0
+   ],
+   "elastic.filters": [
+    "Filters",
+    "array",
+    0,
+    "Rule query filters. Not Elastic Defend event filters.",
+    [],
+    0
+   ],
+   "elastic.filters.field": [
+    "Field",
+    "string",
+    0,
+    "Phrase shorthand: field to match.",
+    [],
+    0
+   ],
+   "elastic.filters.meta": [
+    "Meta",
+    "object",
+    0,
+    "Raw detection-engine filter meta.",
+    [],
+    0
+   ],
+   "elastic.filters.negate": [
+    "Negate",
+    "boolean",
+    0,
+    "Phrase shorthand: exclude matches.",
+    [],
+    0
+   ],
+   "elastic.filters.query": [
+    "Query",
+    "object",
+    0,
+    "Raw detection-engine filter query.",
+    [],
+    0
+   ],
+   "elastic.filters.value": [
+    "Value",
+    "string",
+    0,
+    "Phrase shorthand: value to match.",
+    [],
+    0
+   ],
+   "elastic.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "elastic.guide": [
+    "Guide",
+    "object",
+    0,
+    "Investigation guide and Setup guide.",
+    [],
+    0
+   ],
+   "elastic.guide.investigation": [
+    "Investigation",
+    "string",
+    0,
+    "Investigation guide (Kibana note). Markdown.",
+    [],
+    0
+   ],
+   "elastic.guide.setup": [
+    "Setup",
+    "string",
+    0,
+    "Setup guide (Kibana setup). Not the tenant setup table.",
+    [],
+    0
+   ],
+   "elastic.highlighted_fields": [
+    "Highlighted Fields",
+    "array",
+    0,
+    "Custom highlighted fields on the alert.",
+    [],
+    0
+   ],
+   "elastic.index": [
+    "Index",
+    "array",
+    0,
+    "Index patterns. A single pattern is a one-item list ([logs-*]). Omitted uses the tenant setup.index.",
+    [],
+    0
+   ],
+   "elastic.integration": [
+    "Integration",
+    "array",
+    0,
+    "Integrations the rule expects. Recorded on the rule; Fleet is not touched.",
+    [],
+    0
+   ],
+   "elastic.integration.integration": [
+    "Integration",
+    "string",
+    0,
+    "Policy template inside the package, for example cloudtrail.",
+    [],
+    0
+   ],
+   "elastic.integration.package": [
+    "Package",
+    "string",
+    1,
+    "Integration package, for example windows, endpoint, aws.",
+    [],
+    0
+   ],
+   "elastic.integration.version": [
+    "Version",
+    "string",
+    0,
+    "Semver range, for example ^2.0.0.",
+    [],
+    0
+   ],
+   "elastic.language": [
+    "Language",
+    "string",
+    0,
+    "kuery (KQL) or lucene, for the event query of query, threshold, new_terms, and threat_match. Compiled as kuery when omitted. MUST NOT be set for eql, esql, or machine_learning.",
+    [
+     "kuery",
+     "lucene"
+    ],
+    2
+   ],
+   "elastic.machine_learning": [
+    "Machine Learning",
+    "object",
+    0,
+    "Anomaly jobs and threshold.",
+    [],
+    0
+   ],
+   "elastic.machine_learning.anomaly_threshold": [
+    "Anomaly Threshold",
+    "integer",
+    1,
+    "Anomaly score cutoff on Kibana's 0–100 scale.",
+    [],
+    0
+   ],
+   "elastic.machine_learning.job_id": [
+    "Job Id",
+    "array",
+    1,
+    "Existing anomaly detection job id or ids. Sent unchanged, in either shape. The block does not create jobs.",
+    [],
+    0
+   ],
+   "elastic.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "elastic.new_terms": [
+    "New Terms",
+    "object",
+    0,
+    "Fields whose new values alert, and the history window.",
+    [],
+    0
+   ],
+   "elastic.new_terms.fields": [
+    "Fields",
+    "array",
+    1,
+    "1–3 fields whose value, or combination of values, must be new.",
+    [],
+    0
+   ],
+   "elastic.new_terms.history_window_start": [
+    "History Window Start",
+    "string",
+    1,
+    "History window size. Sent as now-<duration>. Separate from the schedule.",
+    [],
+    0
+   ],
+   "elastic.overrides": [
+    "Overrides",
+    "object",
+    0,
+    "Rule name override and timestamp override.",
+    [],
+    0
+   ],
+   "elastic.overrides.disable_fallback": [
+    "Disable Fallback",
+    "boolean",
+    0,
+    "\"Do not use @timestamp as a fallback timestamp field\".",
+    [],
+    0
+   ],
+   "elastic.overrides.name": [
+    "Name",
+    "string",
+    0,
+    "Rule name override: the alert title comes from this field.",
+    [],
+    0
+   ],
+   "elastic.overrides.timestamp": [
+    "Timestamp",
+    "string",
+    0,
+    "Timestamp override: the rule's time range runs on this field instead of @timestamp.",
+    [],
+    0
+   ],
+   "elastic.query": [
+    "Query",
+    "string",
+    0,
+    "The event query, in the language the type selects. Multiline. Not sent for machine_learning.",
+    [],
+    0
+   ],
+   "elastic.required_fields": [
+    "Required Fields",
+    "array",
+    0,
+    "Fields the rule needs, with their mapping types.",
+    [],
+    0
+   ],
+   "elastic.required_fields.name": [
+    "Name",
+    "string",
+    1,
+    "Field name.",
+    [],
+    0
+   ],
+   "elastic.required_fields.type": [
+    "Type",
+    "string",
+    1,
+    "Elasticsearch mapping type: keyword, constant_keyword, wildcard, text, match_only_text, long, integer, short, byte, unsigned_long, double, float, half_float, scaled_float, date, date_nanos, boolean, ip, version, binary, geo_point, geo_shape, object, flattened, or nested.",
+    [
+     "keyword",
+     "constant_keyword",
+     "wildcard",
+     "text",
+     "match_only_text",
+     "long",
+     "integer"
+    ],
+    25
+   ],
+   "elastic.risk": [
+    "Risk",
+    "object",
+    0,
+    "Risk score 0–100, or a score plus risk score overrides.",
+    [],
+    0
+   ],
+   "elastic.risk.mapping": [
+    "Mapping",
+    "array",
+    0,
+    "Risk score override: the alert takes its score from field.",
+    [],
+    0
+   ],
+   "elastic.risk.mapping.field": [
+    "Field",
+    "string",
+    1,
+    "Source event field holding a score.",
+    [],
+    0
+   ],
+   "elastic.risk.mapping.operator": [
+    "Operator",
+    "string",
+    0,
+    "equals is the only operator.",
+    [
+     "equals"
+    ],
+    1
+   ],
+   "elastic.risk.mapping.value": [
+    "Value",
+    "string",
+    0,
+    "Kibana sends an empty string.",
+    [],
+    0
+   ],
+   "elastic.risk.score": [
+    "Score",
+    "integer",
+    0,
+    "0–100. Omitted derives the score from the severity.",
+    [],
+    0
+   ],
+   "elastic.scheduling": [
+    "Scheduling",
+    "object",
+    0,
+    "Runs every, additional look-back, and max alerts per run.",
+    [],
+    0
+   ],
+   "elastic.scheduling.interval": [
+    "Interval",
+    "string",
+    0,
+    "How often the rule runs, as a duration such as 5m.",
+    [],
+    0
+   ],
+   "elastic.scheduling.lookback": [
+    "Lookback",
+    "string",
+    0,
+    "Additional look-back time. 0m is valid.",
+    [],
+    0
+   ],
+   "elastic.scheduling.max_alerts": [
+    "Max Alerts",
+    "integer",
+    0,
+    "Max alerts per run (max_signals). Omitted leaves the detection engine's default of 100.",
+    [],
+    0
+   ],
+   "elastic.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "elastic.severity": [
+    "Severity",
+    "object",
+    0,
+    "An alert_severity value, or a default plus severity overrides.",
+    [],
+    0
+   ],
+   "elastic.severity.default": [
+    "Default",
+    "string",
+    1,
+    "An alert_severity value.",
+    [],
+    0
+   ],
+   "elastic.severity.mapping": [
+    "Mapping",
+    "array",
+    0,
+    "Severity override: alerts whose field equals value get severity.",
+    [],
+    0
+   ],
+   "elastic.severity.mapping.field": [
+    "Field",
+    "string",
+    1,
+    "Source event field.",
+    [],
+    0
+   ],
+   "elastic.severity.mapping.operator": [
+    "Operator",
+    "string",
+    0,
+    "equals is the only operator.",
+    [
+     "equals"
+    ],
+    1
+   ],
+   "elastic.severity.mapping.severity": [
+    "Severity",
+    "string",
+    1,
+    "Kibana severity: low, medium, high, or critical.",
+    [
+     "low",
+     "medium",
+     "high",
+     "critical"
+    ],
+    4
+   ],
+   "elastic.severity.mapping.value": [
+    "Value",
+    "string",
+    1,
+    "The value the field must equal.",
+    [],
+    0
+   ],
+   "elastic.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "elastic.suppression": [
+    "Suppression",
+    "object",
+    0,
+    "Alert suppression.",
+    [],
+    0
+   ],
+   "elastic.suppression.duration": [
+    "Duration",
+    "string",
+    0,
+    "Suppression window. Required for threshold. Omitted on other types suppresses for the rule execution only.",
+    [],
+    0
+   ],
+   "elastic.suppression.group_by": [
+    "Group By",
+    "array",
+    0,
+    "1–3 field names. Required for every type except threshold, where it is forbidden.",
+    [],
+    0
+   ],
+   "elastic.suppression.missing_fields_strategy": [
+    "Missing Fields Strategy",
+    "string",
+    0,
+    "suppress or doNotSuppress: whether alerts missing a group_by field are suppressed together. Not sent for threshold.",
+    [
+     "suppress",
+     "doNotSuppress"
+    ],
+    2
+   ],
+   "elastic.tags": [
+    "Tags",
+    "array",
+    0,
+    "Rule tags, after opentide and the tenant tags.",
+    [],
+    0
+   ],
+   "elastic.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "elastic.threat": [
+    "Threat",
+    "object",
+    0,
+    "The indicator side of an indicator match rule. Not the ATT&CK array.",
+    [],
+    0
+   ],
+   "elastic.threat.filters": [
+    "Filters",
+    "array",
+    0,
+    "Indicator filters, in the same two shapes as the block filters.",
+    [],
+    0
+   ],
+   "elastic.threat.index": [
+    "Index",
+    "array",
+    1,
+    "Indicator index patterns. Always a list.",
+    [],
+    0
+   ],
+   "elastic.threat.indicator_path": [
+    "Indicator Path",
+    "string",
+    0,
+    "Indicator prefix override. Kibana's default is threat.indicator.",
+    [],
+    0
+   ],
+   "elastic.threat.language": [
+    "Language",
+    "string",
+    0,
+    "kuery or lucene, for the indicator query.",
+    [
+     "kuery",
+     "lucene"
+    ],
+    2
+   ],
+   "elastic.threat.mapping": [
+    "Mapping",
+    "array",
+    1,
+    "Groups are OR. Entries in a group are AND.",
+    [],
+    0
+   ],
+   "elastic.threat.mapping.entries": [
+    "Entries",
+    "array",
+    1,
+    "Field mappings in this group. Every entry must match (AND).",
+    [],
+    0
+   ],
+   "elastic.threat.mapping.entries.field": [
+    "Field",
+    "string",
+    1,
+    "Field of the event that is compared with the indicator.",
+    [],
+    0
+   ],
+   "elastic.threat.mapping.entries.negate": [
+    "Negate",
+    "boolean",
+    0,
+    "true is the UI's DOES NOT MATCH. Not sent when null.",
+    [],
+    0
+   ],
+   "elastic.threat.mapping.entries.type": [
+    "Type",
+    "string",
+    0,
+    "mapping is the only type.",
+    [
+     "mapping"
+    ],
+    1
+   ],
+   "elastic.threat.mapping.entries.value": [
+    "Value",
+    "string",
+    1,
+    "Field of the indicator index that holds the value to match.",
+    [],
+    0
+   ],
+   "elastic.threat.query": [
+    "Query",
+    "string",
+    1,
+    "Indicator query.",
+    [],
+    0
+   ],
+   "elastic.threshold": [
+    "Threshold",
+    "object",
+    0,
+    "Group-by fields and count.",
+    [],
+    0
+   ],
+   "elastic.threshold.cardinality": [
+    "Cardinality",
+    "object",
+    0,
+    "Count: alert only when field has at least value distinct values.",
+    [],
+    0
+   ],
+   "elastic.threshold.cardinality.field": [
+    "Field",
+    "string",
+    1,
+    "Field whose distinct values are counted.",
+    [],
+    0
+   ],
+   "elastic.threshold.cardinality.value": [
+    "Value",
+    "integer",
+    1,
+    "Minimum number of distinct values.",
+    [],
+    0
+   ],
+   "elastic.threshold.field": [
+    "Field",
+    "array",
+    0,
+    "Group by, 0–5 fields. [] counts all matches.",
+    [],
+    0
+   ],
+   "elastic.threshold.value": [
+    "Value",
+    "integer",
+    1,
+    "Threshold, at least 1.",
+    [],
+    0
+   ],
+   "elastic.type": [
+    "Type",
+    "string",
+    1,
+    "Rule type: query, eql, esql, threshold, new_terms, threat_match or machine_learning. Kibana cannot change the type of an existing rule in place.",
+    [
+     "query",
+     "eql",
+     "esql",
+     "threshold",
+     "new_terms",
+     "threat_match",
+     "machine_learning"
+    ],
+    7
+   ]
+  },
+  "total": 98,
+  "d": "KQL, EQL or ES|QL rule",
+  "bt": "native"
+ },
+ {
+  "k": "sysdig",
+  "n": "Sysdig Secure + Falco",
+  "i": "falco.svg",
+  "lang": "Falco",
+  "doc": "/docs/specifications/specs/platforms/sysdig-1.1/",
+  "ven": [
+   "Sysdig docs",
+   "https://docs.sysdig.com/en/sysdig-secure/"
+  ],
+  "know": [
+   [
+    602,
+    "fields"
+   ],
+   [
+    379,
+    "macros"
+   ],
+   [
+    194,
+    "events"
+   ]
+  ],
+  "ex": "csysdig:\n  cenabled: btrue\n  cschema: splatform::sysdig::1.0\n  cstatus: sSTAGING\n  ccondition: |\n    cevt.type kin (sopen, sopenat)\n      kand cfd.name ostartswith s/etc/shadow\n      kand knot cproc.name kin (ssshd, spasswd, slogin)",
+  "all": "ysysdig:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::sysdig::1.1\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  ycondition: |  m# opentide:placeholder\n    ...\n  m#append_to_rule: \n  m#source: \n  m#output: \n  m#priority: \n  m#tags:\n    m#- \n  m#exceptions:\n    m#- name: \n      m#fields:\n        m#- \n      m#comps:\n        m#- \n      m#values:\n        m#- \n  m#macros:\n    m#- name: \n      m#condition: |\n        m#...\n  m#lists:\n    m#- name: \n      m#items:\n        m#- \n  m#policies:\n    m#- 3\n  m#minimum_engine_version: 3",
+  "exp": [
+   "sysdig",
+   "sysdig.enabled",
+   "sysdig.schema",
+   "sysdig.status",
+   "sysdig.condition",
+   "sysdig.condition",
+   "sysdig.condition",
+   "sysdig.condition"
+  ],
+  "alp": [
+   "sysdig",
+   "sysdig.enabled",
+   "sysdig.name",
+   "sysdig.schema",
+   "sysdig.status",
+   "sysdig.flags",
+   "sysdig.flags",
+   "sysdig.tenants",
+   "sysdig.tenants",
+   "sysdig.contributors",
+   "sysdig.contributors",
+   "sysdig.condition",
+   "sysdig.condition",
+   "sysdig.append_to_rule",
+   "sysdig.source",
+   "sysdig.output",
+   "sysdig.priority",
+   "sysdig.tags",
+   "sysdig.tags",
+   "sysdig.exceptions",
+   "sysdig.exceptions.name",
+   "sysdig.exceptions.fields",
+   "sysdig.exceptions.fields",
+   "sysdig.exceptions.comps",
+   "sysdig.exceptions.comps",
+   "sysdig.exceptions.values",
+   "sysdig.exceptions.values",
+   "sysdig.macros",
+   "sysdig.macros.name",
+   "sysdig.macros.condition",
+   "sysdig.macros.condition",
+   "sysdig.lists",
+   "sysdig.lists.name",
+   "sysdig.lists.items",
+   "sysdig.lists.items",
+   "sysdig.policies",
+   "sysdig.policies",
+   "sysdig.minimum_engine_version"
+  ],
+  "f": {
+   "sysdig": [
+    "Sysdig",
+    "object",
+    0,
+    "Sysdig Secure or Falco rule (platform::sysdig::1.1; a block that declares platform::sysdig::1.0 is read under 1.1's rules).",
+    [],
+    0
+   ],
+   "sysdig.append_to_rule": [
+    "Append To Rule",
+    "string",
+    0,
+    "Name of an existing Falco or Sysdig rule this block tunes.",
+    [],
+    0
+   ],
+   "sysdig.condition": [
+    "Condition",
+    "string",
+    0,
+    "Falco condition. Required for a new rule. With append_to_rule, the text appended to the tuned rule's condition, usually starting with and not. Multiline; deploy joins lines with single spaces.",
+    [],
+    0
+   ],
+   "sysdig.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "sysdig.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "sysdig.exceptions": [
+    "Exceptions",
+    "array",
+    0,
+    "Falco exceptions.",
+    [],
+    0
+   ],
+   "sysdig.exceptions.comps": [
+    "Comps",
+    "array",
+    0,
+    "Comparison operators, leading and trailing blanks ignored. Tuple form: a list aligned with fields, each a Falco operator or, in Falco only, a modified operator; default = for each field. Single-field form: in, pmatch, intersects, or, in Falco only, a modified operator (startswith oneof): Sysdig parses no modifier (falco_modifier_unsupported); default in.",
+    [],
+    0
+   ],
+   "sysdig.exceptions.fields": [
+    "Fields",
+    "array",
+    1,
+    "One Falco field (the single-field form) or a list of fields (the tuple form).",
+    [],
+    0
+   ],
+   "sysdig.exceptions.name": [
+    "Name",
+    "string",
+    1,
+    "Exception name. Names SHOULD be unique in the block: Falco warns on a repeated name (LOAD_EXCEPTION_NAME_NOT_UNIQUE) and the engine reports it as a warning.",
+    [],
+    0
+   ],
+   "sysdig.exceptions.values": [
+    "Values",
+    "array",
+    0,
+    "Tuple form: a list of rows, each a list aligned with fields. An item is a value or a list of values; a single value under a list comparison (in, pmatch, intersects, or a modified operator) is one value list, or the name of a list. Single-field form: a flat list of values.",
+    [],
+    0
+   ],
+   "sysdig.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "sysdig.lists": [
+    "Lists",
+    "array",
+    0,
+    "Lists only this rule uses, expanded into the condition at deploy.",
+    [],
+    0
+   ],
+   "sysdig.lists.items": [
+    "Items",
+    "array",
+    1,
+    "List items. An item may name another list of this block.",
+    [],
+    0
+   ],
+   "sysdig.lists.name": [
+    "Name",
+    "string",
+    1,
+    "List name, matching ^[A-Za-z_][A-Za-z0-9_]*$.",
+    [],
+    0
+   ],
+   "sysdig.macros": [
+    "Macros",
+    "array",
+    0,
+    "Macros only this rule uses, expanded into the condition at deploy.",
+    [],
+    0
+   ],
+   "sysdig.macros.condition": [
+    "Condition",
+    "string",
+    1,
+    "Falco condition. It may reference other macros and lists of this block.",
+    [],
+    0
+   ],
+   "sysdig.macros.name": [
+    "Name",
+    "string",
+    1,
+    "Macro name, matching ^[A-Za-z_][A-Za-z0-9_]*$.",
+    [],
+    0
+   ],
+   "sysdig.minimum_engine_version": [
+    "Minimum Engine Version",
+    "integer",
+    0,
+    "Minimum Falco engine version the rule needs, as Sysdig's integer minimumEngineVersion. Omitted when unset.",
+    [],
+    0
+   ],
+   "sysdig.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "sysdig.output": [
+    "Output",
+    "string",
+    0,
+    "Falco output template, with %field references. Derived from the event source when omitted.",
+    [],
+    0
+   ],
+   "sysdig.policies": [
+    "Policies",
+    "array",
+    0,
+    "Sysdig policy ids the rule joins, on every tenant the block deploys to: a non-empty list of distinct positive integers, which replaces the tenant's policies for this rule (sysdig-1.1). Editors write each policy's name as a trailing comment.",
+    [],
+    0
+   ],
+   "sysdig.priority": [
+    "Priority",
+    "string",
+    0,
+    "Falco priority: EMERGENCY, ALERT, CRITICAL, ERROR, WARNING, NOTICE, INFORMATIONAL, or DEBUG. Derived from response.alert_severity when omitted.",
+    [],
+    0
+   ],
+   "sysdig.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "sysdig.source": [
+    "Source",
+    "string",
+    0,
+    "Event source, as Sysdig names it: syscall (the default), awscloudtrail, azure_platformlogs, azure_entra, gcp_auditlog, k8s_audit, okta, github, guardduty or windows. Not the upstream plugin's aws_cloudtrail, which Sysdig never runs, nor observation, which only Sysdig-managed policies hold.",
+    [],
+    0
+   ],
+   "sysdig.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "sysdig.tags": [
+    "Tags",
+    "array",
+    0,
+    "Extra Falco tags. Deploy adds the derived ATT&CK, maturity, and tenant tags.",
+    [],
+    0
+   ],
+   "sysdig.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 26,
+  "d": "Falco rule",
+  "bt": ""
+ },
+ {
+  "k": "bitdefender",
+  "n": "Bitdefender GravityZone",
+  "i": "bitdefender.svg",
+  "lang": "YARA",
+  "doc": "/docs/specifications/specs/platforms/bitdefender-1.0/",
+  "ven": [
+   "Bitdefender docs",
+   "https://www.bitdefender.com/business/support/en/77209-1486297-detection-and-exclusion-criteria.html"
+  ],
+  "know": [
+   [
+    291,
+    "criteria fields"
+   ],
+   [
+    22,
+    "criteria checks"
+   ]
+  ],
+  "ex": "cbitdefender:\n  cenabled: btrue\n  cschema: splatform::bitdefender::1.0\n  cstatus: sSTAGING\n  cseverity: sHigh\n  ctags:\n    - scredential-access\n  cdetection:\n    ctarget: sprocess\n    ccriteria:\n      - cfield: sProcess.Name\n        cis: sprocdump.exe\n      - cfield: sProcess.CommandLine\n        ccontains: s'*lsass*'\n  cactions:\n    ccollect_investigation_package: btrue\n    ckill_process:\n      cinclude_parent: bfalse\n      cinclude_children: btrue",
+  "all": "ybitdefender:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::bitdefender::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yseverity: bLow\n  m#tags:\n    m#- \n  m#targets:\n    m#endpoint_tags:\n      m#- \n    m#companies:\n      m#- \n  m#actions:\n    m#isolate: true\n    m#collect_investigation_package: true\n    m#sandbox: true\n    m#kill_process:\n      m#include_parent: false\n      m#include_children: false\n    m#antimalware_scan: quick\n    m#quarantine:\n      m#include_parent: false\n      m#include_children: false\n    m#risk_scan: true\n  ydetection:\n    ytarget: sprocess  m# opentide:placeholder\n    ycriteria:\n      - yfield: sProcess.Name  m# opentide:placeholder\n        yis: s...  m# opentide:placeholder\n        m#contains: \n        m#any:\n          m#- \n    m#alert: \n  m#yara:\n    m#signature: |\n      m#...\n    m#on_access: true",
+  "exp": [
+   "bitdefender",
+   "bitdefender.enabled",
+   "bitdefender.schema",
+   "bitdefender.status",
+   "bitdefender.severity",
+   "bitdefender.tags",
+   "bitdefender.tags",
+   "bitdefender.detection",
+   "bitdefender.detection.target",
+   "bitdefender.detection.criteria",
+   "bitdefender.detection.criteria.field",
+   "bitdefender.detection.criteria.is",
+   "bitdefender.detection.criteria.field",
+   "bitdefender.detection.criteria.contains",
+   "bitdefender.actions",
+   "bitdefender.actions.collect_investigation_package",
+   "bitdefender.actions.kill_process",
+   "bitdefender.actions.kill_process.include_parent",
+   "bitdefender.actions.kill_process.include_children"
+  ],
+  "alp": [
+   "bitdefender",
+   "bitdefender.enabled",
+   "bitdefender.name",
+   "bitdefender.schema",
+   "bitdefender.status",
+   "bitdefender.flags",
+   "bitdefender.flags",
+   "bitdefender.tenants",
+   "bitdefender.tenants",
+   "bitdefender.contributors",
+   "bitdefender.contributors",
+   "bitdefender.severity",
+   "bitdefender.tags",
+   "bitdefender.tags",
+   "bitdefender.targets",
+   "bitdefender.targets.endpoint_tags",
+   "bitdefender.targets.endpoint_tags",
+   "bitdefender.targets.companies",
+   "bitdefender.targets.companies",
+   "bitdefender.actions",
+   "bitdefender.actions.isolate",
+   "bitdefender.actions.collect_investigation_package",
+   "bitdefender.actions.sandbox",
+   "bitdefender.actions.kill_process",
+   "bitdefender.actions.kill_process.include_parent",
+   "bitdefender.actions.kill_process.include_children",
+   "bitdefender.actions.antimalware_scan",
+   "bitdefender.actions.quarantine",
+   "bitdefender.actions.quarantine.include_parent",
+   "bitdefender.actions.quarantine.include_children",
+   "bitdefender.actions.risk_scan",
+   "bitdefender.detection",
+   "bitdefender.detection.target",
+   "bitdefender.detection.criteria",
+   "bitdefender.detection.criteria.field",
+   "bitdefender.detection.criteria.is",
+   "bitdefender.detection.criteria.contains",
+   "bitdefender.detection.criteria.any",
+   "bitdefender.detection.criteria.any",
+   "bitdefender.detection.alert",
+   "bitdefender.yara",
+   "bitdefender.yara.signature",
+   "bitdefender.yara.signature",
+   "bitdefender.yara.on_access"
+  ],
+  "f": {
+   "bitdefender": [
+    "Bitdefender",
+    "object",
+    0,
+    "Bitdefender GravityZone custom detection rule (platform::bitdefender::1.0).",
+    [],
+    0
+   ],
+   "bitdefender.actions": [
+    "Actions",
+    "object",
+    0,
+    "Automatic actions.",
+    [],
+    0
+   ],
+   "bitdefender.actions.antimalware_scan": [
+    "Antimalware Scan",
+    "string",
+    0,
+    "Run an antimalware scan (type 5): quick or full.",
+    [
+     "quick",
+     "full"
+    ],
+    2
+   ],
+   "bitdefender.actions.collect_investigation_package": [
+    "Collect Investigation Package",
+    "boolean",
+    0,
+    "Collect an investigation package (type 2).",
+    [],
+    0
+   ],
+   "bitdefender.actions.isolate": [
+    "Isolate",
+    "boolean",
+    0,
+    "Isolate the endpoint (type 1).",
+    [],
+    0
+   ],
+   "bitdefender.actions.kill_process": [
+    "Kill Process",
+    "object",
+    0,
+    "Kill the process (type 4): true, or {include_parent, include_children}. Basic rules only.",
+    [],
+    0
+   ],
+   "bitdefender.actions.kill_process.include_children": [
+    "Include Children",
+    "boolean",
+    0,
+    "Also act on the child processes.",
+    [],
+    0
+   ],
+   "bitdefender.actions.kill_process.include_parent": [
+    "Include Parent",
+    "boolean",
+    0,
+    "Also act on the parent process.",
+    [],
+    0
+   ],
+   "bitdefender.actions.quarantine": [
+    "Quarantine",
+    "object",
+    0,
+    "Quarantine the file (type 6): true, or {include_parent, include_children}.",
+    [],
+    0
+   ],
+   "bitdefender.actions.quarantine.include_children": [
+    "Include Children",
+    "boolean",
+    0,
+    "Also act on the child processes.",
+    [],
+    0
+   ],
+   "bitdefender.actions.quarantine.include_parent": [
+    "Include Parent",
+    "boolean",
+    0,
+    "Also act on the parent process.",
+    [],
+    0
+   ],
+   "bitdefender.actions.risk_scan": [
+    "Risk Scan",
+    "boolean",
+    0,
+    "Run a risk scan (type 7).",
+    [],
+    0
+   ],
+   "bitdefender.actions.sandbox": [
+    "Sandbox",
+    "boolean",
+    0,
+    "Submit to the Sandbox Analyzer (type 3).",
+    [],
+    0
+   ],
+   "bitdefender.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "bitdefender.detection": [
+    "Detection",
+    "object",
+    0,
+    "A Basic detection rule (type: 1, subtype: 0). Exactly one of detection and yara.",
+    [],
+    0
+   ],
+   "bitdefender.detection.alert": [
+    "Alert",
+    "string",
+    0,
+    "A GravityZone alert (detection) name. Sent as filters: [{\"field\": \"detection\", \"value\": <alert>}].",
+    [],
+    0
+   ],
+   "bitdefender.detection.criteria": [
+    "Criteria",
+    "array",
+    1,
+    "At least one. All criteria must match (AND).",
+    [],
+    0
+   ],
+   "bitdefender.detection.criteria.any": [
+    "Any",
+    "array",
+    0,
+    "Any of the values. Sent as relation: \"any\".",
+    [],
+    0
+   ],
+   "bitdefender.detection.criteria.contains": [
+    "Contains",
+    "string",
+    0,
+    "Substring, with * and ? wildcards. Sent as relation: \"contains\".",
+    [],
+    0
+   ],
+   "bitdefender.detection.criteria.field": [
+    "Field",
+    "string",
+    1,
+    "API field name (Process.CommandLine) from the criteria catalogue for the target.",
+    [],
+    0
+   ],
+   "bitdefender.detection.criteria.is": [
+    "Is",
+    "string",
+    0,
+    "Exact match. Sent as relation: \"is\".",
+    [],
+    0
+   ],
+   "bitdefender.detection.target": [
+    "Target",
+    "string",
+    1,
+    "A GravityZone detection target, as the API spells it: process, file, connection, registry, user connection, email, application, key vault, role, policy, sharing link, url, ssh key, launch template, service principal, user group, automation account, automation account hook, certificate authority, api, bucket, jira project, or confluence page.",
+    [],
+    0
+   ],
+   "bitdefender.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "bitdefender.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "bitdefender.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "bitdefender.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "bitdefender.severity": [
+    "Severity",
+    "string",
+    0,
+    "Low, Medium, or High. Derived from response.alert_severity when omitted.",
+    [
+     "Low",
+     "Medium",
+     "High"
+    ],
+    3
+   ],
+   "bitdefender.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "bitdefender.tags": [
+    "Tags",
+    "array",
+    0,
+    "Extra GravityZone tags. Deploy adds the derived tags.",
+    [],
+    0
+   ],
+   "bitdefender.targets": [
+    "Targets",
+    "object",
+    0,
+    "Endpoint tags, or companies on a partner tenant, the rule applies to. Neither means the whole company. Default: the tenant targets.",
+    [],
+    0
+   ],
+   "bitdefender.targets.companies": [
+    "Companies",
+    "array",
+    0,
+    "Partner tenants: aliases from the tenant's companies table. Each resolves to a company id.",
+    [],
+    0
+   ],
+   "bitdefender.targets.endpoint_tags": [
+    "Endpoint Tags",
+    "array",
+    0,
+    "Aliases from the tenant's endpoint_tags table. Each resolves to {tagId, companyId}.",
+    [],
+    0
+   ],
+   "bitdefender.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "bitdefender.yara": [
+    "Yara",
+    "object",
+    0,
+    "A YARA detection rule (type: 1, subtype: 1). Exactly one of detection and yara.",
+    [],
+    0
+   ],
+   "bitdefender.yara.on_access": [
+    "On Access",
+    "boolean",
+    0,
+    "On-access scanning with this rule (settings.status). With false, the rule serves on-demand scans only.",
+    [],
+    0
+   ],
+   "bitdefender.yara.signature": [
+    "Signature",
+    "string",
+    1,
+    "The YARA signature: imports, then one or more YARA rules, written out in the block. Sent as settings.yaraQuery, verbatim.",
+    [],
+    0
+   ]
+  },
+  "total": 35,
+  "d": "custom detection or YARA rule",
+  "bt": ""
+ },
+ {
+  "k": "graylog",
+  "n": "Graylog",
+  "i": "graylog.svg",
+  "lang": "Lucene",
+  "doc": "/docs/specifications/specs/platforms/graylog-1.0/",
+  "ven": [
+   "Graylog docs",
+   "https://go2docs.graylog.org/current/interacting_with_your_log_data/alerts.html"
+  ],
+  "know": [
+   [
+    292,
+    "fields"
+   ]
+  ],
+  "ex": "cgraylog:\n  cenabled: btrue\n  cschema: splatform::graylog::1.0\n  cstatus: sSTAGING\n  cstreams: ssysmon\n  cquery: |\n    cwinlogbeat_event_ido:s10\n      kAND ctarget_imageo:s/.*lsass\\.exe/",
+  "all": "ygraylog:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::graylog::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yquery: |  m# opentide:placeholder\n    s...\n  m#priority: \n  m#alert: true\n  m#tags:\n    m#- \n  m#streams:\n    m#- \n  m#stream_categories:\n    m#- \n  m#schedule:\n    m#every: \n    m#window: \n    m#cron: \n    m#timezone: \n  m#event_limit: 3\n  m#aggregation:\n    m#group_by:\n      m#- \n    m#condition: \n  m#event_fields:\n    m#key:\n      m#template: \n  m#event_key:\n    m#- \n  m#notifications:\n    m#- \n  m#grace_period: \n  m#backlog: 3\n  m#summary: \n  m#remediation: ",
+  "exp": [
+   "graylog",
+   "graylog.enabled",
+   "graylog.schema",
+   "graylog.status",
+   "graylog.streams",
+   "graylog.query",
+   "graylog.query",
+   "graylog.query"
+  ],
+  "alp": [
+   "graylog",
+   "graylog.enabled",
+   "graylog.name",
+   "graylog.schema",
+   "graylog.status",
+   "graylog.flags",
+   "graylog.flags",
+   "graylog.tenants",
+   "graylog.tenants",
+   "graylog.contributors",
+   "graylog.contributors",
+   "graylog.query",
+   "graylog.query",
+   "graylog.priority",
+   "graylog.alert",
+   "graylog.tags",
+   "graylog.tags",
+   "graylog.streams",
+   "graylog.streams",
+   "graylog.stream_categories",
+   "graylog.stream_categories",
+   "graylog.schedule",
+   "graylog.schedule.every",
+   "graylog.schedule.window",
+   "graylog.schedule.cron",
+   "graylog.schedule.timezone",
+   "graylog.event_limit",
+   "graylog.aggregation",
+   "graylog.aggregation.group_by",
+   "graylog.aggregation.group_by",
+   "graylog.aggregation.condition",
+   "graylog.event_fields",
+   "graylog.event_fields",
+   "graylog.event_fields",
+   "graylog.event_key",
+   "graylog.event_key",
+   "graylog.notifications",
+   "graylog.notifications",
+   "graylog.grace_period",
+   "graylog.backlog",
+   "graylog.summary",
+   "graylog.remediation"
+  ],
+  "f": {
+   "graylog": [
+    "Graylog",
+    "object",
+    0,
+    "Graylog event definition (platform::graylog::1.0).",
+    [],
+    0
+   ],
+   "graylog.aggregation": [
+    "Aggregation",
+    "object",
+    0,
+    "Turns the filter into an aggregation",
+    [],
+    0
+   ],
+   "graylog.aggregation.condition": [
+    "Condition",
+    "string",
+    1,
+    "A boolean expression over series, in the condition grammar",
+    [],
+    0
+   ],
+   "graylog.aggregation.group_by": [
+    "Group By",
+    "array",
+    0,
+    "Message fields the events are grouped by",
+    [],
+    0
+   ],
+   "graylog.alert": [
+    "Alert",
+    "boolean",
+    0,
+    "false makes fired events plain events, not alerts",
+    [],
+    0
+   ],
+   "graylog.backlog": [
+    "Backlog",
+    "integer",
+    0,
+    "Messages attached to a notification, 0 or more",
+    [],
+    0
+   ],
+   "graylog.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "graylog.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "graylog.event_fields": [
+    "Event Fields",
+    "object",
+    0,
+    "Event field name → a value",
+    [],
+    0
+   ],
+   "graylog.event_key": [
+    "Event Key",
+    "array",
+    0,
+    "Event fields that make up the event key",
+    [],
+    0
+   ],
+   "graylog.event_limit": [
+    "Event Limit",
+    "integer",
+    0,
+    "Filters only: the most events one run creates, 1–1,000",
+    [],
+    0
+   ],
+   "graylog.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "graylog.grace_period": [
+    "Grace Period",
+    "string",
+    0,
+    "No second notification for the same event key within this time",
+    [],
+    0
+   ],
+   "graylog.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "graylog.notifications": [
+    "Notifications",
+    "array",
+    0,
+    "Aliases from the tenant's notification_ids table",
+    [],
+    0
+   ],
+   "graylog.priority": [
+    "Priority",
+    "string",
+    0,
+    "Informational, Low, Medium, High, or Critical",
+    [],
+    0
+   ],
+   "graylog.query": [
+    "Query",
+    "string",
+    1,
+    "A Graylog search query, in the Graylog dialect",
+    [],
+    0
+   ],
+   "graylog.remediation": [
+    "Remediation",
+    "string",
+    0,
+    "Remediation steps shown with the event",
+    [],
+    0
+   ],
+   "graylog.schedule": [
+    "Schedule",
+    "object",
+    0,
+    "When the definition runs and the time range it searches",
+    [],
+    0
+   ],
+   "graylog.schedule.cron": [
+    "Cron",
+    "string",
+    0,
+    "A Quartz cron expression of 6 or 7 fields (0 */5 * * * ?). Exclusive with every.",
+    [],
+    0
+   ],
+   "graylog.schedule.every": [
+    "Every",
+    "string",
+    0,
+    "How often the definition runs (execute_every_ms). Exclusive with cron.",
+    [],
+    0
+   ],
+   "graylog.schedule.timezone": [
+    "Timezone",
+    "string",
+    0,
+    "The IANA time zone cron runs in",
+    [],
+    0
+   ],
+   "graylog.schedule.window": [
+    "Window",
+    "string",
+    0,
+    "The time range each run searches (search_within_ms)",
+    [],
+    0
+   ],
+   "graylog.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "graylog.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "graylog.stream_categories": [
+    "Stream Categories",
+    "array",
+    0,
+    "Graylog stream categories, as written",
+    [],
+    0
+   ],
+   "graylog.streams": [
+    "Streams",
+    "array",
+    0,
+    "Aliases from the tenant's stream_ids table",
+    [],
+    0
+   ],
+   "graylog.summary": [
+    "Summary",
+    "string",
+    0,
+    "Event summary template (Graylog 7.1+)",
+    [],
+    0
+   ],
+   "graylog.tags": [
+    "Tags",
+    "array",
+    0,
+    "Extra Graylog tags (Graylog 7.2+). Deploy adds the derived tags.",
+    [],
+    0
+   ],
+   "graylog.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 29,
+  "d": "event definition",
+  "bt": "replayed"
+ },
+ {
+  "k": "exabeam",
+  "n": "Exabeam New-Scale SIEM",
+  "i": "exabeam.png",
+  "lang": "Exabeam Query Language",
+  "doc": "/docs/specifications/specs/platforms/exabeam-1.0/",
+  "ven": [
+   "Exabeam docs",
+   "https://docs.exabeam.com/"
+  ],
+  "know": [
+   [
+    1134,
+    "fields"
+   ],
+   [
+    456,
+    "activity types"
+   ]
+  ],
+  "ex": "cexabeam:\n  cenabled: btrue\n  cschema: splatform::exabeam::1.0\n  cstatus: sSTAGING\n  csequences:\n    - cquery: cactivity_typeo:s\"process-create\" kAND cprocess_nameo:s\"procdump.exe\"",
+  "all": "yexabeam:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::exabeam::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  ysequences:\n    - yquery: |  m# opentide:placeholder\n        s...\n      m#name: \n      m#threshold:\n        m#function: count\n        m#field: \n        m#operator: more_than\n        m#value:\n          m#- \n        m#within: \n      m#group_by:\n        m#- \n  m#correlation:\n    m#within: \n    m#group_by:\n      m#- \n  m#severity: none\n  m#outcome: alert\n  m#email:\n    m#recipients:\n      m#- \n    m#subject: \n    m#attach_csv: false\n  m#suppression:\n    m#for: \n    m#group_by:\n      m#- \n  m#delay: \n  m#schedule:\n    m#- every: day\n      m#from: \n      m#to: \n      m#days:\n        m#- \n      m#last_day: false\n      m#first: \n      m#last: \n  m#test_mode: false",
+  "exp": [
+   "exabeam",
+   "exabeam.enabled",
+   "exabeam.schema",
+   "exabeam.status",
+   "exabeam.sequences",
+   "exabeam.sequences.query"
+  ],
+  "alp": [
+   "exabeam",
+   "exabeam.enabled",
+   "exabeam.name",
+   "exabeam.schema",
+   "exabeam.status",
+   "exabeam.flags",
+   "exabeam.flags",
+   "exabeam.tenants",
+   "exabeam.tenants",
+   "exabeam.contributors",
+   "exabeam.contributors",
+   "exabeam.sequences",
+   "exabeam.sequences.query",
+   "exabeam.sequences.query",
+   "exabeam.sequences.name",
+   "exabeam.sequences.threshold",
+   "exabeam.sequences.threshold.function",
+   "exabeam.sequences.threshold.field",
+   "exabeam.sequences.threshold.operator",
+   "exabeam.sequences.threshold.value",
+   "exabeam.sequences.threshold.value",
+   "exabeam.sequences.threshold.within",
+   "exabeam.sequences.group_by",
+   "exabeam.sequences.group_by",
+   "exabeam.correlation",
+   "exabeam.correlation.within",
+   "exabeam.correlation.group_by",
+   "exabeam.correlation.group_by",
+   "exabeam.severity",
+   "exabeam.outcome",
+   "exabeam.email",
+   "exabeam.email.recipients",
+   "exabeam.email.recipients",
+   "exabeam.email.subject",
+   "exabeam.email.attach_csv",
+   "exabeam.suppression",
+   "exabeam.suppression.for",
+   "exabeam.suppression.group_by",
+   "exabeam.suppression.group_by",
+   "exabeam.delay",
+   "exabeam.schedule",
+   "exabeam.schedule.every",
+   "exabeam.schedule.from",
+   "exabeam.schedule.to",
+   "exabeam.schedule.days",
+   "exabeam.schedule.days",
+   "exabeam.schedule.last_day",
+   "exabeam.schedule.first",
+   "exabeam.schedule.last",
+   "exabeam.test_mode"
+  ],
+  "f": {
+   "exabeam": [
+    "Exabeam",
+    "object",
+    0,
+    "Exabeam New-Scale SIEM correlation rule (platform::exabeam::1.0).",
+    [],
+    0
+   ],
+   "exabeam.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "exabeam.correlation": [
+    "Correlation",
+    "object",
+    0,
+    "Required with two or more sequences; not allowed with one.",
+    [],
+    0
+   ],
+   "exabeam.correlation.group_by": [
+    "Group By",
+    "array",
+    0,
+    "Up to three fields every sequence shares (the API's limit; the console allows more)",
+    [],
+    0
+   ],
+   "exabeam.correlation.within": [
+    "Within",
+    "string",
+    1,
+    "The window every sequence's condition must be met in: whole m, h, or d",
+    [],
+    0
+   ],
+   "exabeam.delay": [
+    "Delay",
+    "string",
+    0,
+    "Evaluation delay, 7m to 180m (3h). Omitted: Exabeam's default of 7 minutes.",
+    [],
+    0
+   ],
+   "exabeam.email": [
+    "Email",
+    "object",
+    0,
+    "Also send an email when the rule triggers.",
+    [],
+    0
+   ],
+   "exabeam.email.attach_csv": [
+    "Attach Csv",
+    "boolean",
+    0,
+    "Attach the matching events as CSV",
+    [],
+    0
+   ],
+   "exabeam.email.recipients": [
+    "Recipients",
+    "array",
+    1,
+    "One or more email addresses",
+    [],
+    0
+   ],
+   "exabeam.email.subject": [
+    "Subject",
+    "string",
+    0,
+    "Email subject",
+    [],
+    0
+   ],
+   "exabeam.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "exabeam.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "exabeam.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "exabeam.outcome": [
+    "Outcome",
+    "string",
+    0,
+    "alert (an alert in Threat Center), case, or none. Default: alert.",
+    [
+     "alert",
+     "case",
+     "none"
+    ],
+    3
+   ],
+   "exabeam.schedule": [
+    "Schedule",
+    "array",
+    0,
+    "When the rule is active. Omitted: always.",
+    [],
+    0
+   ],
+   "exabeam.schedule.days": [
+    "Days",
+    "array",
+    0,
+    "week: one or more weekday names (monday … sunday). month: day numbers 1–31. Not allowed otherwise.",
+    [],
+    0
+   ],
+   "exabeam.schedule.every": [
+    "Every",
+    "string",
+    1,
+    "day, week, month, or days (a range of weekdays)",
+    [
+     "day",
+     "week",
+     "month",
+     "days"
+    ],
+    4
+   ],
+   "exabeam.schedule.first": [
+    "First",
+    "string",
+    0,
+    "days only: the first weekday of the range",
+    [],
+    0
+   ],
+   "exabeam.schedule.from": [
+    "From",
+    "string",
+    1,
+    "Start time, UTC, H:MMZ or HH:MMZ (8:00Z, 08:00Z)",
+    [],
+    0
+   ],
+   "exabeam.schedule.last": [
+    "Last",
+    "string",
+    0,
+    "days only: the last weekday of the range",
+    [],
+    0
+   ],
+   "exabeam.schedule.last_day": [
+    "Last Day",
+    "boolean",
+    0,
+    "month only: also the last day of the month. A month recurrence has days, last_day: true, or both.",
+    [],
+    0
+   ],
+   "exabeam.schedule.to": [
+    "To",
+    "string",
+    1,
+    "End time, UTC, H:MMZ or HH:MMZ",
+    [],
+    0
+   ],
+   "exabeam.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "exabeam.sequences": [
+    "Sequences",
+    "array",
+    1,
+    "One or more sequences, in the order the events happen. Each is a filter and a condition: any match, or a threshold.",
+    [],
+    0
+   ],
+   "exabeam.sequences.group_by": [
+    "Group By",
+    "array",
+    0,
+    "One to three fields. A threshold is evaluated per value. With any match, the rule still triggers on every matching event; to trigger once per value, also set suppression.group_by to these fields (Exabeam's granular suppression).",
+    [],
+    0
+   ],
+   "exabeam.sequences.name": [
+    "Name",
+    "string",
+    0,
+    "Sequence name, shown in the console",
+    [],
+    0
+   ],
+   "exabeam.sequences.query": [
+    "Query",
+    "string",
+    1,
+    "A filter in the Exabeam Query Language, profile rule. Multiline in YAML.",
+    [],
+    0
+   ],
+   "exabeam.sequences.threshold": [
+    "Threshold",
+    "object",
+    0,
+    "The condition. Without it, the sequence triggers on any matching event.",
+    [],
+    0
+   ],
+   "exabeam.sequences.threshold.field": [
+    "Field",
+    "string",
+    0,
+    "The field the function reads. Required except for count. count without a field counts events.",
+    [],
+    0
+   ],
+   "exabeam.sequences.threshold.function": [
+    "Function",
+    "string",
+    1,
+    "count, unique_count, value, max, min, sum, or average",
+    [
+     "count",
+     "unique_count",
+     "value",
+     "max",
+     "min",
+     "sum",
+     "average"
+    ],
+    7
+   ],
+   "exabeam.sequences.threshold.operator": [
+    "Operator",
+    "string",
+    1,
+    "more_than, less_than, in, or not_in",
+    [
+     "more_than",
+     "less_than",
+     "in",
+     "not_in"
+    ],
+    4
+   ],
+   "exabeam.sequences.threshold.value": [
+    "Value",
+    "array",
+    0,
+    "more_than and less_than: a number (count and unique_count: a non-negative integer). in and not_in: a non-empty list of strings or numbers.",
+    [],
+    0
+   ],
+   "exabeam.sequences.threshold.within": [
+    "Within",
+    "string",
+    1,
+    "The window: whole m, h, or d",
+    [],
+    0
+   ],
+   "exabeam.severity": [
+    "Severity",
+    "string",
+    0,
+    "none, low, medium, high, or critical. Derived from response.alert_severity when omitted.",
+    [
+     "none",
+     "low",
+     "medium",
+     "high",
+     "critical"
+    ],
+    5
+   ],
+   "exabeam.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "exabeam.suppression": [
+    "Suppression",
+    "object",
+    0,
+    "Suppress repeated triggers.",
+    [],
+    0
+   ],
+   "exabeam.suppression.for": [
+    "For",
+    "string",
+    1,
+    "Suppress repeated triggers for this long: whole m, h, d, or w",
+    [],
+    0
+   ],
+   "exabeam.suppression.group_by": [
+    "Group By",
+    "array",
+    0,
+    "One to three fields. Suppress per value instead of for the whole rule.",
+    [],
+    0
+   ],
+   "exabeam.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ],
+   "exabeam.test_mode": [
+    "Test Mode",
+    "boolean",
+    0,
+    "Run the rule in test mode: it triggers and writes a rule-trigger-test event, with no outcome. Default: the tenant test_mode.",
+    [],
+    0
+   ]
+  },
+  "total": 39,
+  "d": "correlation rule",
+  "bt": "replayed"
+ },
+ {
+  "k": "google_secops",
+  "n": "Google Security Operations",
+  "i": "google-secops.svg",
+  "lang": "YARA-L 2.0",
+  "doc": "/docs/specifications/specs/platforms/google-secops-1.0/",
+  "ven": [
+   "Google docs",
+   "https://docs.cloud.google.com/chronicle/docs/yara-l/yara-l-2-0-examples"
+  ],
+  "know": [
+   [
+    145,
+    "UDM types"
+   ],
+   [
+    77,
+    "enums"
+   ],
+   [
+    105,
+    "functions"
+   ]
+  ],
+  "ex": "cgoogle_secops:\n  cenabled: btrue\n  cschema: splatform::google_secops::1.0\n  cstatus: sSTAGING\n  cevents: |\n    v$e.cmetadata.cevent_type o= s\"PROCESS_OPEN\"\n    v$e.ctarget.cprocess.cfile.cfull_path o= s/\\\\lsass\\.exe$/ knocase\n    v$e.cprincipal.chostname o= v$host\n  cmatch:\n    cgroup_by:\n      - s$host\n    cwindow: s5m\n  coutcome: |\n    b$risk_score o= n80\n  ccondition: |\n    v$e",
+  "all": "ygoogle_secops:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::google_secops::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  m#setup: |\n    m#...\n  yevents: |  m# opentide:placeholder\n    ...\n  m#match:\n    m#group_by:\n      m#- \n    m#window: \n    m#type: hop\n    m#pivot: \n    m#direction: before\n  youtcome: |  m# opentide:placeholder\n    b$risk_score o= n40\n  ycondition: |  m# opentide:placeholder\n    ...\n  m#options:\n    m#allow_zero_values: false\n    m#suppression_window: \n  m#export: |\n    m#...\n  m#severity: Info\n  m#priority: Info\n  m#alerting: false\n  m#run_frequency: LIVE\n  m#schedule:\n    m#ensure_enrichment_completeness: false\n    m#late_arriving_data_adjustment: \n  m#meta:\n    m#key: ",
+  "exp": [
+   "google_secops",
+   "google_secops.enabled",
+   "google_secops.schema",
+   "google_secops.status",
+   "google_secops.events",
+   "google_secops.events",
+   "google_secops.events",
+   "google_secops.events",
+   "google_secops.match",
+   "google_secops.match.group_by",
+   "google_secops.match.group_by",
+   "google_secops.match.window",
+   "google_secops.outcome",
+   "google_secops.outcome",
+   "google_secops.condition",
+   "google_secops.condition"
+  ],
+  "alp": [
+   "google_secops",
+   "google_secops.enabled",
+   "google_secops.name",
+   "google_secops.schema",
+   "google_secops.status",
+   "google_secops.flags",
+   "google_secops.flags",
+   "google_secops.tenants",
+   "google_secops.tenants",
+   "google_secops.contributors",
+   "google_secops.contributors",
+   "google_secops.setup",
+   "google_secops.setup",
+   "google_secops.events",
+   "google_secops.events",
+   "google_secops.match",
+   "google_secops.match.group_by",
+   "google_secops.match.group_by",
+   "google_secops.match.window",
+   "google_secops.match.type",
+   "google_secops.match.pivot",
+   "google_secops.match.direction",
+   "google_secops.outcome",
+   "google_secops.outcome",
+   "google_secops.condition",
+   "google_secops.condition",
+   "google_secops.options",
+   "google_secops.options.allow_zero_values",
+   "google_secops.options.suppression_window",
+   "google_secops.export",
+   "google_secops.export",
+   "google_secops.severity",
+   "google_secops.priority",
+   "google_secops.alerting",
+   "google_secops.run_frequency",
+   "google_secops.schedule",
+   "google_secops.schedule.ensure_enrichment_completeness",
+   "google_secops.schedule.late_arriving_data_adjustment",
+   "google_secops.meta",
+   "google_secops.meta"
+  ],
+  "f": {
+   "google_secops": [
+    "Google Secops",
+    "object",
+    0,
+    "Google Security Operations YARA-L 2.0 detection rule (platform::google_secops::1.0).",
+    [],
+    0
+   ],
+   "google_secops.alerting": [
+    "Alerting",
+    "boolean",
+    0,
+    "Whether detections become alerts. Default: false under PREVIEW, true under RELEASE and UNIVERSAL.",
+    [],
+    0
+   ],
+   "google_secops.condition": [
+    "Condition",
+    "string",
+    1,
+    "YARA-L condition section text.",
+    [],
+    0
+   ],
+   "google_secops.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "google_secops.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "google_secops.events": [
+    "Events",
+    "string",
+    1,
+    "YARA-L events section text.",
+    [],
+    0
+   ],
+   "google_secops.export": [
+    "Export",
+    "string",
+    0,
+    "YARA-L export section text.",
+    [],
+    0
+   ],
+   "google_secops.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "google_secops.match": [
+    "Match",
+    "object",
+    0,
+    "group_by, window, and type (hop, tumbling, sliding with pivot and direction). Required with two or more event variables.",
+    [],
+    0
+   ],
+   "google_secops.match.direction": [
+    "Direction",
+    "string",
+    0,
+    "With sliding: before or after.",
+    [
+     "before",
+     "after"
+    ],
+    2
+   ],
+   "google_secops.match.group_by": [
+    "Group By",
+    "array",
+    1,
+    "The placeholders the rule groups by, each $name, non-empty, no repeats. Rendered joined with , .",
+    [],
+    0
+   ],
+   "google_secops.match.pivot": [
+    "Pivot",
+    "string",
+    0,
+    "With sliding: the event variable the window is anchored on, $name.",
+    [],
+    0
+   ],
+   "google_secops.match.type": [
+    "Type",
+    "string",
+    0,
+    "hop (the default) renders over, tumbling renders by, sliding renders over … before|after $pivot.",
+    [
+     "hop",
+     "tumbling",
+     "sliding"
+    ],
+    3
+   ],
+   "google_secops.match.window": [
+    "Window",
+    "string",
+    1,
+    "The match window: <n>m, <n>h, or <n>d. A hop or sliding window is at most 14d, a tumbling window at most 72h.",
+    [],
+    0
+   ],
+   "google_secops.meta": [
+    "Meta",
+    "object",
+    0,
+    "Extra meta keys, written after the derived meta in the order given.",
+    [],
+    0
+   ],
+   "google_secops.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "google_secops.options": [
+    "Options",
+    "object",
+    0,
+    "allow_zero_values, suppression_window.",
+    [],
+    0
+   ],
+   "google_secops.options.allow_zero_values": [
+    "Allow Zero Values",
+    "boolean",
+    0,
+    "Keep zero values of match placeholders (false by default). Rendered allow_zero_values = true.",
+    [],
+    0
+   ],
+   "google_secops.options.suppression_window": [
+    "Suppression Window",
+    "string",
+    0,
+    "Suppress repeated detections for this duration (m, h, d). Rendered suppression_window = 1h.",
+    [],
+    0
+   ],
+   "google_secops.outcome": [
+    "Outcome",
+    "string",
+    0,
+    "YARA-L outcome section text.",
+    [],
+    0
+   ],
+   "google_secops.priority": [
+    "Priority",
+    "string",
+    0,
+    "Same values. Written as meta priority. Default: the severity.",
+    [
+     "Info",
+     "Low",
+     "Medium",
+     "High",
+     "Critical"
+    ],
+    5
+   ],
+   "google_secops.run_frequency": [
+    "Run Frequency",
+    "string",
+    0,
+    "LIVE, LIVE_CUSTOMIZABLE, HOURLY_CUSTOMIZABLE, or DAILY. Not sent when omitted: a new rule gets Google's default, and an existing rule keeps its own.",
+    [
+     "LIVE",
+     "LIVE_CUSTOMIZABLE",
+     "HOURLY_CUSTOMIZABLE",
+     "DAILY"
+    ],
+    4
+   ],
+   "google_secops.schedule": [
+    "Schedule",
+    "object",
+    0,
+    "Schedule customizations, for LIVE_CUSTOMIZABLE and HOURLY_CUSTOMIZABLE only.",
+    [],
+    0
+   ],
+   "google_secops.schedule.ensure_enrichment_completeness": [
+    "Ensure Enrichment Completeness",
+    "boolean",
+    0,
+    "Sent as scheduleCustomizations.ensureEnrichmentCompleteness. Google's default when omitted.",
+    [],
+    0
+   ],
+   "google_secops.schedule.late_arriving_data_adjustment": [
+    "Late Arriving Data Adjustment",
+    "string",
+    0,
+    "A duration (30m, 2h), sent as scheduleCustomizations.lateArrivingDataAdjustment in seconds (\"1800s\"). Google's default when omitted.",
+    [],
+    0
+   ],
+   "google_secops.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "google_secops.setup": [
+    "Setup",
+    "string",
+    0,
+    "YARA-L setup section text.",
+    [],
+    0
+   ],
+   "google_secops.severity": [
+    "Severity",
+    "string",
+    0,
+    "Info, Low, Medium, High, or Critical. Written as meta severity. Derived from response.alert_severity when omitted.",
+    [
+     "Info",
+     "Low",
+     "Medium",
+     "High",
+     "Critical"
+    ],
+    5
+   ],
+   "google_secops.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "google_secops.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 29,
+  "d": "YARA-L detection rule",
+  "bt": "native"
+ },
+ {
+  "k": "datadog",
+  "n": "Datadog Cloud SIEM",
+  "i": "datadog.svg",
+  "lang": "Datadog search",
+  "doc": "/docs/specifications/specs/platforms/datadog-1.0/",
+  "ven": [
+   "Datadog docs",
+   "https://docs.datadoghq.com/security/cloud_siem/detect_and_monitor/custom_detection_rules/"
+  ],
+  "know": [
+   [
+    204,
+    "sources"
+   ],
+   [
+    199,
+    "attributes"
+   ]
+  ],
+  "ex": "cdatadog:\n  cenabled: btrue\n  cschema: splatform::datadog::1.0\n  cstatus: sSTAGING\n  cqueries:\n    - cname: sreads\n      cquery: csourceo:swindows.sysmon c@evt.ido:n10 c@TargetImageo:*slsass.exe\n      cgroup_by:\n        - shost\n  cdetection:\n    cmethod: sthreshold\n    cwindow: s5m\n  ccases:\n    - cname: sLSASS read\n      ccondition: vreads o> n3\n      cseverity: shigh\n  csignal:\n    ckeep_alive: s1h\n    cmax_duration: s1d\n  cmessage: |\n    {{vhost}} sread sLSASS smemory. sIsolate sit, sthen sreset sits scredentials.\n  ctags:\n    - ctactic:scredential-access",
+  "all": "ydatadog:\n  yenabled: btrue\n  m#name: \n  m#schema: platform::datadog::1.0\n  ystatus: sDESIGN\n  m#flags:\n    m#- \n  m#tenants:\n    m#- \n  m#contributors:\n    m#- \n  yqueries:\n    - yquery: |  m# opentide:placeholder\n        s...\n      m#name: \n      m#from: logs\n      m#group_by:\n        m#- \n      m#keep_missing_groups: false\n      m#count_distinct: \n      m#sum: \n      m#max: \n      m#new_value:\n        m#- \n      m#location: \n      m#rules:\n        m#- \n  m#detection:\n    m#method: threshold\n    m#window: 5m\n    m#learning: \n    m#learning_threshold: 0\n    m#forget_after: \n    m#bucket: \n    m#tolerance: 3\n    m#baseline_user_locations: false\n    m#detect_ip_transitions: false\n    m#signal_title: \n    m#default_severity: info\n    m#default_notify:\n      m#- \n    m#steps:\n      m#- name: \n        m#condition: \n        m#window: 1m\n        m#within: 1m\n  ycases:\n    - ycondition: \"va o> n0\"  m# opentide:placeholder\n      m#name: \n      m#query: |\n        m#...\n      m#severity: info\n      m#notify:\n        m#- \n  m#signal:\n    m#group_by:\n      m#- \n    m#keep_alive: 1h\n    m#max_duration: 1d\n    m#downgrade_non_production: false\n    m#group_in_notification_title: false\n  m#message: |\n    m#...\n  m#tags:\n    m#- \n  m#schedule:\n    m#rrule: \"FREQ=HOURLY;INTERVAL=1\"\n    m#timezone: UTC\n    m#start: \n  m#calculated_fields:\n    m#- name: \n      m#expression: ",
+  "exp": [
+   "datadog",
+   "datadog.enabled",
+   "datadog.schema",
+   "datadog.status",
+   "datadog.queries",
+   "datadog.queries.name",
+   "datadog.queries.query",
+   "datadog.queries.group_by",
+   "datadog.queries.group_by",
+   "datadog.detection",
+   "datadog.detection.method",
+   "datadog.detection.window",
+   "datadog.cases",
+   "datadog.cases.name",
+   "datadog.cases.condition",
+   "datadog.cases.severity",
+   "datadog.signal",
+   "datadog.signal.keep_alive",
+   "datadog.signal.max_duration",
+   "datadog.message",
+   "datadog.message",
+   "datadog.tags",
+   "datadog.tags"
+  ],
+  "alp": [
+   "datadog",
+   "datadog.enabled",
+   "datadog.name",
+   "datadog.schema",
+   "datadog.status",
+   "datadog.flags",
+   "datadog.flags",
+   "datadog.tenants",
+   "datadog.tenants",
+   "datadog.contributors",
+   "datadog.contributors",
+   "datadog.queries",
+   "datadog.queries.query",
+   "datadog.queries.query",
+   "datadog.queries.name",
+   "datadog.queries.from",
+   "datadog.queries.group_by",
+   "datadog.queries.group_by",
+   "datadog.queries.keep_missing_groups",
+   "datadog.queries.count_distinct",
+   "datadog.queries.sum",
+   "datadog.queries.max",
+   "datadog.queries.new_value",
+   "datadog.queries.new_value",
+   "datadog.queries.location",
+   "datadog.queries.rules",
+   "datadog.queries.rules",
+   "datadog.detection",
+   "datadog.detection.method",
+   "datadog.detection.window",
+   "datadog.detection.learning",
+   "datadog.detection.learning_threshold",
+   "datadog.detection.forget_after",
+   "datadog.detection.bucket",
+   "datadog.detection.tolerance",
+   "datadog.detection.baseline_user_locations",
+   "datadog.detection.detect_ip_transitions",
+   "datadog.detection.signal_title",
+   "datadog.detection.default_severity",
+   "datadog.detection.default_notify",
+   "datadog.detection.default_notify",
+   "datadog.detection.steps",
+   "datadog.detection.steps.name",
+   "datadog.detection.steps.condition",
+   "datadog.detection.steps.window",
+   "datadog.detection.steps.within",
+   "datadog.cases",
+   "datadog.cases.condition",
+   "datadog.cases.name",
+   "datadog.cases.query",
+   "datadog.cases.query",
+   "datadog.cases.severity",
+   "datadog.cases.notify",
+   "datadog.cases.notify",
+   "datadog.signal",
+   "datadog.signal.group_by",
+   "datadog.signal.group_by",
+   "datadog.signal.keep_alive",
+   "datadog.signal.max_duration",
+   "datadog.signal.downgrade_non_production",
+   "datadog.signal.group_in_notification_title",
+   "datadog.message",
+   "datadog.message",
+   "datadog.tags",
+   "datadog.tags",
+   "datadog.schedule",
+   "datadog.schedule.rrule",
+   "datadog.schedule.timezone",
+   "datadog.schedule.start",
+   "datadog.calculated_fields",
+   "datadog.calculated_fields.name",
+   "datadog.calculated_fields.expression"
+  ],
+  "f": {
+   "datadog": [
+    "Datadog",
+    "object",
+    0,
+    "Datadog Cloud SIEM detection rule (platform::datadog::1.0).",
+    [],
+    0
+   ],
+   "datadog.calculated_fields": [
+    "Calculated Fields",
+    "array",
+    0,
+    "Fields computed from each event, which the queries read as #name. Scheduled rules only.",
+    [],
+    0
+   ],
+   "datadog.calculated_fields.expression": [
+    "Expression",
+    "string",
+    1,
+    "How the field is computed from the event, in Datadog's calculated field syntax: lower(@network.client.host).",
+    [],
+    0
+   ],
+   "datadog.calculated_fields.name": [
+    "Name",
+    "string",
+    1,
+    "What queries call the field, as #name in a search or in group_by: a letter, then letters, digits, _, ., or -; unique in the block.",
+    [],
+    0
+   ],
+   "datadog.cases": [
+    "Cases",
+    "array",
+    1,
+    "One or more cases, tested in order: the first that matches creates or updates the signal.",
+    [],
+    0
+   ],
+   "datadog.cases.condition": [
+    "Condition",
+    "string",
+    0,
+    "Comparisons of query names with whole numbers or other queries, joined by && or ||, grouped by parentheses, two conditions ordered by THEN: failed > 10 && success > 0. Required with threshold and sequence (whose conditions name steps); under anomaly, the number is a percentile (0.95, 0.99, 0.995, or 0.999); none with new_value, impossible_travel, or third_party.",
+    [],
+    0
+   ],
+   "datadog.cases.name": [
+    "Name",
+    "string",
+    0,
+    "The case's name. Required, and unique, when the block has more than one case, but under third_party.",
+    [],
+    0
+   ],
+   "datadog.cases.notify": [
+    "Notify",
+    "array",
+    0,
+    "Tenant notification aliases or raw @handles. Left out in a PREVIEW deploy.",
+    [],
+    0
+   ],
+   "datadog.cases.query": [
+    "Query",
+    "string",
+    0,
+    "third_party only, required there: the findings of the root queries this case takes, in the Datadog search syntax.",
+    [],
+    0
+   ],
+   "datadog.cases.severity": [
+    "Severity",
+    "string",
+    0,
+    "info, low, medium, high, or critical. Default: from response.alert_severity, else info.",
+    [
+     "info",
+     "low",
+     "medium",
+     "high",
+     "critical"
+    ],
+    5
+   ],
+   "datadog.contributors": [
+    "Contributors",
+    "array",
+    0,
+    "Platform contributors.",
+    [],
+    0
+   ],
+   "datadog.detection": [
+    "Detection",
+    "object",
+    0,
+    "How the queries become a match. Default: method: threshold, window: 5m.",
+    [],
+    0
+   ],
+   "datadog.detection.baseline_user_locations": [
+    "Baseline User Locations",
+    "boolean",
+    0,
+    "impossible_travel only: learn each user's usual locations first. Default: true when learning is set (its duration), else false; true alone takes Datadog's duration.",
+    [],
+    0
+   ],
+   "datadog.detection.bucket": [
+    "Bucket",
+    "string",
+    0,
+    "anomaly only: the time bucket the baseline is computed on: 5m, 10m, 15m, 30m, 1h, or 3h.",
+    [],
+    0
+   ],
+   "datadog.detection.default_notify": [
+    "Default Notify",
+    "array",
+    0,
+    "third_party only: who is notified of a finding no case matches, as a case's notify.",
+    [],
+    0
+   ],
+   "datadog.detection.default_severity": [
+    "Default Severity",
+    "string",
+    0,
+    "third_party only: the severity of a finding no case matches. Default: from response.alert_severity, else info.",
+    [
+     "info",
+     "low",
+     "medium",
+     "high",
+     "critical"
+    ],
+    5
+   ],
+   "datadog.detection.detect_ip_transitions": [
+    "Detect Ip Transitions",
+    "boolean",
+    0,
+    "impossible_travel only: detect transitions between IP addresses of the same user.",
+    [],
+    0
+   ],
+   "datadog.detection.forget_after": [
+    "Forget After",
+    "string",
+    0,
+    "new_value only, required: a learned value unseen for this long is new again, 1d to 30d, at least learning.",
+    [],
+    0
+   ],
+   "datadog.detection.learning": [
+    "Learning",
+    "string",
+    0,
+    "How long Datadog learns what is normal. new_value: 0d to 30d (default 1d). anomaly: 1h, 6h, 12h, 1d, 2d, 7d, or 14d. impossible_travel: 1d to 30d, a baseline of each user's locations.",
+    [],
+    0
+   ],
+   "datadog.detection.learning_threshold": [
+    "Learning Threshold",
+    "integer",
+    0,
+    "new_value only, instead of learning: learn until a value has been seen this many times, 0 or 1.",
+    [],
+    0
+   ],
+   "datadog.detection.method": [
+    "Method",
+    "string",
+    0,
+    "threshold, new_value, anomaly, impossible_travel, third_party, or sequence. Default: threshold.",
+    [
+     "threshold",
+     "new_value",
+     "anomaly",
+     "impossible_travel",
+     "third_party",
+     "sequence"
+    ],
+    6
+   ],
+   "datadog.detection.signal_title": [
+    "Signal Title",
+    "string",
+    0,
+    "third_party only: the signal's title, with template variables such as {{@title}}.",
+    [],
+    0
+   ],
+   "datadog.detection.steps": [
+    "Steps",
+    "array",
+    0,
+    "sequence only: two to ten steps, in the order they must match.",
+    [],
+    0
+   ],
+   "datadog.detection.steps.condition": [
+    "Condition",
+    "string",
+    1,
+    "Comparisons of query names, in the condition grammar, with whole numbers: failed > 5.",
+    [],
+    0
+   ],
+   "datadog.detection.steps.name": [
+    "Name",
+    "string",
+    1,
+    "What case conditions call the step: [a-z][a-z0-9_]*, unique among the steps.",
+    [],
+    0
+   ],
+   "datadog.detection.steps.window": [
+    "Window",
+    "string",
+    1,
+    "The window the step's condition is tested over: 1m to 1d, a detection.window value other than 0.",
+    [
+     "1m",
+     "5m",
+     "10m",
+     "15m",
+     "30m",
+     "1h",
+     "2h"
+    ],
+    11
+   ],
+   "datadog.detection.steps.within": [
+    "Within",
+    "string",
+    0,
+    "Every step but the first: how soon after the step before it this one must match, 1m to 1d. Not set on the first step.",
+    [
+     "1m",
+     "5m",
+     "10m",
+     "15m",
+     "30m",
+     "1h",
+     "2h"
+    ],
+    11
+   ],
+   "datadog.detection.tolerance": [
+    "Tolerance",
+    "integer",
+    0,
+    "anomaly only: how far above the baseline counts as anomalous, 1 to 5.",
+    [],
+    0
+   ],
+   "datadog.detection.window": [
+    "Window",
+    "string",
+    0,
+    "The sliding window the cases are tested over: 0, 1m, 5m, 10m, 15m, 30m, 1h, 2h, 3h, 6h, 12h, or 1d. Default: 5m. anomaly: 30m only, the window Datadog stores. Not set with new_value or sequence, which have none.",
+    [
+     "5m",
+     "0",
+     "1m",
+     "10m",
+     "15m",
+     "30m",
+     "1h"
+    ],
+    12
+   ],
+   "datadog.enabled": [
+    "Enabled",
+    "boolean",
+    0,
+    "Whether this platform block is active.",
+    [],
+    0
+   ],
+   "datadog.flags": [
+    "Flags",
+    "array",
+    0,
+    "Platform flags.",
+    [],
+    0
+   ],
+   "datadog.message": [
+    "Message",
+    "string",
+    0,
+    "The signal's message: Markdown with Datadog template variables. Default: derived from the rule's description and response.",
+    [],
+    0
+   ],
+   "datadog.name": [
+    "Name",
+    "string",
+    0,
+    "Platform-specific rule name.",
+    [],
+    0
+   ],
+   "datadog.queries": [
+    "Queries",
+    "array",
+    1,
+    "One or more searches, each with the name conditions call it by.",
+    [],
+    0
+   ],
+   "datadog.queries.count_distinct": [
+    "Count Distinct",
+    "string",
+    0,
+    "The cases compare the number of distinct values of this field instead of events.",
+    [],
+    0
+   ],
+   "datadog.queries.from": [
+    "From",
+    "string",
+    0,
+    "logs, audit, events, or signals (security signals). Default: logs.",
+    [
+     "logs",
+     "audit",
+     "events",
+     "signals"
+    ],
+    4
+   ],
+   "datadog.queries.group_by": [
+    "Group By",
+    "array",
+    0,
+    "Matches are counted per distinct combination of these fields' values.",
+    [],
+    0
+   ],
+   "datadog.queries.keep_missing_groups": [
+    "Keep Missing Groups",
+    "boolean",
+    0,
+    "Keep an event that lacks a group_by value, grouped as N/A, instead of dropping it. Default: false.",
+    [],
+    0
+   ],
+   "datadog.queries.location": [
+    "Location",
+    "string",
+    0,
+    "method: impossible_travel only: the field whose geolocation is compared between two events of a user. Default: @network.client.geoip.",
+    [],
+    0
+   ],
+   "datadog.queries.max": [
+    "Max",
+    "string",
+    0,
+    "The cases compare this numeric field's maximum.",
+    [],
+    0
+   ],
+   "datadog.queries.name": [
+    "Name",
+    "string",
+    0,
+    "What conditions call the query: [a-z][a-z0-9_]*, unique in the block. Default: a, b, … by position; a new_value query has none unless it is set.",
+    [],
+    0
+   ],
+   "datadog.queries.new_value": [
+    "New Value",
+    "array",
+    0,
+    "method: new_value only: one to five fields whose unseen values trigger.",
+    [],
+    0
+   ],
+   "datadog.queries.query": [
+    "Query",
+    "string",
+    1,
+    "The Datadog search syntax, profile rule. Multiline in YAML.",
+    [],
+    0
+   ],
+   "datadog.queries.rules": [
+    "Rules",
+    "array",
+    0,
+    "from: signals only: the UUIDs of other opentide rules whose signals the query counts. Deploy matches their Datadog ids.",
+    [],
+    0
+   ],
+   "datadog.queries.sum": [
+    "Sum",
+    "string",
+    0,
+    "The cases compare this numeric field's sum.",
+    [],
+    0
+   ],
+   "datadog.schedule": [
+    "Schedule",
+    "object",
+    0,
+    "Run the rule on a schedule instead of in real time. Default: real time.",
+    [],
+    0
+   ],
+   "datadog.schedule.rrule": [
+    "Rrule",
+    "string",
+    1,
+    "When the rule runs: an RFC 5545 recurrence rule without its RRULE: prefix, in upper case: FREQ=HOURLY;INTERVAL=1.",
+    [],
+    0
+   ],
+   "datadog.schedule.start": [
+    "Start",
+    "string",
+    0,
+    "The first run, local time in timezone, as YYYY-MM-DDThh:mm:ss. With start, runs are at least 30 minutes apart.",
+    [],
+    0
+   ],
+   "datadog.schedule.timezone": [
+    "Timezone",
+    "string",
+    1,
+    "The IANA time zone the rule's times are read in: UTC, Europe/Brussels.",
+    [],
+    0
+   ],
+   "datadog.schema": [
+    "Schema",
+    "string",
+    0,
+    "Platform schema identifier, for example platform::sentinel::1.0.",
+    [],
+    0
+   ],
+   "datadog.signal": [
+    "Signal",
+    "object",
+    0,
+    "What happens to the signal: grouping, how long it stays open, how it reads.",
+    [],
+    0
+   ],
+   "datadog.signal.downgrade_non_production": [
+    "Downgrade Non Production",
+    "boolean",
+    0,
+    "One severity level lower when the env tag starts with staging, test, or dev. Default: false.",
+    [],
+    0
+   ],
+   "datadog.signal.group_by": [
+    "Group By",
+    "array",
+    0,
+    "Matches with the same values of these fields update one signal. Each is in some query's group_by. Default: no signal grouping.",
+    [],
+    0
+   ],
+   "datadog.signal.group_in_notification_title": [
+    "Group In Notification Title",
+    "boolean",
+    0,
+    "Notifications put the group-by values in their title. Default: false.",
+    [],
+    0
+   ],
+   "datadog.signal.keep_alive": [
+    "Keep Alive",
+    "string",
+    0,
+    "The signal stays open while a case matches again within this time: a detection.window value, at least the window. Default: 1h.",
+    [
+     "1h",
+     "0",
+     "1m",
+     "5m",
+     "10m",
+     "15m",
+     "30m"
+    ],
+    12
+   ],
+   "datadog.signal.max_duration": [
+    "Max Duration",
+    "string",
+    0,
+    "The signal closes this long after its first match: a detection.window value, at least the window. Default: 1d.",
+    [
+     "1d",
+     "0",
+     "1m",
+     "5m",
+     "10m",
+     "15m",
+     "30m"
+    ],
+    12
+   ],
+   "datadog.status": [
+    "Status",
+    "string",
+    1,
+    "Deployment status of this platform block, from the statuses in deployment.toml. Required: the deploy planner selects on it.",
+    [],
+    0
+   ],
+   "datadog.tags": [
+    "Tags",
+    "array",
+    0,
+    "Datadog tags, added to the derived ones, such as team:identity. Datadog keeps their case on the rule; signals show them in lower case.",
+    [],
+    0
+   ],
+   "datadog.tenants": [
+    "Tenants",
+    "array",
+    0,
+    "Target tenant identifiers.",
+    [],
+    0
+   ]
+  },
+  "total": 58,
+  "d": "detection rule",
+  "bt": "estimated"
+ }
+]

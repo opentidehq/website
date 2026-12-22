@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BUG, SKY, SUN, startStage, type Frame, type Stage } from './stage.ts';
 import type { LaneEvent, LaneRequest } from './fuzz.worker.ts';
 import { spawnLane, buildUrl } from './builds.ts';
+import { generators } from './kql.ts';
 import { tintKql } from './tint.tsx';
 import s from './post.module.css';
 
@@ -17,6 +18,12 @@ const REST_MS = 60_000;
 type Phase = 'idle' | 'loading' | 'racing' | 'shrinking' | 'shrunk' | 'loading-new' | 'today' | 'rested' | 'failed';
 type Tally = { ran: number; depths: number[]; crashes: number; text: string };
 const EMPTY: Tally = { ran: 0, depths: [0, 0, 0, 0], crashes: 0, text: '' };
+/** What each lane makes up, to look at before anything runs. */
+const SAMPLE = generators(2);
+const BEFORE: [Tally, Tally] = [
+  { ...EMPTY, text: SAMPLE.noise() },
+  { ...EMPTY, text: SAMPLE.shaped() },
+];
 const n = (value: number) => value.toLocaleString('en');
 
 const GATES = ['Is it KQL?', 'Do the names exist?', 'Is the rest right?'];
@@ -164,7 +171,7 @@ class Fall {
 export function FuzzRace() {
   const [phase, setPhase] = useState<Phase>('idle');
   const [received, setReceived] = useState(0);
-  const [tallies, setTallies] = useState<[Tally, Tally]>([EMPTY, EMPTY]);
+  const [tallies, setTallies] = useState(BEFORE);
   const [crashed, setCrashed] = useState<{ text: string; smallest: string; ran: number } | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);

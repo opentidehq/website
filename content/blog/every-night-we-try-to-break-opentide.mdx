@@ -9,19 +9,18 @@ tags:
 ---
 
 import { Checks } from '@/components/blog/every-night-we-try-to-break-opentide/checks';
-import { Figure } from '@/components/blog/every-night-we-try-to-break-opentide/figure';
 import { FuzzRace } from '@/components/blog/every-night-we-try-to-break-opentide/fuzz-race';
 import { LookbackWrap } from '@/components/blog/every-night-we-try-to-break-opentide/lookback-wrap';
 import { OneNight } from '@/components/blog/every-night-we-try-to-break-opentide/one-night';
 import { PlantABug } from '@/components/blog/every-night-we-try-to-break-opentide/plant-a-bug';
 
-Coding agents open most of our changes now. In the first three weeks of December we merged more than 1,100 pull requests. At that pace, "the tests pass" has to mean something.
+Coding agents open most of our changes now. In the first three weeks of December we merged more than 1,100 pull requests. At that pace, “the tests pass” has to mean something.
 
 It matters more here than in most software. When a web shop has a bug, somebody complains. When a detection rule is wrong, it says nothing at all, and nothing is also what it says on a quiet day.
 
 ## 16,777 tests are not enough
 
-That is how many Rust tests ran for a merge on 22 December. Another 1,616 test the Python package. Together with everything else the nightly runs, they reach 95.9% of the lines.
+That is how many Rust tests ran for a merge on 22 December. Another 1,616 test the Python package. Together with what runs at night, they reach 95.9% of the lines.
 
 But a line can run without anyone looking at the result. And when the agent that writes the code also writes the test, both can share the same wrong idea. So we stopped asking how many tests we have. We ask what they would notice.
 

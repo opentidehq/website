@@ -470,6 +470,8 @@
   color: #fff;
   border-radius: 4px;
   padding: 1px 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .wire .good {
   color: var(--sun);
@@ -569,19 +571,14 @@
   padding: 16px 0;
   border-bottom: 1px solid var(--line);
 }
+.fig.checks li > * {
+  margin: 0;
+}
 .checks b {
   font-size: 20px;
   line-height: 1.2;
   letter-spacing: -0.025em;
   font-weight: 620;
-}
-
-.caption {
-  margin: 12px 0 0;
-  font-size: 15px;
-  line-height: 1.45;
-  color: #4051a3;
-  max-width: 46em;
 }
 
 @media (max-width: 820px) {
@@ -627,7 +624,7 @@
   .detail {
     grid-template-columns: minmax(0, 1fr);
   }
-  .checks li {
+  .fig.checks li {
     grid-template-columns: minmax(0, 1fr);
   }
 }
