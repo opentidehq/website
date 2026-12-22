@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { Cover as ProvingDetectionRules } from './proving-detection-rules/cover';
 import { StrokeCover } from './stroke-cover';
 
 /**
@@ -7,6 +8,7 @@ import { StrokeCover } from './stroke-cover';
  * a phone. The box is Reflex Blue. Add a post's own cover here in one line.
  */
 export const covers: Record<string, ComponentType> = {
+  'proving-detection-rules': ProvingDetectionRules,
   'spec-driven-detection-engineering': () => <StrokeCover kind="line" />,
   'the-next-step-for-opentide': () => <StrokeCover kind="pack" />,
 };

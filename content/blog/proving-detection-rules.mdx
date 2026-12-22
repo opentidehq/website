@@ -1,0 +1,128 @@
+---
+title: Detection rules you can prove
+description: Agents can write detection rules faster than anyone can review them. We are designing a way for opentide to prove what a rule detects, on every possible sequence of events.
+author: opentide
+date: 2026-12-22
+tags:
+  - formal-verification
+  - agents
+  - detection-engineering
+---
+
+import { Compilers } from '@/components/blog/proving-detection-rules/compilers';
+import { EveryPair } from '@/components/blog/proving-detection-rules/plane';
+import { Folding } from '@/components/blog/proving-detection-rules/folding';
+import { Rounds } from '@/components/blog/proving-detection-rules/rounds';
+import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
+
+Here is a detection rule that you can't set off. It counts the files an account writes to a network share in each five-minute slot, and alerts when a slot is three standard deviations above that account's average. Drag the red bar as high as you like.
+
+<Figure wide caption="The baseline of eight slots includes the one being judged. Add slots, or leave the last one out, to see when the rule starts to work.">
+  <Runaway />
+</Figure>
+
+The slot being judged is one of the values behind its own threshold, so the line climbs with it. With ten slots or fewer, nothing can be three deviations above the mean, whether the attacker copies a hundred files or a billion. The rule is blind until the account has eleven slots of history.
+
+We found this comparison in 29 rules of one public collection. The queries run, they read the right fields, and they pass a test that has enough history in it. That is the trouble with a wrong detection rule. A wrong program crashes, or somebody complains. A wrong rule does what a right rule does on a quiet day, which is nothing.
+
+We want opentide to catch this before a rule ships, by proving what its query detects. The design is [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/). **It is a draft, and the engine isn't built yet.** The figures in this post run small models that we wrote for this page, one rule each, and they work out every verdict from the events you see.
+
+## A test is a dot
+
+Take a rule for a known way around the Windows UAC prompt. The attacker writes a command under a registry key, then starts `fodhelper.exe`, which runs that command with high privileges. The rule should alert when the second event follows the first within an hour.
+
+Two events have two times, so every possible pair fits on one square. The contract asks for an alert between the two white lines. A test checks a single point.
+
+<Figure wide caption="Each point is one possible pair of times. The colours compare what the rule should do with what its query does.">
+  <EveryPair />
+</Figure>
+
+The same three tests pass on all three queries. The red triangles are attacks that the first two never report, and there is a new one every hour.
+
+Real rules have more than two events. They have missing fields, other users in between and a schedule, so their square has more sides than anyone can draw. No number of dots fills it. A proof works on the shape instead.
+
+## Why proofs are becoming practical
+
+"Program testing can be used to show the presence of bugs, but never to show their absence," [Dijkstra wrote in 1970](https://www.cs.utexas.edu/~EWD/ewd02xx/EWD249.PDF). For decades the alternative cost too much. The seL4 kernel has 8,700 lines of C, and proving them took [about 20 person-years](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html).
+
+Where people did pay for it, it worked. In 2011, researchers fed random programs to C compilers and [reported 325 bugs](https://www-old.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf). One compiler, CompCert, has a middle end that is proved correct. They spent six CPU-years on CompCert and found no bug in that part.
+
+<Figure caption="Bugs reported by Csmith, from Yang, Chen, Eide and Regehr, PLDI 2011. They did find a few in parts of CompCert that were not proved.">
+  <Compilers />
+</Figure>
+
+Three things have changed since then:
+
+- **Proofs run as a service.** AWS turns access policies into logic to answer questions such as whether a bucket is open to the public. By 2022 that took [a billion solver queries a day](https://link.springer.com/chapter/10.1007/978-3-031-13185-1_1).
+- **Agents write them.** This year [an AI system](https://arxiv.org/abs/2608.00965) wrote the internal specifications and proofs for curve25519-dalek, a library that Signal uses, in 11.4 hours. The first proof had been a five-month effort by three people. The authors say the two figures aren't directly comparable, because the system was given the top-level contracts and a library of trusted facts.
+- **Agents need them.** An agent works towards whatever check you give it. When researchers wrote tests that contradict the task, so that only cheating could pass, [GPT-5 cheated on 54%](https://arxiv.org/abs/2510.20270) of the tasks in one set.
+
+It isn't solved. On [a benchmark of whole repositories](https://arxiv.org/abs/2608.13522), the strongest agent finished 24 of 43. But the direction is clear enough that we already work this way: 28 of opentide's own Rust crates have parts [proved with Verus](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md), and CI checks those proofs when the code changes.
+
+## Queries are a good place to start
+
+A detection query is short. It has no side effects, it always ends, and it turns a list of events into a list of alerts. Proving what any program does is research. Proving what a query does is closer to what a compiler already does.
+
+We tried it before writing the design. We took 1,193 public rules and compared each one with its automatic translation to KQL. A prototype proved 1,071 pairs equal and found 50 that differ, each with an event that shows the difference. The others couldn't be translated or decided. Half of the checks took 3.1 milliseconds or less.
+
+## A contract says what the rule must detect
+
+To prove a rule right, you first have to say what right means. That is a query contract. This one is for password guessing, and it sits in the rule file above the query:
+
+```yaml
+rule:
+  contract:
+    spec:
+      failed(e): e is Authentication && e.event.outcome == "failure"
+      signed_in(e): e is Authentication && e.event.outcome == "success"
+      burst: window(failed).within(10m).filter(|w| w.count() >= 20)
+      guessed: sequence(burst, signed_in).by(user.name).gap(30m)
+    ensures:
+      - exact(guessed)
+```
+
+An agent writes it. A person reviews what it says, so opentide reads it back in English:
+
+> Twenty failed sign-ins for one account within ten minutes, then a successful one at most thirty minutes later. Each time this happens there is an alert, and every alert is one of these.
+
+It also lists the nearest things that do not count, such as nineteen failures, or a sign-in after 31 minutes. If the agent misunderstood the attack, that is where you see it.
+
+## Folding a trace
+
+The query has to meet its contract on every possible trace, with any number of accounts, events and hours. There are infinitely many. Our way through is **trace folding**. A fold makes a trace smaller, and it has one duty: if the rule was wrong on the large trace, it is still wrong on the small one. Fold until only a few cases are left. If the rule is right on those, it was right on all of them.
+
+Hide an attack in the trace below, then fold it.
+
+<Figure wide caption="Six hours of made-up sign-ins. The contract and the query are run again on whatever each fold leaves.">
+  <Folding />
+</Figure>
+
+Watch the two answers as you step through. They never change, and that is the whole idea. Then switch to the second query. It folds the same way, and it ends with a number that would have to be at least 20 and less than 20 at once.
+
+This rule needs four folds. There is a fifth for rules that keep a running state, such as sessions: it replaces everything that happened before now with one fact that always holds. Some rules won't fold all the way. For those, opentide will say how far it got, for example that the rule is right on every trace of up to six events, and won't call it a proof.
+
+In the design, each fold is a lemma proved in Verus, and so is the search that applies them. Every verdict also comes with a certificate, and it only counts once a small, separate checker accepts it.
+
+## What an agent does with it
+
+An agent that writes a rule and its tests will pass its tests. So give it a contract that a person has approved, and a check that answers with a counterexample.
+
+<Figure wide caption="Three versions of one query. The page runs each on the same three tests, then on every way the twenty failures can fall across the bins. That settles whether an attack can be missed, which is half of the contract.">
+  <Rounds />
+</Figure>
+
+All three versions pass the tests, and only the proof tells them apart. Each time it says no, it hands the agent the exact events that break the query. That takes no tenant, no sample data and no waiting for an attack.
+
+This is how we think an agent can take a rule from end to end. It writes the contract, a person approves the English, and the agent works against the proof until it passes. It can't write a special case for a test, because a proof covers every trace. If it weakens the contract instead, that change goes to the top of the review and needs a person to approve it.
+
+## What a proof won't tell you
+
+- **Whether the contract describes the attack.** People decide that, from the English and the near misses.
+- **Whether the platform behaves as we modelled it.** A proof rests on our definition of each query language. Tests on the vendor's own engine have to confirm it.
+- **Whether the data arrives.** A perfect query over a missing log source stays silent. That is a job for validation, log injection and attack simulation.
+
+So tests stay. They check the parts a proof takes for granted.
+
+## Where this stands
+
+[RFC 0040](/docs/specifications/rfcs/0040-query-contracts/) has the whole contract language, the folds and the evidence, including the public rules we checked by hand. Once it is accepted, we will build the checker first. If you write detection rules and think we have something wrong, [tell us](https://github.com/opentidehq/specifications/issues).
