@@ -3597,7 +3597,9 @@
     margin-right: 132px;
   }
   .rush-b button {
-    align-content: start;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
     text-align: left;
     padding: 16px 0 8px;
     border-top: 2px solid var(--line);
