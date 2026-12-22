@@ -71,6 +71,7 @@ Environment overrides (first match wins):
 | `pnpm verify:demos` | Run the landing demo objects through `opentide validate --strict`, `lint --strict` and a dry-run deploy (needs `pip install opentide`) |
 | `pnpm build` | Snapshot PyPI + sync docs + static export to `out/`, then `pnpm build:markdown` |
 | `pnpm build:markdown` | Put each docs page's Markdown at the page's address with `.md` (`/docs/cli/validate.md`), from the export in `out/` |
+| `pnpm verify:docs` | Check the exported pages in `out/`: components rendered, a page for each diagnostic code, and the size of what search loads |
 | `pnpm lint` | ESLint |
 | `pnpm types:check` | TypeScript + Fumadocs MDX types |
 

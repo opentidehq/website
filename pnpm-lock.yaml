@@ -47,9 +47,6 @@ importers:
       '@opentide/lsp-worker':
         specifier: 1.0.0
         version: 1.0.0
-      '@orama/orama':
-        specifier: ^3.1.18
-        version: 3.1.18
       '@pierre/diffs':
         specifier: ^1.2.11
         version: 1.2.11(@shikijs/themes@4.2.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
