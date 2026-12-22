@@ -41,7 +41,7 @@ We gave each agent one task, its own copy of the code and one pull request. So t
   <Fleet />
 </Figure>
 
-The two halves of that picture are two ways of working.
+It shows two ways of working, one after the other.
 
 ### The careful start
 
@@ -59,7 +59,7 @@ By 14 November the foundations were in place, and we changed the rules:
 
 Here are two real pull requests, one from each way of working, on the same clock.
 
-<Figure caption="Times come from the commits and the merges. They weren't the same size of job, but the slow one was only an empty crate and a note." wide>
+<Figure caption="Times come from the commits and the merges. They weren't the same size of job, but the slow one was only a note and an empty crate, which is what Rust calls a package." wide>
   <OneClock />
 </Figure>
 
@@ -71,7 +71,7 @@ The single reviewer still earned its place. It found a valid, very long YARA-L r
 
 ### What running that many agents teaches you
 
-- **They fight over shared files.** Every pull request added a line to the changelog, so every merge broke the others. Now each change brings its own small file, and they're put together at release time.
+- **They fight over shared files.** Nearly every pull request added a line to the changelog, so each merge put the others in conflict. Now each change brings its own small file, and they're put together at release time.
 - **They need separate build folders.** When two agents shared one, Cargo could run one agent's tests against the other's code, and say nothing.
 - **They stop.** Twice in four days, our usage limit made us stop everything. The first time is the block of long lines on the 15th, in the chart above. Because the plan, the open work and the next step were written down in an issue, the agents could pick up where they had stopped.
 
@@ -143,7 +143,7 @@ With 41 pull requests open, a slow check is what everyone waits for. Ours broke 
 
 What we do now is simple. A pull request runs only what it can break. Anything that searches for unknown problems runs at night, and files an issue when it finds one.
 
-We also tried things that didn't work. Cranelift, a faster Rust compiler backend, made [our tests six times slower](https://github.com/opentidehq/opentide/issues/1141), and 113 of them failed.
+We also tried things that didn't work. Cranelift, which can compile Rust faster, made [our tests run six times slower](https://github.com/opentidehq/opentide/issues/1141), and 113 of them failed.
 
 ## What you get
 
@@ -175,7 +175,7 @@ Your terminal, your editor, your pipeline and your agent now get their answers f
 
 **Our CI is over budget.** We want ten minutes for a pull request. On 22 December, half of them took more than 13.
 
-**The night is red.** As we write this, the nightly run has failed ten nights in a row. It does its job, which is to find things before you do, but a run that is always red is easy to stop reading. We're working through the causes one by one.
+**The night is red.** On 22 December, the nightly run had failed ten nights in a row. It does its job, which is to find things before you do, but a run that is always red is easy to stop reading. We're working through the causes one by one.
 
 **Rust doesn't stop you from being wrong.** Since 1.0 we've filed 268 bugs and closed all but 12. Rust can still crash too: in 1.0.0, a query as short as `T | summarize a = arg_max()` was enough to [stop the KQL checks](https://github.com/opentidehq/opentide/issues/2272). We now throw broken queries at it every night, and 95 of the 268 bugs came out of that work.
 

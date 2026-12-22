@@ -87,7 +87,7 @@ export function CiDays() {
       g.stroke();
       g.setLineDash([]);
       g.fillStyle = SUN;
-      g.fillText('10 minutes, today’s budget', 0, y(BUDGET) + 18);
+      g.fillText('10 minutes, today’s budget', 0, y(BUDGET) + (small ? 34 : 18));
 
       const [d, median, slow] = closest(state.day);
       if (d > until) return;

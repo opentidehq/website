@@ -837,6 +837,9 @@
 .goneTabs ~ .ruling {
   min-height: 4.6em;
 }
+.goneTabs ~ .evidence .source pre {
+  white-space: pre-wrap;
+}
 
 @media (max-width: 760px) {
   .readout {
