@@ -389,21 +389,50 @@ test('a changelog with #### subsections and nested lists keeps both', () => {
 
 const extension = releaseProject('vscode-extension');
 
-test('an odd minor of the extension is a pre-release, an even one stable', () => {
+test('an odd minor of the extension before 1.0 is a pre-release, any other stable', () => {
   const [stable, pre] = parseChangelog(nestedFixture, extension);
   assert.equal(stable?.kind, 'minor');
   assert.equal(pre?.kind, 'prerelease');
   assert.equal(kindLabel('prerelease'), 'Pre-release');
-  // A pinned version installs on either channel.
-  assert.equal(pre?.installCommand, 'code --install-extension opentidehq.opentide@0.1.0');
-  assert.deepEqual(pre?.links, [
-    { label: 'Visual Studio Marketplace', href: 'https://marketplace.visualstudio.com/items?itemName=opentidehq.opentide' },
-    { label: 'Open VSX', href: 'https://open-vsx.org/extension/opentidehq/opentide/0.1.0' },
-    { label: 'GitHub Release', href: 'https://github.com/opentidehq/vscode-extension/releases/tag/v0.1.0' },
-  ]);
+  const [odd] = parseChangelog('## [1.3.1] - 2026-12-12\n\nSummary.\n', extension);
+  assert.notEqual(odd?.kind, 'prerelease');
   // Projects without a channel rule keep the kind their version gives.
   const [lsp] = parseChangelog('## [0.5.0] - 2026-10-26\n\nSummary.\n', changelogProject);
   assert.equal(lsp?.kind, 'minor');
+});
+
+test('the extension installs under the id of the registry that carries the version', () => {
+  const parse = (version: string) => parseChangelog(`## [${version}] - 2026-11-23\n\nSummary.\n`, extension)[0];
+  const github = (version: string) => ({
+    label: 'GitHub Release',
+    href: `https://github.com/opentidehq/vscode-extension/releases/tag/v${version}`,
+  });
+  const openVsx = (version: string) => ({
+    label: 'Open VSX',
+    href: `https://open-vsx.org/extension/opentidehq/opentide/${version}`,
+  });
+
+  // The Marketplace carries the extension from 0.3.3, as `opentide.opentide-vscode`.
+  const first = parse('0.3.3');
+  assert.equal(first?.installCommand, 'code --install-extension opentide.opentide-vscode@0.3.3');
+  assert.deepEqual(first?.links, [
+    {
+      label: 'Visual Studio Marketplace',
+      href: 'https://marketplace.visualstudio.com/items?itemName=opentide.opentide-vscode',
+    },
+    openVsx('0.3.3'),
+    github('0.3.3'),
+  ]);
+
+  // Before that only Open VSX did, so VS Code itself cannot install it.
+  const earlier = parse('0.3.2');
+  assert.equal(earlier?.installCommand, 'codium --install-extension opentidehq.opentide@0.3.2');
+  assert.deepEqual(earlier?.links, [openVsx('0.3.2'), github('0.3.2')]);
+
+  // 0.1.0 is on neither.
+  const vsix = parse('0.1.0');
+  assert.equal(vsix?.installCommand, null);
+  assert.deepEqual(vsix?.links, [github('0.1.0')]);
 });
 
 test('a SemVer prerelease is a pre-release in any project', () => {
