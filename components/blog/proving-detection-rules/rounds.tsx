@@ -12,13 +12,13 @@ import styles from './figures.module.css';
  * and on every folded case, all computed in the page by the small model in `model.ts`.
  */
 const ROUNDS: { id: BurstQuery; name: string; does: string; marked: number[] }[] = [
-  { id: 'bins', name: 'First try', does: 'Count failures in ten-minute bins.', marked: [2, 3] },
-  { id: 'overlap', name: 'Second try', does: 'Add a second row of bins, five minutes off the first.', marked: [2, 4, 5] },
+  { id: 'bins', name: 'First try', does: 'Count failures in ten-minute slots.', marked: [2, 3] },
+  { id: 'overlap', name: 'Second try', does: 'Add a second row of slots, five minutes off the first.', marked: [2, 4, 5] },
   { id: 'sliding', name: 'Third try', does: 'Compare each failure with the one 19 before it.', marked: [2, 3, 4, 5, 6] },
 ];
 const TRACES: Record<BurstQuery, { name: string; trace: SignIn[] }[]> = {
   bins: [
-    { name: 'The burst crosses the edge of a bin', trace: unfold([1, 9, 10], 240, 'none') },
+    { name: 'The burst crosses the edge of a slot', trace: unfold([1, 9, 10], 240, 'none') },
     { name: 'One more failure after the sign-in', trace: unfold([0, 20, 0], 540, 'same') },
   ],
   overlap: [
@@ -160,8 +160,8 @@ export function Rounds() {
           {alerts
             ? 'The 20 failures are counted from the last one back, wherever they fall, and the sign-in follows.'
             : which === 0
-              ? `Twenty failures in ten minutes, and no bin holds more than ${Math.max(...rows.flat().map((b) => b.failures))}.`
-              : 'The query looks for a sign-in after the bin’s last failure. The attacker’s script tried once more after it got in.'}
+              ? `Twenty failures in ten minutes, and no slot holds more than ${Math.max(...rows.flat().map((b) => b.failures))}.`
+              : 'The query looks for a sign-in after the slot’s last failure. The attacker’s script tried once more after it got in.'}
         </p>
       </div>
     </div>

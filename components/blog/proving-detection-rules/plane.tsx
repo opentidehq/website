@@ -34,7 +34,7 @@ const CHOICES: { id: PairQuery; name: string; lines: typeof QUERIES.pairBin | ty
     name: 'Within an hour',
     lines: QUERIES.pairSpan,
     marked: [1, 2],
-    say: 'The two shapes are the same. Every pair the contract asks for raises an alert, and no other pair does.',
+    say: 'The two shapes are the same. Every pair that should raise an alert does, and no other pair does.',
   },
 ];
 type Point = [number, number];
@@ -194,9 +194,9 @@ export function EveryPair() {
         <Code lines={choice.lines} marked={choice.marked} label="The join, in KQL" />
         <p>{choice.say}</p>
         <ul className={styles.key}>
-          <li data-c="ok">Owed, and it alerts</li>
-          <li data-c="miss">Owed, and nothing happens</li>
-          {query === 'bin' && <li data-c="noise">Not owed, and it alerts</li>}
+          <li data-c="ok">Should alert, and does</li>
+          <li data-c="miss">Should alert, and does not</li>
+          {query === 'bin' && <li data-c="noise">Should not alert, and does</li>}
         </ul>
         <p className={styles.read} aria-live="polite">
           {at ? (
