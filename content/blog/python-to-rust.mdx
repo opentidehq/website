@@ -1,0 +1,101 @@
+---
+title: Rewriting opentide in Rust, with Python as the judge
+description: In 18 days, opentide went from Python to Rust. For most of the way, the old version judged the new one. This is what it caught, and what it couldn't.
+author: opentide
+date: 2026-12-22
+tags:
+  - engineering
+---
+
+import { CoinMiner, EighteenDays, Judge, Race, TwoAnswers } from '@/components/blog/python-to-rust';
+
+When you run `opentide validate` today, all the work happens in Rust. On 7 November 2026, opentide was about 90,000 lines of Python. On 25 November we released 1.0.0, and the Python that did that work was gone. It took 816 pull requests, and 237 of them were fixes.
+
+This is how we did it, and what broke on the way.
+
+## Two engines, two answers
+
+We had written opentide twice. The command line was in Python. The language server, which checks a rule while you type, was in Rust. They were meant to agree, so we planted 80 faults in a healthy repository and asked them both.
+
+<Figure caption="80 planted faults: 16 kinds, in 5 files each. Point at a group to see what it meant for you." wide>
+  <TwoAnswers />
+</Figure>
+
+Nearly one fault in four got two different answers, or none. You could fix everything your editor underlined, push, and still watch the pipeline fail.
+
+Python was also slow in a way we couldn't tune away. On a repository of 1,100 objects, `validate` took 3 seconds when all was well and 13 when it had 1,000 warnings to show. A third of that work was reading files a second time to find line numbers.
+
+So we planned one core in Rust, with the command line, the editor and the SDKs all built from it.
+
+## Python becomes the judge
+
+A rewrite can lose behaviour that nobody wrote down. So before porting anything, we froze a Python release and recorded what it did: 1,188 command runs at first, 1,809 by the end. Each recording kept the text on screen, the exit code, the JSON and every file the command wrote.
+
+Then Rust had to give the same answers. When it didn't, there were two ways out. We fixed Rust, or we wrote the difference down in a ledger, with a reason and an issue. Any other difference failed the check.
+
+Coding agents wrote most of the code, many of them at once. None of them got to decide that a command was finished. The recordings did.
+
+Some differences took real thought. Here are four of them, and you're the reviewer.
+
+<Figure caption="Shortened from real output. Case 1 is from the pull request that fixed it. Case 4's Rust answer is from the issue that reported it. We ran the rest again for this post, on 0.28.1, the last Python release, and on 1.4.1." wide>
+  <Judge />
+</Figure>
+
+The last case taught us the most. A judge only knows what it knows. If Python was wrong and Rust copied it faithfully, everything matched.
+
+## Eighteen days
+
+Each dot is one pull request. Drag the slider to walk through the days, and point at a dot to read what it did.
+
+<Figure caption="Every pull request merged into the migration, by day. Rust includes the editor engine that moved in on 8 November, and the tests written inside its source files." wide>
+  <EighteenDays />
+</Figure>
+
+On 13 November, [one pull request](https://github.com/opentidehq/opentide/pull/1020) took the Python in the package from 93,630 lines to 1,987. Four days later we retired the judge as well, and [deleted its recordings](https://github.com/opentidehq/opentide/issues/1142): more than 800,000 lines. Rust now has its own tests, and nothing in opentide asks what Python would have done.
+
+The days after that went to speed, five release candidates, and running the result against real products.
+
+## What went wrong
+
+### We ported too much Python
+
+When you misspell a value, opentide suggests the right one. Python's standard library did that for us, so [we ported that part to Rust](https://github.com/opentidehq/opentide/pull/870) and proved it identical on 3,240 cases. We merged it, and [took it out again](https://github.com/opentidehq/opentide/pull/875) 97 minutes later. Nobody needs Python's exact suggestions. They need good ones.
+
+The rule became: use a good Rust library, and write down what changes. Even so, [a later review](https://github.com/opentidehq/opentide/issues/1140) found about 84 places, some 1,900 lines, whose only job was to print things the way Python does.
+
+### Python kept moving
+
+Seven Python releases came out while we were replacing Python. They brought Graylog, Exabeam, Bitdefender and Google SecOps, so we had to catch up with ourselves.
+
+One of those merges quietly dropped two speed-ups, and `lint` became about three times slower. Every answer was still right, so no comparison could notice. [The benchmark did](https://github.com/opentidehq/opentide/pull/1173).
+
+### Our own content looked like malware
+
+opentide carries Falco's default rules, so it can check yours. Those rules list the domains that coin miners talk to. ClamAV found one of them inside our Windows build, and decided that opentide was a coin miner.
+
+<Figure caption="Part of the list, and bytes from the same file once compressed. The whole file goes from 197 KB to 26 KB.">
+  <CoinMiner />
+</Figure>
+
+Now we [compress that data](https://github.com/opentidehq/opentide/pull/1746) when we build, and every release is scanned before it ships.
+
+## What you get
+
+The same work, in a fraction of the time. Pick a command and watch both versions run it.
+
+<Figure caption="Real durations, replayed. A repository of 300 threats, 300 objectives and 500 rules, on the same model of processor with 4 cores: opentide 0.23.0 in Python, and the Rust version of 29 November. Medians of 5 runs." wide>
+  <Race />
+</Figure>
+
+`validate` also needs about a third of the memory, 68 MiB instead of 189. And installing opentide used to bring 75 other packages along. Now it brings none.
+
+Rust didn't make the code shorter. Halfway through, the part that replaced Python was already longer than the Python it replaced. What we got for it is one answer: your terminal, your editor, your pipeline and your agent all ask the same engine.
+
+## If you're planning one
+
+- **Record first.** Write down what the old version does before you write any of the new one.
+- **Make every difference a decision.** A reason and a link are enough. "It's just formatting" is a fine reason, once someone has written it.
+- **Test against the real thing too.** Two versions can agree and both be wrong.
+- **Then let the old version go.** We deleted the judge after ten days. Any longer, and it would have kept us writing Python in Rust.
+
+The whole history is public, wrong turns included: start with [the plan](https://github.com/opentidehq/opentide/blob/development/docs/internal/unified-core.md) or [the epic](https://github.com/opentidehq/opentide/issues/790).
