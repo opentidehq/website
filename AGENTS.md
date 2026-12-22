@@ -97,9 +97,14 @@ crate change goes unchecked). The checks read no gitlink and no network.
 in the table above. Never list the checks again anywhere else, in this repository or a guard:
 the guards call the script, so they follow.
 
-## Release notes
+## The changelog
 
-`/releases/` renders opentide's `docs/usage/releases.md` (synced with the docs) and the
-`CHANGELOG.md` files `pnpm sync:changelogs` copies into `content/releases/`. `lib/releases.ts`
-parses them strictly; a file it rejects keeps the committed copy. `README.md`, "Release notes",
-has the format.
+`/changelog/` renders the `CHANGELOG.md` files `pnpm sync:changelogs` copies into
+`content/releases/`, and opentide's `docs/usage/releases.md` (synced with the docs), which says
+the same releases in fewer words. `lib/changelog.ts` parses them strictly in the sync, where a file
+it rejects keeps the committed copy, and skips what it cannot read in a build. `README.md`, "The
+changelog", has the format.
+
+## Design
+
+`DESIGN.md` has the rules of the site's look, motion and words. Read it before changing a page.
