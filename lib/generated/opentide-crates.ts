@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "37690c8152196ed1adebfa2266ecaf6b94ddee3a";
+export const CRATES_SOURCE = "c6dd00a293450977bc00714eb334d24ce3e09af4";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
