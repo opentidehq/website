@@ -5,7 +5,7 @@ import { DAYS } from './data';
 import { SKY, SUN, useStage, type Stage } from './stage';
 import styles from './python-to-rust.module.css';
 
-type Pull = [number: number, day: number, kind: 0 | 1 | 2, title: string];
+type Pull = [number: number, day: number, kind: 0 | 1 | 2, title: string, opened: number, merged: number];
 
 interface Dot {
   pull: Pull;

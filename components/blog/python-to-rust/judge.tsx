@@ -1,12 +1,10 @@
 'use client';
 
-import { Fragment, useState } from 'react';
+import { useState } from 'react';
+import { Lines, type Line } from './lines';
 import styles from './python-to-rust.module.css';
 
 const VERDICTS = ['Rust is wrong', 'Python is wrong', 'Both are fine', 'Both are wrong'] as const;
-
-type Tone = 'e' | 'k' | 'd' | 's' | 'm' | 'p';
-type Line = (string | [Tone, string])[];
 
 interface Case {
   title: string;
@@ -85,27 +83,10 @@ const CASES: Case[] = [
     python: [ok('1 object valid · 1 query')],
     rust: [ok('1 object valid · 1 query')],
     answer: 3,
-    why: 'The >- joins the lines into one, so the comment swallows the filter after it. The deployed rule would match every security event. The engines agreed, and a comparison has nothing to say when they agree. A smoke test against real products found it. Today it’s an error.',
+    why: 'The >- joins the lines into one, so the comment swallows the filter after it. The deployed rule would match every security event. Python and Rust agreed, and a comparison has nothing to say when they agree. A smoke test against real products found it. Today it’s an error.',
     link: { href: `${PR}1687`, label: 'The fix' },
   },
 ];
-
-function Lines({ lines }: { lines: Line[] }) {
-  return lines.map((line, i) => (
-    <Fragment key={i}>
-      {line.map((part, j) =>
-        typeof part === 'string' ? (
-          part
-        ) : (
-          <span key={j} className={styles[`tone-${part[0]}`]}>
-            {part[1]}
-          </span>
-        ),
-      )}
-      {i < lines.length - 1 && '\n'}
-    </Fragment>
-  ));
-}
 
 export function Judge() {
   const [at, setAt] = useState(0);

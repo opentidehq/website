@@ -1,21 +1,23 @@
 ---
-title: Rewriting opentide in Rust, with Python as the judge
-description: In 18 days, opentide went from Python to Rust. For most of the way, the old version judged the new one. This is what it caught, and what it couldn't.
+title: How we rewrote opentide in Rust in 18 days
+description: 816 pull requests, up to 41 of them open at once, most of them written by coding agents. Why we left Python, how we worked, what broke, and what we're still fixing.
 author: opentide
 date: 2026-12-22
 tags:
   - engineering
 ---
 
-import { CoinMiner, EighteenDays, Judge, Race, TwoAnswers } from '@/components/blog/python-to-rust';
+import { CiDays, CoinMiner, EighteenDays, Fleet, Gone, Judge, OneClock, Race, TwoAnswers } from '@/components/blog/python-to-rust';
 
 When you run `opentide validate` today, all the work happens in Rust. On 7 November 2026, opentide was about 90,000 lines of Python. On 25 November we released 1.0.0, and the Python that did that work was gone. It took 816 pull requests, and 237 of them were fixes.
 
-This is how we did it, and what broke on the way.
+Coding agents wrote most of it. This is why we moved, how we worked with that many agents, what broke, and what we're still fixing.
 
-## Two engines, two answers
+## Why we left Python
 
-We had written opentide twice. The command line was in Python. The language server, which checks a rule while you type, was in Rust. They were meant to agree, so we planted 80 faults in a healthy repository and asked them both.
+There wasn't one reason. There were four.
+
+**We had written opentide twice.** The command line was in Python. The language server, which checks a rule while you type, was in Rust. They were meant to agree, so we planted 80 faults in a healthy repository and asked them both.
 
 <Figure caption="80 planted faults: 16 kinds, in 5 files each. Point at a group to see what it meant for you." wide>
   <TwoAnswers />
@@ -23,17 +25,63 @@ We had written opentide twice. The command line was in Python. The language serv
 
 Nearly one fault in four got two different answers, or none. You could fix everything your editor underlined, push, and still watch the pipeline fail.
 
-Python was also slow in a way we couldn't tune away. On a repository of 1,100 objects, `validate` took 3 seconds when all was well and 13 when it had 1,000 warnings to show. A third of that work was reading files a second time to find line numbers.
+**It was slow in a way we couldn't tune away.** On a repository of 1,100 objects, `validate` took 3 seconds when all was well and 13 when it had 1,000 warnings to show. A third of that work was reading files a second time to find line numbers.
 
-So we planned one core in Rust, with the command line, the editor and the SDKs all built from it.
+**Other people's packages could break it.** Installing opentide brought 75 of them along. We'll come back to what that did to a repository with 189 Sentinel rules.
 
-## Python becomes the judge
+**It couldn't go where our users are.** Our VS Code extension had to carry a whole Python with it: eight different downloads, over 50 MB each. In a browser, that half of opentide couldn't run at all.
+
+So we planned one core in Rust, with the command line, the editor, the browser and the SDKs all built from it.
+
+## One agent, one pull request
+
+We gave each agent one task, its own copy of the code and one pull request. So the number of pull requests open at the same time is a fair count of the agents at work. Each line here is one, from the moment it opened to the moment it was merged.
+
+<Figure caption="All 816 pull requests of the migration. Move across the chart to see how many were open, and what they were doing. Some agents opened several in a row, and one waiting for a merge counts as open." wide>
+  <Fleet />
+</Figure>
+
+The two halves of that picture are two ways of working.
+
+### The careful start
+
+For the first pull requests we used the heaviest setting our agents have, the one where an agent plans its own team of subagents. Every change went through several rounds of review. Then came a second, separate check: three reviewers, each looking for something different, and a sceptic whose job was to prove their findings wrong. Whatever survived was fixed, and the fixes were checked again.
+
+It found real mistakes. It also took a very long time. The first twelve pull requests stayed open for a median of 20 hours.
+
+### Small, and many
+
+By 14 November the foundations were in place, and we changed the rules:
+
+- **Under 500 lines** for each pull request.
+- **One reviewer, not a team.** Always a fresh agent that hadn't written the code. It got the change and what it had to achieve, but not the author's conclusions.
+- **Merge when it's green.** One check decides, and nobody waits for a slot.
+
+Here are two real pull requests, one from each way of working, on the same clock.
+
+<Figure caption="Times come from the commits and the merges. They weren't the same size of job, but the slow one was only an empty crate and a note." wide>
+  <OneClock />
+</Figure>
+
+Half of the pull requests opened on 14 November were merged within half an hour. Two days later, 41 were open at once.
+
+The best example is the query languages. We had 11 parsers to replace, so we wrote 11 issues, on the evening of 14 November. By the morning of the 17th, all 11 ran on new parsers and the old library was deleted.
+
+The single reviewer still earned its place. It found a valid, very long YARA-L rule that crashed the analyser, and an ES|QL query that would have taken 48 seconds to check. Both were fixed before they were merged.
+
+### What running that many agents teaches you
+
+- **They fight over shared files.** Every pull request added a line to the changelog, so every merge broke the others. Now each change brings its own small file, and they're put together at release time.
+- **They need separate build folders.** When two agents shared one, Cargo could run one agent's tests against the other's code, and say nothing.
+- **They stop.** Twice in four days, our usage limit made us stop everything. The first time is the block of long lines on the 15th, in the chart above. Because the plan, the open work and the next step were written down in an issue, the agents could pick up where they had stopped.
+
+## Python as the safety net
 
 A rewrite can lose behaviour that nobody wrote down. So before porting anything, we froze a Python release and recorded what it did: 1,188 command runs at first, 1,809 by the end. Each recording kept the text on screen, the exit code, the JSON and every file the command wrote.
 
 Then Rust had to give the same answers. When it didn't, there were two ways out. We fixed Rust, or we wrote the difference down in a ledger, with a reason and an issue. Any other difference failed the check.
 
-Coding agents wrote most of the code, many of them at once. None of them got to decide that a command was finished. The recordings did.
+No agent got to decide that its own work was finished. The recordings were the judge.
 
 Some differences took real thought. Here are four of them, and you're the reviewer.
 
@@ -47,15 +95,21 @@ The last case taught us the most. A judge only knows what it knows. If Python wa
 
 Each dot is one pull request. Drag the slider to walk through the days, and point at a dot to read what it did.
 
-<Figure caption="Every pull request merged into the migration, by day. Rust includes the editor engine that moved in on 8 November, and the tests written inside its source files." wide>
+<Figure caption="Every pull request merged into the migration, by day. Rust includes the editor's code, which moved in on 8 November, and the tests written inside its source files." wide>
   <EighteenDays />
 </Figure>
 
 On 13 November, [one pull request](https://github.com/opentidehq/opentide/pull/1020) took the Python in the package from 93,630 lines to 1,987. Four days later we retired the judge as well, and [deleted its recordings](https://github.com/opentidehq/opentide/issues/1142): more than 800,000 lines. Rust now has its own tests, and nothing in opentide asks what Python would have done.
 
-The days after that went to speed, five release candidates, and running the result against real products.
-
 ## What went wrong
+
+### The comparison passed, and the product didn't work
+
+On 19 November everything was green. Then five agents used opentide the way a new user would, against real Elastic, Graylog, Splunk and Falco servers. They came back with [87 problems](https://github.com/opentidehq/opentide/blob/development/docs/internal/smoke-test-report.md).
+
+The worst was in the pipeline we generate for you. Its production job promoted your rules, [deployed them to no tenant at all](https://github.com/opentidehq/opentide/issues/1653), and reported success. The first release candidate had to wait.
+
+In total we filed 200 issues during the migration. 56 were the plan itself, written on the first day. All 200 are closed.
 
 ### We ported too much Python
 
@@ -79,7 +133,21 @@ opentide carries Falco's default rules, so it can check yours. Those rules list 
 
 Now we [compress that data](https://github.com/opentidehq/opentide/pull/1746) when we build, and every release is scanned before it ships.
 
+## Our CI had to be rebuilt twice
+
+With 41 pull requests open, a slow check is what everyone waits for. Ours broke down twice, and both times for a good reason: we kept adding checks that each made sense.
+
+<Figure caption="Every CI run on a pull request that passed the first time, 2 November to 22 December. White is the median, and the pale area reaches up to the slowest tenth." wide>
+  <CiDays />
+</Figure>
+
+What we do now is simple. A pull request runs only what it can break. Anything that searches for unknown problems runs at night, and files an issue when it finds one.
+
+We also tried things that didn't work. Cranelift, a faster Rust compiler backend, made [our tests six times slower](https://github.com/opentidehq/opentide/issues/1141), and 113 of them failed.
+
 ## What you get
+
+### Speed
 
 The same work, in a fraction of the time. Pick a command and watch both versions run it.
 
@@ -87,15 +155,40 @@ The same work, in a fraction of the time. Pick a command and watch both versions
   <Race />
 </Figure>
 
-`validate` also needs about a third of the memory, 68 MiB instead of 189. And installing opentide used to bring 75 other packages along. Now it brings none.
+`validate` also needs about a third of the memory, 68 MiB instead of 189.
 
-Rust didn't make the code shorter. Halfway through, the part that replaced Python was already longer than the Python it replaced. What we got for it is one answer: your terminal, your editor, your pipeline and your agent all ask the same engine.
+### Bugs that can't come back
+
+We went back through the 120 bugs filed against opentide before the rewrite. At least 17 were Python itself giving way: a raw exception where you expected an answer, or a package missing underneath.
+
+<Figure caption="Shortened from the bug reports, and from the same situation on 1.4.1, which we ran for this post. Python's versions were fixed one by one at the time." wide>
+  <Gone />
+</Figure>
+
+We had fixed each of them in Python. What changed is that these kinds of bug have nowhere to live. Nothing is loaded at the last moment, because opentide now installs no other package. And a value that might be missing has to be handled before the code compiles.
+
+### One opentide, everywhere
+
+Your terminal, your editor, your pipeline and your agent now get their answers from the same code. The VS Code extension went from eight downloads of over 50 MB to a single one of under 20 MB, for every system. The same code also runs in a browser and in Node.js.
+
+## What is still hard
+
+**Our CI is over budget.** We want ten minutes for a pull request. On 22 December, half of them took more than 13.
+
+**The night is red.** As we write this, the nightly run has failed ten nights in a row. It does its job, which is to find things before you do, but a run that is always red is easy to stop reading. We're working through the causes one by one.
+
+**Rust doesn't stop you from being wrong.** Since 1.0 we've filed 268 bugs and closed all but 12. Rust can still crash too: in 1.0.0, a query as short as `T | summarize a = arg_max()` was enough to [stop the KQL checks](https://github.com/opentidehq/opentide/issues/2272). We now throw broken queries at it every night, and 95 of the 268 bugs came out of that work.
+
+**Agents write tests that prove nothing.** A test can run a line without noticing what it does. We change the code on purpose and see if a test fails, and by 8 December [771 such changes](https://github.com/opentidehq/opentide/blob/development/docs/internal/test-strength.md) had gone unnoticed. Now every one becomes an issue.
+
+**Some rules still can't be previewed.** On CrowdStrike, SentinelOne, Google SecOps and a few others, a pull request [can't create a new rule on your staging tenant](https://github.com/opentidehq/opentide/issues/4228) yet. It only arrives there after the merge.
 
 ## If you're planning one
 
 - **Record first.** Write down what the old version does before you write any of the new one.
-- **Make every difference a decision.** A reason and a link are enough. "It's just formatting" is a fine reason, once someone has written it.
+- **Spend the heavy review on the foundations.** After that, small changes and one fresh reviewer find the bugs, and you get your week back.
+- **Write the plan where every agent can read it.** One of them will stop halfway.
 - **Test against the real thing too.** Two versions can agree and both be wrong.
-- **Then let the old version go.** We deleted the judge after ten days. Any longer, and it would have kept us writing Python in Rust.
+- **Then let the old version go.** We deleted the recordings after ten days. Any longer, and they would have kept us writing Python in Rust.
 
 The whole history is public, wrong turns included: start with [the plan](https://github.com/opentidehq/opentide/blob/development/docs/internal/unified-core.md) or [the epic](https://github.com/opentidehq/opentide/issues/790).
