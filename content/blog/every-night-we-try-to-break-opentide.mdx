@@ -20,7 +20,7 @@ Coding agents open most of our changes now. We want to hand them more: whole fea
 
 It has to be, because of the pace. In August, opentide was 44,000 lines of Python. Today it is 1.4 million lines, most of it Rust, and we have shipped 59 releases since September.
 
-<Figure wide caption="Every dot is one pull request we merged. The lines are Rust and Python at the end of each month, tests included. Part of November’s jump is our query parsers moving in from its own repository.">
+<Figure wide caption="Every dot is one pull request we merged. The lines are Rust and Python at the end of each month, tests included. Part of November’s jump is our query parsers moving in from their own repository.">
   <Growth />
 </Figure>
 
@@ -78,7 +78,7 @@ Tests and fuzzers share one limit: they only know about the inputs they tried. T
 
 So where a quiet mistake hurts most, we stop trying inputs and prove the code instead. This is called formal verification. We write down what the function promises, right above the function. Then a tool called [Verus](https://github.com/verus-lang/verus) reasons about it the way you would with algebra. It never picks a number. It says “let the count be any number”, and follows every path the code can take. If a single path could break the promise, the code cannot be merged.
 
-<Figure wide caption="This is the function from the lookback bug. Every short stroke stands for a range of inputs nobody has checked. We ran Verus on each of the four combinations, and the last line is what it said.">
+<Figure wide caption="This is the function from the lookback bug. Every short stroke stands for a range of inputs nobody has checked. We ran Verus on each of the four combinations, and the output below is what it said.">
   <ProveIt />
 </Figure>
 
