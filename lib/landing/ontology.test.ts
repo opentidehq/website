@@ -59,7 +59,7 @@ test('ontology map: every node sits on the canvas', () => {
 });
 
 /**
- * A node's schema tag (`threat::1.0`) is the one specification fact this module states in its
+ * A node's schema tag (`threat::1.1`) is the one specification fact this module states in its
  * own words rather than copying from the demo file. `ontology.ts` is deliberately import-free so
  * the map does not pull the demo registry into the landing's first load, so the check lives here
  * instead of being a derivation.

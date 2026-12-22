@@ -59,5 +59,5 @@ test('showcase: the objects it names exist in the demo repository', () => {
   }
   assert.ok(files['objects/objectives/credential-access-via-lsass.yaml'].includes('    - name: LSASS process access\n'));
   assert.ok(VISIBILITY_TOML.includes('name = "DeviceProcessEvents"'));
-  assert.ok(files['objects/threats/gateway-exploitation-cve-2026-0300.yaml'].includes(`    - relation: sequence::preceeds\n      vector: ${CHAINED}\n`));
+  assert.ok(files['objects/threats/gateway-exploitation-cve-2026-0300.yaml'].includes(`    - relation: sequence::precedes\n      vector: ${CHAINED}\n`));
 });
