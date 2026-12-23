@@ -80,9 +80,9 @@ It also shows the nearest things that don't count, such as nineteen failures, or
 
 ## How to prove a query without running it
 
-Good reviewers already do this. They see `bin(Time, 10m)`, they don't run anything, and they ask: what if the burst crosses the edge of a slot? They found the bug by reading. opentide asks the same kind of question, but it asks all of them, and it doesn't stop at the ones that come to mind.
+Think of a good reviewer. They see `bin(Time, 10m)` in a query and ask what happens when the burst crosses the edge of a slot. They find the bug by reading, without running anything. opentide works the same way, except that it covers every case, and not only the ones that come to mind.
 
-It can do that because a query is a precise statement about a log. "One slot holds 20 failures" is true or false for any log you can think of. The contract is a statement too: "any ten minutes hold 20 failures". A missed attack is a log where the contract's statement is true and the query's is false. So opentide searches for a way to make that happen, the way you would solve an equation.
+This is possible because a query is a condition on the log. Ours alerts when one slot holds 20 failures. The contract is a condition too: any ten minutes hold 20 failures. A missed attack is a log that meets the contract's condition and not the query's. So opentide looks for such a log the way you solve an equation, by working out what would have to be true of it.
 
 Here is the whole search for one rule. To keep it small, it leaves out the sign-in after the burst.
 
@@ -90,7 +90,7 @@ Here is the whole search for one rule. To keep it small, it leaves out the sign-
   <Reason />
 </Figure>
 
-This is how time is handled. The times aren't given, they are unknowns, and only what the query can notice about them matters: which side of an edge they fall on, which comes first, how far apart they are. If numbers exist that break the rule, opentide turns them into a log. If none can exist, that is the proof.
+This is how time is handled. The times are unknowns, as in an equation. All that matters is what the query can notice about them: which side of an edge they fall on, which comes first, and how far apart they are. If numbers exist that break the rule, opentide turns them into a log. If none can exist, that is the proof.
 
 The same question works for the other rules in this post:
 
