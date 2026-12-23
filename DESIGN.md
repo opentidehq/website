@@ -35,7 +35,7 @@ There is no utility framework.
 - Plain sentences. Say opentide, the CLI, the SDK or the MCP server, never "the engine".
 - **No number without a source.** "Attackers keep getting faster" is a picture, with no figures.
 - Machine speed is the point, and people are above the loop, not a step in it. Say what waits for a person
-  today (the merge) and what is still a draft. `PRODUCT.md`, "Positioning", defines the terms.
+  today (the merge) and what has not shipped yet. `PRODUCT.md`, "Positioning", defines the terms.
 - Never count the platforms. Do not lead with what a platform lacks.
 - Examples are current attacks and whole, real files. `pnpm verify:home` runs them through opentide.
 - The coding agent on the home page is a generic one.

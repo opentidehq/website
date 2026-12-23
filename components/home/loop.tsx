@@ -60,7 +60,7 @@ export function Loop() {
             <p>
               Checks strong enough to settle more on their own. <Link href="/docs/specifications/rfcs/0040-query-contracts/">Query contracts</Link>{' '}
               prove what a rule catches, and <Link href="/docs/specifications/rfcs/0025-exclusions-on-every-platform/">exclusions</Link>{' '}
-              expire by themselves. Both are drafts.
+              expire by themselves. Neither has shipped yet.
             </p>
           </div>
         </div>
