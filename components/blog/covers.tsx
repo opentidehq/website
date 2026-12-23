@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { Cover as NetsCover } from './every-night-we-try-to-break-opentide/cover';
+import { Cover as PythonToRust } from './python-to-rust/cover';
 import { StrokeCover } from './stroke-cover';
 
 /**
@@ -10,6 +11,7 @@ import { StrokeCover } from './stroke-cover';
 export const covers: Record<string, ComponentType> = {
   'every-night-we-try-to-break-opentide': NetsCover,
   'spec-driven-detection-engineering': () => <StrokeCover kind="line" />,
+  'python-to-rust': PythonToRust,
   'the-next-step-for-opentide': () => <StrokeCover kind="pack" />,
 };
 
