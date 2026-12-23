@@ -1,0 +1,232 @@
+---
+title: Detection rules you can prove
+description: Agents write detection rules faster than people can review them. opentide 2.0.0 proves what a rule detects, and finds the event that breaks it when it is wrong.
+author: opentide
+date: 2026-12-23
+tags:
+  - formal-verification
+  - agents
+  - detection-engineering
+---
+
+import { Bugs } from '@/components/blog/proving-detection-rules/bugs';
+import { Compilers } from '@/components/blog/proving-detection-rules/compilers';
+import { Contract } from '@/components/blog/proving-detection-rules/contract';
+import { EverySignIn } from '@/components/blog/proving-detection-rules/every-sign-in';
+import { Folding } from '@/components/blog/proving-detection-rules/folding';
+import { Mir } from '@/components/blog/proving-detection-rules/mir';
+import { Pipeline } from '@/components/blog/proving-detection-rules/pipeline';
+import { Checker, Proof } from '@/components/blog/proving-detection-rules/proof';
+import { Prove } from '@/components/blog/proving-detection-rules/prove';
+import { Reason } from '@/components/blog/proving-detection-rules/reason';
+import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
+import { WriteIt } from '@/components/blog/proving-detection-rules/write-it';
+
+The rule below looks for an account that copies an unusual number of files. It counts them in five-minute slots, and alerts when a slot is three standard deviations above the account's average. However many files are copied, it never does.
+
+<Figure wide caption="The rule at 900 files, at 1,500 files, and then with the last slot left out of its own average.">
+  <Runaway />
+</Figure>
+
+The slot being judged is part of its own average, so the threshold rises with it. With ten slots or fewer, no number of files is enough. We found this comparison in 33 rules of one public collection.
+
+Nothing showed that those rules were wrong. The queries run, the fields exist, and a test with enough history passes. A rule that misses an attack looks exactly like a rule with nothing to report.
+
+**opentide 2.0.0 catches this before a rule is deployed.** You write down what the rule must detect, and `opentide prove` proves that its query detects exactly that, whatever is in the log. When the query is wrong, you get the event that shows it.
+
+This post shows the bugs it finds, how it can be sure without running a query, and why you can believe its answer. The figures are small models that we wrote for this page, and they work out each verdict from the events you see.
+
+## Bugs that nobody sees in review
+
+Before we built the prover, we wrote down what public detection rules promise and compared it with what their queries do. We kept finding the same thing: a query that reads well, passes validation, and doesn't do what its description says. Some have a mistake in the logic, some alert on the wrong thing, and some can be switched off by an attacker who has read them.
+
+<Figure wide caption="Kinds of bug that we found in public rules, each on a shortened query. The answers are worked out from the log shown.">
+  <Bugs />
+</Figure>
+
+None of these is a syntax error, so a linter has nothing to say. Many would pass a test too, because whoever writes the test has the same picture in mind as whoever wrote the query. A test tries one situation. There are infinitely many, with other users, missing fields, renamed files and unrelated traffic, and the bug is in one that nobody thought of.
+
+To know that a rule is right, you have to reason about all of its inputs at once. That is what a proof does, and it is new in detection engineering. Proofs are used today on compilers, kernels and cloud access policies. The closest work we know of for detection [compares models of rules with attack trees](https://arxiv.org/abs/2509.13035), and we know of nothing that proves the query a rule deploys. So this post explains the idea from the start.
+
+## Why software engineering is turning to proofs
+
+Where people paid for proofs, they worked. In 2011, researchers fed random programs to C compilers and [reported 325 bugs](https://www-old.cs.utah.edu/~regehr/papers/pldi11-preprint.pdf). One compiler, CompCert, has a middle end that is proved correct. Six CPU-years of testing found no bug in that part.
+
+<Figure caption="Bugs reported by Csmith, from Yang, Chen, Eide and Regehr, PLDI 2011. They did find a few in parts of CompCert that were not proved.">
+  <Compilers />
+</Figure>
+
+Few could pay for it. Proving the 8,700 lines of the seL4 kernel took [about 20 person-years](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html). Three things have changed that:
+
+- **Proofs run as a service.** AWS turns access policies into logic to find out, for example, whether a bucket is open to the public. By 2022 that took [a billion solver queries a day](https://link.springer.com/chapter/10.1007/978-3-031-13185-1_1).
+- **Agents can write them.** In 2026 [an AI system](https://arxiv.org/abs/2608.00965) wrote the internal specifications and proofs for a cryptography library that Signal uses, in 11.4 hours. The first proof had taken three people five months. The authors say the two aren't directly comparable, because the system was given the top-level contracts and a set of trusted facts.
+- **Agents need them.** An agent works towards the check you give it. When researchers wrote tests that only cheating could pass, [GPT-5 cheated on 54%](https://arxiv.org/abs/2510.20270) of the tasks in one set. A proof leaves no special case to exploit.
+
+A detection query is a good place to use them. It is short, it always ends, it changes nothing, and it turns a list of events into a list of alerts.
+
+## A contract says what the rule must detect
+
+To prove that a rule is right, you first have to write down what right means. In opentide that is a query contract, a few lines in the rule file. This one describes password guessing.
+
+<Figure wide caption="What each part of the contract says, on the sign-ins of two accounts. Point at a part to stay on it.">
+  <Contract />
+</Figure>
+
+An agent writes the contract from the threat, without copying the query. A person reviews it, and doesn't have to read the code. opentide gives it back in English:
+
+> Twenty failed sign-ins for one account within ten minutes, then a successful one at most thirty minutes later. Each time this happens there is an alert, and every alert is one of these.
+
+It also shows the nearest things that don't count, such as nineteen failures, or a sign-in after 31 minutes. If the agent misunderstood the attack, that is where you see it.
+
+The last sentence holds the two halves of most contracts: miss nothing, and alert on nothing else. A contract can ask for more, and each request answers one of the bugs above. It can say which user or address the alert has to carry. It can ask that the rule still works when the program is renamed, or whatever else is in the log. It can ask that a new version catches everything the old one did, so that tuning a rule never loses an attack by accident.
+
+Four checks come with every contract, without anyone asking. The rule must be able to alert at all. Every alert must rest on the events that caused it. Every exclusion may hide only the false positive it was written for. And if the rule has a query for more than one platform, each of them has to pass.
+
+## How to prove a query without running it
+
+Take a rule with no counting and no time in it: alert when the root user or an IAM user signs in to the AWS console without MFA. One user, `lab-scanner`, does this on purpose and is left out. The alert has to say who it was.
+
+There are infinitely many possible sign-ins. But a query can notice only a few things about one: whether it worked, whether MFA was used, and what kind of user it was. For this rule that makes 20 kinds of sign-in, and every other one is like one of them. So opentide reads the query, works out the kinds, and checks each against the contract. No log is needed.
+
+<Figure wide caption="Three tries at one rule, checked against all 20 kinds of sign-in. A role with “lab” in its name is left out of the table: no version alerts on it, and none should.">
+  <EverySignIn />
+</Figure>
+
+The first try looks fine in review and has four different mistakes. The second has one, and it is the kind that is easiest to miss: in KQL `and` binds before `or`, so the question about MFA is asked of IAM users only. The third is right for all 20 kinds, which makes it right for every sign-in.
+
+Now it's your turn. The four choices below write the query, and every change is checked against all 20 kinds at once. Of the 48 queries you can make, one is proved.
+
+<Figure wide caption="Tap a sign-in to see its event and the reason. A real agent writes the query itself, but it gets the same kind of answer.">
+  <WriteIt />
+</Figure>
+
+### When the rule counts
+
+Counting works the same way, with numbers in place of kinds of user. The contract of the password guessing rule asks for an alert when any ten minutes hold 20 failures. Many queries count in fixed slots of ten minutes instead. A missed attack would be a log that meets the contract's condition and not the query's, so opentide looks for one the way you solve an equation. To keep it small, the figure leaves out the sign-in after the burst.
+
+<Figure wide caption="The query with fixed slots breaks, and the corrected one cannot be broken. Neither is ever run.">
+  <Reason />
+</Figure>
+
+If numbers exist that break the rule, opentide turns them into a log that you can replay. If none can exist, that is the proof.
+
+## The MIR: one language behind every query language
+
+Both examples start by reading a query as a condition, and that has to be exact. That is the job of the MIR.
+
+MIR stands for mid-level representation. Compilers have one too. Rust, for example, turns your code into its MIR before it checks who borrows what. Ours is a small language for detection logic, and every query is translated into it, whatever platform it was written for. So are the macros it calls, the schedule it runs on, and the contract.
+
+The translation has to say everything, including what the query leaves to its platform. The three queries below look like the same rule. Look at the yellow parts.
+
+<Figure wide caption="The same count in three languages, and the MIR of each. Point at a part of the MIR to stay on it.">
+  <Mir />
+</Figure>
+
+Take a failed sign-in with no user name. KQL and ES|QL put all of those in one group, which can reach 20 and raise an alert. SPL drops them. Neither is a mistake of the platform, but it is a difference that no reviewer sees in the query, and the proof has to account for it.
+
+The MIR is what makes the rest possible:
+
+- **One prover serves every language.** A new language needs a translation, and nothing after that changes.
+- **Queries can be compared.** The versions of a rule for two platforms can be proved equal, or shown the event on which they differ.
+- **Each node says how it can be proved.** A count, a join and a session each come with the folds that are safe for them.
+
+We checked how far this reaches. Of all the commands, functions and operators that 5,453 public rules use in SPL, KQL, ES|QL and EQL, 90.2% have an exact translation. Only 0.15% can't be opened at all, such as a call to an anomaly model.
+
+## Trace folding: why a few cases stand for every log
+
+The examples came down to 20 kinds of sign-in, and to two numbers. A real log has a million accounts, thousands of scheduled runs and every other event in between. Why may opentide leave all of that out?
+
+Because it proves that they can't change the answer. We call this **trace folding**. A trace is one possible log: every event the rule could read, in order. A fold takes a trace and removes a part of it, under one condition: if the rule is wrong on the whole trace, it must still be wrong on what is left. So a mistake can never be in the part that was folded away.
+
+Fold often enough, and every possible trace ends up as one of a few small cases. If the rule is right on all of them, it is right on every trace.
+
+<Figure wide caption="The log is made up, to have something to look at. Every fold keeps both answers at the bottom right as they were, until only the 441 cases are left to check.">
+  <Folding />
+</Figure>
+
+The sheet has four runs and five accounts. With thousands of runs and a million accounts, the folds would be the same, and so would the 441 cases. That is why no real log is needed.
+
+### Five folds, made for detection rules
+
+Folding works because detection rules have a few well-known shapes. They run on a schedule, group by an account or a host, count, look for something that is absent, and follow a session. Each of these is a reason why a trace can grow without limit, and each has a fold.
+
+| What has no limit | What the fold keeps | Why nothing is lost |
+| --- | --- | --- |
+| Scheduled runs | The run that read the attack | No other run can make up for its silence. |
+| Accounts and hosts | One of them | The query keeps them apart. If it doesn't, opentide reports the event that interferes. |
+| Other events | The attack, and any event that would stop the alert | An exclusion or a "first seen" check needs the event that sets it off. Nothing else matters. |
+| Similar events | How many there are | The query can't tell them apart, so 5,000 failures are one number. |
+| The past | One fact that is always true | A session is replaced by what holds at every moment, such as "it has no more failures than the account had since its last sign-in". |
+
+If a fold isn't safe for a rule, opentide doesn't use it. It then checks every trace up to a certain size and tells you that size, for example "right on every trace of up to six events". It never calls that a proof.
+
+### What a proof looks like
+
+This is a proof that the corrected query, which counts back from each failure, misses no attack. It has one line for each fold and ends in a contradiction.
+
+<Figure wide caption="Why each line of the proof holds.">
+  <Proof />
+</Figure>
+
+## The whole pipeline, from query to verdict
+
+Reading, folding and solving are steps of one pipeline. Each step hands its result to the next, and a verdict counts only once a separate checker has accepted it. This is the query with fixed slots again, from start to end.
+
+<Figure wide caption="What each step does and what it hands on, with the outputs shortened.">
+  <Pipeline />
+</Figure>
+
+## Why we don't use a general solver
+
+The usual tool for such questions is an SMT solver, such as Z3. You describe a problem in logic, and it searches for values that fit. Solvers are very good, and AWS relies on them for its access policies. We don't run one on your rules, for three reasons.
+
+**Rules are about any number of events.** A solver works best on a fixed set of unknowns. To ask it about traces of any length, you can set a maximum, which says nothing about a trace with one event more. Or you can write formulas over all events, and then it may give up without an answer.
+
+**A solver doesn't know what a detection rule is.** It would have to discover, for each rule, that other accounts don't matter or that a thousand failures are one number. Folding starts from there. We prove once that a fold is safe for a kind of node, and every rule that uses the node benefits. When we sorted 922 public Sentinel rules that look at more than one event, 891 used only constructs that a fold covers.
+
+**A verdict has to be the same everywhere.** Z3 is a large C++ program that usually stops on a time limit, so a slower machine can get a different answer. opentide's prover is safe Rust that counts steps instead of seconds. It gives the same answer in the CLI, in CI and in the browser.
+
+After folding, what is left is small enough to decide directly. Before building the full prover, we tried this on rules about single events, and compared 1,193 public rules with their automatic translations to KQL. It proved 1,071 of them equal and found 50 that differ, each with an event that shows it. Half of the checks took 3.1 milliseconds or less.
+
+## The prover is itself proved
+
+If a program tells you that a rule is proved, you have to be able to believe the program. So the prover is itself proved, with [Verus](https://verus-lang.github.io/verus/guide/). Verus checks Rust code against a specification, for every input, and this is where a traditional SMT solver comes in: Verus uses Z3. That happens when opentide is built. What you install has been proved already, and contains no solver.
+
+The proof covers everything from the query's tree to the verdict:
+
+- **The translation** to the MIR keeps the meaning of the query.
+- **Each fold** is a theorem: if the rule is wrong on the trace, it is wrong on the folded trace.
+- **The search** is right whenever it says "proved" or "refuted".
+- **The checker** has the last word. This is what Verus proves about it:
+
+<Figure wide caption="The part of the checker's specification that is about proofs, shortened from RFC 0040.">
+  <Checker />
+</Figure>
+
+This is why we can be confident in the approach as a whole, and not only on the rules we tried. The prover may answer that it doesn't know. But a wrong "proved" would need a mistake in something that every report lists: Verus and its solver, the Rust compiler, or our definition of what each query language means. Our tests compare those definitions with the platforms themselves.
+
+The rest of opentide is moving the same way. 28 of its Rust crates have parts [proved with Verus](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md), and CI checks the proofs when the code changes.
+
+## What this gives an agent
+
+An agent that writes both a rule and its tests will pass its tests. With a contract that a person has approved, it has to satisfy a check that it can't talk its way around. The three AWS queries above show how that goes: the agent tries, opentide answers with the sign-in that breaks the query, and the agent corrects it.
+
+It needs no tenant, no sample data and no real attack to learn from. If it weakens the contract instead, that change goes to the top of the review, and a person has to approve it.
+
+That is how an agent can take a rule from end to end. It writes the contract, a person approves the English, and the agent works until the proof goes through.
+
+## What a proof doesn't cover
+
+- **Whether the contract describes the attack.** People decide that, from the English and the near misses.
+- **Whether the platform does what its documentation says.** Tests on the platform have to confirm it.
+- **Whether the data arrives.** A perfect query over a missing log source stays silent. Validation, log injection and attack simulation are for that.
+
+## Prove your first rule
+
+Contracts are part of opentide 2.0.0. They are optional, and a rule without one works as before. Add a contract to one rule, or have your agent write it, and run `opentide prove` on the file. This is the AWS rule again, from its second try to its third.
+
+<Figure wide caption="The output is shortened.">
+  <Prove />
+</Figure>
+
+Start with a rule that you trust, because those are the ones nobody looks at any more. The contract language has [its own specification](/docs/specifications/specs/contracts/), and [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/) explains the MIR and the folds. If opentide proves something that you think is wrong, [tell us](https://github.com/opentidehq/opentide/issues).
