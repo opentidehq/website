@@ -22,8 +22,8 @@ export function Hero() {
             <span>in a sea of events.</span>
           </h1>
           <p className="hero-p">
-            <b>Agentic detection engineering, open source.</b> Your coding agent writes, checks and deploys the detection rules. You review
-            them like any other code.
+            <b>Agentic detection engineering at machine speed, open source.</b> Your coding agent writes and checks the rules. You approve
+            the merge, and your pipeline deploys them.
           </p>
           <div className="cta">
             <CopyButton className="btn sun" text={agentPrompt} said="Prompt copied. Paste it to your coding agent.">

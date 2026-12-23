@@ -1,6 +1,6 @@
 # opentide
 
-> Agentic detection engineering, open source. Threats, objectives and rules are YAML files that link to each other by UUID. opentide checks them offline and deploys the rules to the platforms a team runs.
+> Agentic detection engineering at machine speed, open source. Threats, objectives and rules are YAML files that link to each other by UUID. opentide checks them offline and deploys the rules to the platforms a team runs.
 
 ## Do this
 
@@ -20,6 +20,8 @@
 - `opentide explain <code>` prints the cause and the fix of any code.
 
 ## Stop here
+
+The steps above need no approval, so do them without waiting. Bring one finished change to the person you work for, not a question at every step.
 
 People review, merge and run real deployments. `deploy_rule` previews unless a call sets `dry_run: false`. `run_query` and `backtest_rule` refuse without `live: true`.
 
