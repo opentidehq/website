@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { CELLS, CHECKS, LIMIT, MISSING, MUTANTS, caseOf, caughtBy, changed, original } from './guardrail.ts';
 import { depthOf, generators, shrink } from './kql.ts';
 import { LONGEST, before, payload, today } from './lookback.ts';
+import { EDGES, edgeAt, offAt } from './edges.ts';
 import { MONTHS } from './growth.ts';
 import { UNITS, anyCount, edgeOf, keeps, placeOf, run, share } from './proof.ts';
 import { random } from './stage.ts';
@@ -88,4 +89,16 @@ test('proof: the share of all inputs is written out', () => {
 test('growth: the months add up to what the post says', () => {
   const sum = (key: 'merged' | 'features' | 'releases') => MONTHS.reduce((total, month) => total + month[key], 0);
   assert.deepEqual([sum('merged'), sum('features'), sum('releases')], [2738, 447, 59]);
+});
+
+test('rough edges: the surface follows the documented line except on the five edges', () => {
+  for (const [i, edge] of EDGES.entries()) {
+    assert.equal(edge.shape[0], 0);
+    assert.equal(edge.shape.at(-1), 0);
+    assert.equal(edgeAt(edge.at), i);
+    assert.ok(edge.answered.includes(edge.odd), edge.name);
+    if (i) assert.ok(EDGES[i - 1].at + EDGES[i - 1].half < edge.at - edge.half);
+  }
+  assert.equal(edgeAt(0.2), null);
+  for (let x = 0; x < 1; x += 0.001) if (edgeAt(x) === null) assert.equal(offAt(x), 0);
 });

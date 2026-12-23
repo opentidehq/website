@@ -15,10 +15,11 @@ import { LookbackWrap } from '@/components/blog/every-night-we-try-to-break-open
 import { OneNight } from '@/components/blog/every-night-we-try-to-break-opentide/one-night';
 import { PlantABug } from '@/components/blog/every-night-we-try-to-break-opentide/plant-a-bug';
 import { ProveIt } from '@/components/blog/every-night-we-try-to-break-opentide/prove-it';
+import { RoughEdges } from '@/components/blog/every-night-we-try-to-break-opentide/rough-edges';
 
 Coding agents open most of our changes now. We want to hand them more: whole features, many at once, without a person reading every line. That only works if opentide itself is close to bulletproof.
 
-It has to be, because of the pace. In August, opentide was 44,000 lines of Python. Today it is 1.4 million lines, most of it Rust, and we have shipped 59 releases since September.
+It has to be, because of the pace. In August, opentide was 44,000 lines of Python. Today it is 1.4 million lines, [most of it Rust](/blog/python-to-rust/), and we have shipped 59 releases since September.
 
 <Figure wide caption="Every dot is one pull request we merged. The lines are Rust and Python at the end of each month, tests included. Part of November’s jump is our query parsers moving in from their own repository.">
   <Growth />
@@ -101,7 +102,21 @@ That is the idea behind all of it. We do not trust a check until something has t
 
 <Checks />
 
-The last one paid for itself quickly. In its first days, deploying to real Elastic, Splunk and Graylog servers found 16 defects that our simulated servers had been too polite to mention.
+## The documentation is not the platform
+
+Everything up to the last line of that list tells us the code is sound: it does what we meant. On that side, opentide is defended very well by now. But no test or proof can tell us that we meant the wrong thing.
+
+opentide talks to security platforms, and we start from what is written down: the API reference, and the definition of the query language. Both leave things out. So we still find bugs when we connect to a live tenant and start to probe it. Most of them are subtle. They are the rough edges that nobody wrote down.
+
+<Figure wide caption="The line is a drawing, and its five edges are real bugs. Each one was found on a live tenant this month. The requests are shortened.">
+  <RoughEdges />
+</Figure>
+
+On 10 December, we ran 23 cases against a live Sysdig tenant, and 16 of them failed. Our own tests had passed, because they were built on the same assumptions as the code.
+
+What counts is what happens next. Every surprise is written into our tests. The mock server learns to answer the way the real platform did, so our mock Sysdig now also says `200` and quietly keeps the old name. Deeper tests are built on top of it, and where the answer leads to a decision, we can prove that decision for every answer. From then on, a change that forgets the lesson cannot be merged.
+
+Then we go back and probe again, because platforms change too. Every night, opentide also deploys to real Elastic, Splunk and Graylog servers. In its first days, that found 16 defects that our mock servers had been too polite to mention.
 
 ## One night
 

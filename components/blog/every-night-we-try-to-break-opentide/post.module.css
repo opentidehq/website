@@ -736,6 +736,92 @@
   color: #ff6b5e;
 }
 
+/* ---- the rough edges ---- */
+.edges {
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--blue);
+}
+.edges canvas {
+  display: block;
+  width: 100%;
+  height: clamp(250px, 27vw, 310px);
+  touch-action: pan-y;
+}
+.edgeTabs {
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: var(--wash);
+  border-bottom: 1px solid var(--line);
+}
+.edgeTabs button {
+  flex: 1 0 auto;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 0;
+  background: none;
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 540;
+}
+.edgeTabs button[aria-pressed='true'] {
+  background: var(--sun);
+}
+.edgeTabs :focus-visible {
+  outline-offset: -4px;
+}
+.stack {
+  display: grid;
+  background: var(--wash);
+}
+.edge {
+  grid-area: 1 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  visibility: hidden;
+}
+.edge[data-now] {
+  visibility: visible;
+}
+.edge pre {
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  border-radius: 0;
+  background: var(--code);
+  color: var(--code-ink);
+  font: 500 clamp(12px, 1vw, 13.5px) / 1.8 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.edge .bad {
+  background: var(--red);
+  color: #fff;
+  border-radius: 4px;
+  padding: 1px 4px;
+}
+.fig .edge dl {
+  max-width: none;
+  margin: 0;
+  padding: 22px 24px 24px;
+}
+.fig .edge dt {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--mut);
+}
+.fig .edge dd {
+  margin: 0 0 14px;
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+.fig .edge dd:last-child {
+  margin: 0;
+}
+
 /* ---- the checks and what checks them ---- */
 .checks {
   margin: 0;
@@ -768,6 +854,15 @@
   .growth dl {
     gap: 8px 26px;
   }
+  .edgeTabs {
+    flex-wrap: wrap;
+  }
+  .edgeTabs button {
+    min-height: 42px;
+    font-size: 14px;
+    padding: 0 11px;
+  }
+  .edge,
   .proveTop,
   .plant {
     grid-template-columns: minmax(0, 1fr);
