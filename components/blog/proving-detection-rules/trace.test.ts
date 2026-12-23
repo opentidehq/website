@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ACCOUNTS, alertsOn, before, does, edge, ENOUGH, left, mustAlert, RUNS, should, SIDE, trace, wrong, type Event } from './trace.ts';
+import { ACCOUNTS, alertsOn, attack, before, does, edge, ENOUGH, left, mustAlert, RUNS, should, SIDE, trace, wrong, type Event } from './trace.ts';
 
 test('no fold changes what the rule should do, or what either query does', () => {
   for (let account = 0; account < ACCOUNTS.length; account++) {
@@ -33,4 +33,19 @@ test('each of the 441 cases says what a real trace of that shape does', () => {
   assert.equal(SIDE * SIDE, 441);
   assert.equal(wrong('slots'), 190);
   assert.equal(wrong('back'), 0);
+});
+
+test('a question about two numbers has the same answer as the log made from them', () => {
+  for (let start = 0; start <= 50; start++) {
+    for (let a = 0; a <= 25; a++) {
+      for (let b = 0; b <= 25; b++) {
+        const log = attack(start, a, b);
+        assert.equal(log.length, a + b);
+        assert.equal(should(log), a + b >= ENOUGH);
+        assert.equal(does('back', log), a + b >= ENOUGH);
+        const slots = start % 10 ? a >= ENOUGH || b >= ENOUGH : a + b >= ENOUGH;
+        assert.equal(does('slots', log), slots, `${start} ${a} ${b}`);
+      }
+    }
+  }
 });

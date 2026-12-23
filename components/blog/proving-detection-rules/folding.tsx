@@ -24,12 +24,12 @@ function words(step: number, at: Attack, how: Counting): [string, string] {
   return (
     [
       [
-        `An attack on ${name}`,
-        `Each stroke is a failed sign-in and each circle a successful one. The rule must alert when one account fails 20 times within ten minutes. Click another square to move the attack.`,
+        `Take any log with an attack on ${name}`,
+        `Each stroke is a failed sign-in and each circle a successful one. opentide never sees this log. It only has to show that whatever the log holds, the rest can go. Click another square to move the attack.`,
       ],
       [
         'The other runs are folded away',
-        'The rule runs once an hour and reads that hour. If an attack is missed, it is missed by the run that read it, and no other run can change that.',
+        'The rule runs every hour and reads the last 70 minutes, so one run always sees the whole attack. If that run misses it, no other run can make up for it.',
       ],
       [
         'The other accounts are folded away',
@@ -48,11 +48,11 @@ function words(step: number, at: Attack, how: Counting): [string, string] {
       how === 'slots'
         ? [
             'Refuted: 190 of the 441 cases are wrong',
-            'Every trace there can be, of any size, folds onto one of these squares. On the red ones there are 20 failures and no slot holds 20, so the rule misses a real attack.',
+            'Every log there can be folds onto one of these squares. The red ones are all the a and b that make the three lines true: 20 failures, and no slot that holds 20.',
           ]
         : [
             'Proved: none of the 441 cases is wrong',
-            'Every trace there can be, of any size, folds onto one of these squares. The rule alerts on every square where it should, so there is no attack of this kind that it misses.',
+            'Every log there can be folds onto one of these squares. The rule alerts on every square where it should, so there is no attack of this kind that it misses.',
           ],
     ] as [string, string][]
   )[step];

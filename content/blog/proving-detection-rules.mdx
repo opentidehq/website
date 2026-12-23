@@ -16,6 +16,7 @@ import { Folding } from '@/components/blog/proving-detection-rules/folding';
 import { Mir } from '@/components/blog/proving-detection-rules/mir';
 import { Pipeline } from '@/components/blog/proving-detection-rules/pipeline';
 import { Checker, Proof } from '@/components/blog/proving-detection-rules/proof';
+import { Reason } from '@/components/blog/proving-detection-rules/reason';
 import { Rounds } from '@/components/blog/proving-detection-rules/rounds';
 import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
 
@@ -77,17 +78,31 @@ An agent writes the contract from the threat, without copying the query. A perso
 
 It also shows the nearest things that don't count, such as nineteen failures, or a sign-in after 31 minutes. If the agent misunderstood the attack, that is where you see it.
 
-## How a rule goes from query to verdict
+## How to prove a query without running it
 
-The prover is a pipeline. Each step hands its result to the next, and a verdict counts only once a separate checker has accepted it. Below, a query that counts failures in ten-minute slots goes through it.
+Good reviewers already do this. They see `bin(Time, 10m)`, they don't run anything, and they ask: what if the burst crosses the edge of a slot? They found the bug by reading. opentide asks the same kind of question, but it asks all of them, and it doesn't stop at the ones that come to mind.
 
-<Figure wide caption="Point at or tap a step to see what it does and what it hands on. The outputs are sketches of the design.">
-  <Pipeline />
+It can do that because a query is a precise statement about a log. "One slot holds 20 failures" is true or false for any log you can think of. The contract is a statement too: "any ten minutes hold 20 failures". A missed attack is a log where the contract's statement is true and the query's is false. So opentide searches for a way to make that happen, the way you would solve an equation.
+
+Here is the whole search for one rule. To keep it small, it leaves out the sign-in after the burst.
+
+<Figure wide caption="Drag the attack in step 2, and change the numbers in step 3. Then switch to the query that counts back, and try to break it.">
+  <Reason />
 </Figure>
 
-Most of the work happens in two of these steps: the translation to the MIR, and trace folding.
+This is how time is handled. The times aren't given, they are unknowns, and only what the query can notice about them matters: which side of an edge they fall on, which comes first, how far apart they are. If numbers exist that break the rule, opentide turns them into a log. If none can exist, that is the proof.
+
+The same question works for the other rules in this post:
+
+| Rule | What opentide asks | Answer |
+| --- | --- | --- |
+| Registry write, then `fodhelper.exe`, joined on the hour | Can the two be at most an hour apart, in order, and in different clock hours? | Yes: 10:50 and 11:10. The rule is wrong. |
+| The same rule, joined on the time between them | Can they be at most an hour apart, and more than an hour apart? | No. The rule misses none. |
+| Files copied, compared with an average of ten slots that includes the last | Can any number of files be above the line? | No. The rule can never alert. |
 
 ## The MIR: one language behind every query language
+
+Step 1 above, reading a query as a condition, has to be exact. That is the job of the MIR.
 
 MIR stands for mid-level representation. Compilers have one too. Rust, for example, turns your code into its MIR before it checks who borrows what. Ours is a small language for detection logic, and every query is translated into it, whatever platform it was written for. So are the macros it calls, the schedule it runs on, and the contract.
 
@@ -107,21 +122,19 @@ The MIR is what makes the rest possible:
 
 We checked how far this reaches. Of all the commands, functions and operators that 5,453 public rules use in SPL, KQL, ES|QL and EQL, 90.2% have an exact translation. Only 0.15% can't be opened at all, such as a call to an anomaly model.
 
-## Trace folding: from infinitely many traces to a few cases
+## Trace folding: why two numbers stand for every log
 
-A **trace** is one possible history: every event that the rule could read, in order. A rule has to be right on all of them, and there is no limit to how many there are or how long they get.
+The example had only the attack in it. A real log has a million accounts, thousands of scheduled runs and every other event in between. Why may opentide leave all of that out, and look at two numbers?
 
-**Trace folding** brings them down to a number we can check. A fold takes a trace and removes a part of it, under one condition: if the rule is wrong on the whole trace, it must still be wrong on the part that is left. So a mistake can never be in the part that was folded away.
+Because it proves that they can't change the answer. We call this **trace folding**. A trace is one possible log: every event the rule could read, in order. A fold takes a trace and removes a part of it, under one condition: if the rule is wrong on the whole trace, it must still be wrong on what is left. So a mistake can never be in the part that was folded away.
 
-Fold often enough, and every possible trace ends up as one of a few small cases. If the rule is right on all of those cases, it is right on every trace. If it is wrong on one, that case unfolds into a real example of the bug.
+Fold often enough, and every possible trace ends up as one of a few small cases. If the rule is right on all of them, it is right on every trace.
 
-In this figure, the rule must alert when one account fails to sign in 20 times within ten minutes.
-
-<Figure wide caption="Made-up sign-ins. At the end, blue cases have nothing to detect, yellow ones raise an alert, and red ones are attacks that the query misses. Point at or tap any of them.">
+<Figure wide caption="A made-up log, to have something to look at. Every fold keeps both answers at the bottom right as they were. At the end, blue cases have nothing to detect, yellow ones raise an alert, and red ones are missed attacks. Point at or tap any of them.">
   <Folding />
 </Figure>
 
-The sheet has four runs and five accounts. With thousands of runs and a million accounts, the folds would be the same, and so would the 441 cases.
+The sheet has four runs and five accounts. With thousands of runs and a million accounts, the folds would be the same, and so would the 441 cases. That is why no real log is needed.
 
 ### Five folds, made for detection rules
 
@@ -143,6 +156,14 @@ This is a proof that the corrected query, which counts back from each failure, m
 
 <Figure wide caption="Point at or tap a line to see why it holds. The layout is a sketch of the design.">
   <Proof />
+</Figure>
+
+## The whole pipeline, from query to verdict
+
+Reading, folding and solving are steps of one pipeline. Each step hands its result to the next, and a verdict counts only once a separate checker has accepted it. This is the query with fixed slots again, from start to end.
+
+<Figure wide caption="Point at or tap a step to see what it does and what it hands on. The outputs are sketches of the design.">
+  <Pipeline />
 </Figure>
 
 ## Why we don't use a general solver

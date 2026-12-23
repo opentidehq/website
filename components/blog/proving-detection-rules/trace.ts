@@ -28,7 +28,7 @@ export const ENOUGH = 20;
 export const MINUTES = 10;
 
 /** How many of the 20 failures come before the edge. */
-export const before = (at: Attack) => 7 + ((at.account * 5 + at.run * 3) % 8);
+export const before = (at: Attack) => 7 + ((at.account * 5 + at.run * 3 + 3) % 8);
 /** The edge between two ten-minute slots that the attack crosses. */
 export const edge = (at: Attack) => at.run * 60 + 20 + ((at.account + at.run) % 3) * 10;
 
@@ -53,6 +53,18 @@ export function trace(at: Attack): Event[] {
     return { t, account: at.account, ok: false, part: early ? 1 : 2, n: 2000 + i };
   });
   return [...OTHERS, ...attack];
+}
+
+/**
+ * A log that holds nothing but an attack: its ten minutes begin at `start`, with `a` failures before the
+ * next edge of a slot and `b` after it. When they fit one slot, all of them are in it.
+ */
+export function attack(start: number, a: number, b: number): Event[] {
+  const line = Math.ceil(start / MINUTES) * MINUTES;
+  const spread = (n: number, from: number, to: number, part: 1 | 2, first: number) =>
+    Array.from({ length: n }, (_, i): Event => ({ t: from + ((i + 0.5) / n) * (to - from), account: 2, ok: false, part, n: first + i }));
+  if (line === start) return spread(a + b, start, start + MINUTES, 2, 0);
+  return [...spread(a, start, line, 1, 0), ...spread(b, line, start + MINUTES, 2, a)];
 }
 
 /** What is left after a number of folds: one run, one account, the attack alone. */

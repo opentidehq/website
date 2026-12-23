@@ -61,7 +61,7 @@ operators bind in the right order     yes`,
   {
     name: 'Fold',
     proved: true,
-    title: 'Fold every trace onto a few cases',
+    title: 'Fold every log onto a few cases',
     text: 'Each node of the MIR says which folds can pass through it. For this rule, any number of runs, accounts and events come down to two numbers.',
     gives: 'The cases',
     out: `any number of runs        1
@@ -72,14 +72,14 @@ any number of events      a before the edge
   {
     name: 'Decide',
     proved: true,
-    title: 'Look for a case that is wrong',
+    title: 'Ask for numbers that break the rule',
     text: 'What is left is simple logic and arithmetic, and each kind has its own procedure. It writes down how it got to its answer.',
     gives: 'A counterexample or a proof',
-    out: `wrong when   a + b >= 20
-             a < 20
-             b < 20
-found        a = 12
-             b = 8`,
+    out: `missed if    a + b >= 20
+             a <= 19
+             b <= 19
+found        a = 10
+             b = 10`,
   },
   {
     name: 'Check the answer',
@@ -87,7 +87,7 @@ found        a = 12
     title: 'Check it again, from the start',
     text: 'A separate program unfolds the case into real events and runs the rule on them, or goes through the proof line by line. Only its answer counts.',
     gives: 'An answer that counts',
-    out: `replay       12 failures, then 8 more
+    out: `replay       10 failures, then 10 more
 contract     asks for an alert
 query        returns no row
 accepted     yes`,
@@ -99,8 +99,8 @@ accepted     yes`,
     text: 'A refuted rule comes with a trace that breaks it. When opentide cannot decide, it says so and says why. It never rounds up to “proved”.',
     gives: 'What you read',
     out: `refuted
-  10:06 to 10:10   12 failures   chen
-  10:10 to 10:14    8 failures   chen
+  10:25 to 10:30   10 failures   chen
+  10:30 to 10:35   10 failures   chen
   no alert`,
   },
 ];

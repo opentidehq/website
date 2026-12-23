@@ -59,7 +59,7 @@ const LANGUAGES: Record<Language, Lowered> = {
   },
 };
 
-const code = (l: Lowered) => `alert  «alert:Schedule { every: 1h, reads: 1h }
+const code = (l: Lowered) => `alert  «alert:Schedule { every: 1h, reads: 70m }
        Trigger { rows > 0 }»
 plan   «enough:Filter(enough)»
        └ «reduce:Reduce { count by user, every 10m»
@@ -74,7 +74,7 @@ term   «slot:slot    = Bin(time, 600s)»`;
 
 const say = (part: Part, l: Lowered): [string, string] =>
   ({
-    alert: ['When rows become alerts', 'This comes from the rule file and not from the query: run every hour, read one hour, alert when a row comes back. It decides what is detected, so it is part of the proof.'],
+    alert: ['When rows become alerts', 'This comes from the rule file and not from the query: run every hour, read the last 70 minutes, alert when a row comes back. It decides what is detected, so it is part of the proof.'],
     enough: ['Keep the groups that reach the threshold', 'A test on one number. All three languages mean the same here.'],
     reduce: ['Count for each user and each slot', 'summarize, stats and STATS all become this one node. It also says which folds can pass through it.'],
     edges: ['A failure at exactly 10:10', 'It belongs to the slot that starts at 10:10. No query says so, and a proof cannot leave it open.'],
