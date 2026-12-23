@@ -108,8 +108,6 @@ export function Folding() {
         const names = small ? 0 : 62;
         // The sheet, on the stage.
         const box = { x: names, y: 4, w: w - names - 2, h: h - 40 };
-        const cw = box.w / COLUMNS;
-        const rh = box.h / ROWS;
 
         // Once folded, what is left grows to fill the stage: first the run, then the account, then the attack.
         const run1 = part(0, 0.68, 1);
