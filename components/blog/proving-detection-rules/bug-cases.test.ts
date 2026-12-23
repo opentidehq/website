@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { beaconAlerts, BUGS, CONNECTIONS, entropy, entropyAlerts, sureToAlert } from './bug-cases.ts';
+import { beaconAlerts, BUGS, CONNECTIONS, entropy, entropyAlerts, keepsAgent, sureToAlert } from './bug-cases.ts';
 import { QUERIES } from './queries.ts';
 
 test('every bug shows on its log, and its correction does what the rule should do', () => {
@@ -48,4 +48,12 @@ test('one request between two beacons is enough, and without it the first query 
 test('a limit is safe only when every row fits', () => {
   assert.equal(sureToAlert(50, 50), true);
   assert.equal(sureToAlert(51, 50), false);
+});
+
+test('both versions of the exclusion drop the probe, and only the corrected one keeps a missing user agent', () => {
+  for (const corrected of [false, true]) {
+    assert.equal(keepsAgent('HealthProbe/2.1', corrected), false);
+    assert.equal(keepsAgent('curl/8.5', corrected), true);
+    assert.equal(keepsAgent(null, corrected), corrected);
+  }
 });
