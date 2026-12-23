@@ -3,6 +3,7 @@ import { DataModel } from '@/components/home/data-model';
 import { Hero } from '@/components/home/hero';
 import { HoldAnchor } from '@/components/home/hold-anchor';
 import { LanguageServer } from '@/components/home/language-server';
+import { Loop } from '@/components/home/loop';
 import { Outcomes } from '@/components/home/outcomes';
 import { Platforms } from '@/components/home/platforms';
 import { Query } from '@/components/home/query';
@@ -29,6 +30,7 @@ export default function HomePage() {
       <HoldAnchor />
       <Hero />
       <WhyNow />
+      <Loop />
       <Session />
       <DataModel />
       <LanguageServer />

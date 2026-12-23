@@ -15,6 +15,10 @@
  * - RACES: the `bench-python` artifact of Actions run 43748171977 (opentide 0.23.0) and the
  *   `bench-rust` artifact of run 46299092602 (development, 29 November). Medians of 5 runs, both
  *   on an Intel Xeon Platinum 8573C runner with 4 vCPUs.
+ * - Bugs per 10,000 lines, in the post itself: issues labelled `bug` opened before the migration (120)
+ *   and from 1.0.0 to 23 December 2026, 05:06 UTC (272), over the lines at the end of each period
+ *   without tests, fuzzers and generated files: 88,852 of `src/opentide`, and 588,811 of `crates/`,
+ *   `bindings/` and `src/opentide`. Added in each period: 60,399 and 311,718.
  */
 export interface Day {
   day: number;

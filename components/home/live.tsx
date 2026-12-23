@@ -8,6 +8,7 @@ type Mount = (root: HTMLElement) => () => void;
 const parts = {
   hero: () => import('@/lib/motion/hero').then(({ mountHero }): Mount => mountHero),
   race: () => import('@/lib/motion/race').then(({ mountRace }): Mount => mountRace),
+  loop: () => import('@/lib/motion/loop').then(({ mountLoop }): Mount => mountLoop),
   agent: () => import('@/lib/motion/agent').then(({ mountAgent }): Mount => mountAgent),
   model: () => import('@/lib/motion/model').then(({ mountModel }): Mount => mountModel),
   editor: () => import('@/lib/motion/editor').then(({ mountEditor }): Mount => mountEditor),
