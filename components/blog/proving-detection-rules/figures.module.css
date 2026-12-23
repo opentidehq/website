@@ -155,32 +155,18 @@
 }
 .player {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 16px;
+  gap: 0 24px;
   margin-top: 22px;
 }
-.player button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-}
-.player > button {
-  flex: none;
-  min-width: 100px;
-  min-height: 44px;
-  border: 1px solid color-mix(in srgb, currentColor 45%, transparent);
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 600;
-}
-.player > button:hover {
-  border-color: currentColor;
+/* The controls come from ../figure. */
+.player > div {
+  flex: 1 0 auto;
+  margin-top: 0;
 }
 .player ol {
-  flex: 1 1 0;
+  flex: 1000 1 250px;
   list-style: none !important;
   display: flex;
   gap: 5px;
@@ -193,6 +179,11 @@
   margin: 0 !important;
 }
 .player li button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
   display: grid;
   align-items: center;
   width: 100%;
@@ -222,6 +213,58 @@
   from {
     transform: scaleX(0);
   }
+}
+
+/* ---- opentide prove, typed ---- */
+.prove {
+  display: grid;
+  gap: 18px;
+  padding: 24px 26px;
+  border-radius: 12px;
+  background: #0a0a0b;
+  color: #e4e7ee;
+  --sun: #ffcc00;
+}
+.prove pre {
+  scrollbar-width: thin;
+}
+.prove p {
+  margin: 0;
+  font: 500 14px/1.75 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  color: #8d95a8;
+}
+.prove [data-v='refuted'] {
+  color: #ff6b5e;
+}
+.prove [data-v='proved'] {
+  color: #ffcc00;
+}
+.prove [data-v='dim'] {
+  color: #8d95a8;
+}
+.prove .player {
+  margin-top: 4px;
+}
+.edit {
+  margin: 0;
+  overflow-x: auto;
+  font: 500 14px/1.75 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-ligatures: none;
+}
+.edit[data-waits],
+.edit [data-waits] {
+  visibility: hidden;
+}
+.edit > span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.edit [data-v='refuted'] {
+  background: rgb(255 107 94 / 0.16);
+}
+.edit [data-v='proved'] {
+  background: rgb(255 204 0 / 0.14);
 }
 
 /* ---- code ---- */
@@ -1480,12 +1523,6 @@
   }
 }
 @media (max-width: 620px) {
-  .player {
-    gap: 12px;
-  }
-  .player > button {
-    min-width: 84px;
-  }
   .player ol {
     gap: 3px;
   }

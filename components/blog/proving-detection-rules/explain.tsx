@@ -20,7 +20,7 @@ export function Explain({ code, meanings, label, picture }: { code: string; mean
   const ids = Object.keys(meanings);
   const [box, story] = useStory<HTMLDivElement>(ids.length, 0);
   const [own, setOwn] = useState<string | null>(null);
-  const id = (story.waiting && own) || ids[story.beat];
+  const id = (story.held && own) || ids[story.beat];
   return (
     <div
       ref={box}

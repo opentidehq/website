@@ -17,6 +17,7 @@ import { Folding } from '@/components/blog/proving-detection-rules/folding';
 import { Mir } from '@/components/blog/proving-detection-rules/mir';
 import { Pipeline } from '@/components/blog/proving-detection-rules/pipeline';
 import { Checker, Proof } from '@/components/blog/proving-detection-rules/proof';
+import { Prove } from '@/components/blog/proving-detection-rules/prove';
 import { Reason } from '@/components/blog/proving-detection-rules/reason';
 import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
 import { WriteIt } from '@/components/blog/proving-detection-rules/write-it';
@@ -222,10 +223,10 @@ That is how an agent can take a rule from end to end. It writes the contract, a 
 
 ## Prove your first rule
 
-Contracts are part of opentide 2.0.0. They are optional, and a rule without one works as before. Add a contract to one rule, or have your agent write it, and run:
+Contracts are part of opentide 2.0.0. They are optional, and a rule without one works as before. Add a contract to one rule, or have your agent write it, and run `opentide prove` on the file. This is the AWS rule again, from its second try to its third.
 
-```bash
-opentide prove rules/my-rule.yaml
-```
+<Figure wide caption="The output is shortened.">
+  <Prove />
+</Figure>
 
 Start with a rule that you trust, because those are the ones nobody looks at any more. The contract language has [its own specification](/docs/specifications/specs/contracts/), and [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/) explains the MIR and the folds. If opentide proves something that you think is wrong, [tell us](https://github.com/opentidehq/opentide/issues).

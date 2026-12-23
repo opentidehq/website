@@ -68,7 +68,9 @@ export function stage(canvas: HTMLCanvasElement, scene: Scene, onSeen?: () => vo
     wake();
   });
   const views = new IntersectionObserver(
-    ([entry]) => {
+    (entries) => {
+      // Several changes can come at once, oldest first: the last one is how things are.
+      const entry = entries[entries.length - 1];
       const first = !seen && entry.isIntersecting;
       seen = entry.isIntersecting;
       if (first) onSeen?.();

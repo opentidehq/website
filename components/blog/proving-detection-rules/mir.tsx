@@ -102,7 +102,7 @@ export function Mir() {
   const [box, story] = useStory<HTMLDivElement>(BEATS.length, 1);
   const [own, setOwn] = useState<Part | null>(null);
   const { language } = BEATS[story.beat];
-  const part = (story.waiting && own) || BEATS[story.beat].part;
+  const part = (story.held && own) || BEATS[story.beat].part;
   const l = LANGUAGES[language];
   return (
     <div
