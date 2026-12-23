@@ -1,0 +1,488 @@
+/* The figures of the post on backtesting. Blue panels for data, black for code. */
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #001489;
+}
+.panel,
+.code {
+  --sky: #aebcff;
+  --sun: #ffcc00;
+  --red: #ff6b5e;
+  --soft: rgb(255 255 255 / 0.78);
+  --rule: rgb(255 255 255 / 0.3);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 12px;
+  background: #001489;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.code {
+  background: #0a0a0b;
+}
+.panel p,
+.code p,
+.code pre {
+  margin: 0;
+  max-width: none;
+}
+.panel strong {
+  color: #fff;
+  font-weight: 620;
+}
+.panel button,
+.code button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.panel :focus-visible,
+.code :focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+  align-items: center;
+}
+.big {
+  min-width: 2.1em;
+  font-size: clamp(50px, 7vw, 84px);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -0.055em;
+  font-variant-numeric: tabular-nums;
+}
+.big[data-over] {
+  color: var(--red);
+}
+.verdict {
+  flex: 1 1 15em;
+  color: var(--soft);
+  font-size: 17px;
+}
+.side {
+  color: var(--soft);
+}
+
+/* ---- tune the rule ---- */
+.days {
+  display: block;
+  width: 100%;
+  height: clamp(250px, 30vw, 330px);
+  margin-top: 18px;
+}
+.budget {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px !important;
+  color: var(--soft);
+  font-size: 14.5px;
+}
+.budget i {
+  width: 26px;
+  border-top: 2px dashed var(--sun);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 24px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.panel .steps li {
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 2px solid var(--rule);
+  color: var(--soft);
+  transition:
+    opacity 0.5s,
+    border-color 0.5s;
+}
+.steps li::before {
+  content: none;
+}
+.panel .steps li > * {
+  display: block;
+  margin: 0;
+}
+.panel .steps li > strong {
+  margin-top: 4px;
+  font-size: 20px;
+  letter-spacing: -0.02em;
+}
+.steps [data-new] {
+  color: var(--sun);
+  font-weight: 600;
+}
+.panel .steps [data-on] {
+  border-color: #fff;
+}
+.steps [data-later] {
+  opacity: 0;
+}
+
+.toggle {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.2;
+}
+.toggle button {
+  min-height: 42px;
+  padding: 4px 14px;
+  border-radius: 6px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.toggle [aria-pressed='true'] {
+  background: #fff;
+  color: #001489;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto auto;
+  gap: 18px 28px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.control > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.control b {
+  color: #fff;
+  font-weight: 640;
+}
+.scrub {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+}
+.scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--rule);
+}
+.scrub::-moz-range-track {
+  height: 2px;
+  background: var(--rule);
+}
+.scrub::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+  appearance: none;
+}
+.scrub::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+/* ---- the attacker ---- */
+.says {
+  flex: 1 0 100%;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.attack {
+  display: block;
+  width: 100%;
+  height: 330px;
+  margin-top: 22px;
+}
+.attack + .controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+/* ---- twelve attempts ---- */
+.names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--sky);
+  font: 500 14px/1.5 var(--mono);
+}
+.time {
+  position: relative;
+  height: 132px;
+  margin-top: 20px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--rule);
+}
+.read {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgb(255 255 255 / 0.13);
+  transition: left 0.4s var(--out);
+}
+.read[data-sees] {
+  background: rgb(255 255 255 / 0.22);
+}
+.read span {
+  display: block;
+  padding: 9px 11px;
+  font-size: 14.5px;
+  line-height: 1.25;
+}
+.burst {
+  position: absolute;
+  bottom: 14px;
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.burst i {
+  width: 14px;
+  height: 40px;
+  margin-left: -7px;
+  border-radius: 4px;
+  background: var(--red);
+}
+.lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 20px;
+  align-items: baseline;
+  padding-top: 18px;
+}
+.lane p span {
+  color: var(--soft);
+}
+.lane b {
+  font-size: 18px;
+  font-weight: 640;
+}
+.count {
+  font-size: 22px;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.rail {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 34px;
+  border-bottom: 1px solid var(--rule);
+}
+.rail i {
+  position: absolute;
+  bottom: 8px;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border-radius: 50%;
+  background: var(--sun);
+  animation: land 0.45s var(--out);
+}
+@keyframes land {
+  from {
+    opacity: 0;
+    transform: translateY(-46px);
+  }
+}
+/* ---- the sliding window ---- */
+.window {
+  display: block;
+  width: 100%;
+  height: 584px;
+  margin-top: 26px;
+}
+.panel > .steps:first-child {
+  margin-top: 0;
+}
+
+/* ---- the wave ---- */
+.rules {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  color: var(--soft);
+}
+.rules > div {
+  padding-top: 12px;
+  border-top: 2px solid var(--rule);
+  transition:
+    opacity 0.6s,
+    border-color 0.6s;
+}
+.rules > [data-on] {
+  border-color: var(--sun);
+}
+.rules > [data-hidden] {
+  opacity: 0;
+}
+.rules .big {
+  margin: 8px 0 6px;
+  color: #fff;
+}
+.wave {
+  display: block;
+  width: 100%;
+  height: clamp(320px, 42vw, 470px);
+  margin-top: 18px;
+}
+
+/* ---- two pushes ---- */
+.code pre {
+  overflow-x: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e4e7ee;
+  font: 500 14px/1.75 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+/* One line of code each, empty ones included. */
+.code pre > span {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  min-height: 1.75em;
+}
+.rest {
+  visibility: hidden;
+}
+.rule i {
+  color: #939aa8;
+  font-style: normal;
+}
+.rule [data-change='old'] {
+  background: rgb(255 125 125 / 0.16);
+}
+.rule [data-change='new'],
+.block [data-change='new'] {
+  background: rgb(94 224 138 / 0.17);
+}
+.rule > span,
+.block > span,
+.push {
+  transition:
+    opacity 0.5s,
+    background 0.5s;
+}
+/* What waits keeps its place, so that nothing below moves. */
+.push[data-hidden] {
+  opacity: 0;
+}
+.code pre.rule {
+  min-height: 17.5em;
+}
+.rule > [data-hidden] {
+  display: none !important;
+}
+.push {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #2a2c31;
+}
+.push > p:first-child {
+  margin-bottom: 6px;
+  color: #939aa8;
+  font-size: 15px;
+}
+.code .exit {
+  width: 100%;
+  white-space: normal;
+  padding-top: 8px;
+  font-family: var(--font-geist), sans-serif;
+  color: #ff7d7d;
+  font-size: 17px;
+  font-weight: 600;
+}
+.code .exit[data-good] {
+  color: #5ee08a;
+}
+.tone-k { color: #79d0ff; }
+.tone-s { color: #a8e06c; }
+.tone-n { color: #ffb054; }
+.tone-d { color: #939aa8; }
+.tone-g { color: #5ee08a; font-weight: 700; }
+.tone-r { color: #ff7d7d; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .controls,
+  .attack + .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls .toggle {
+    display: flex;
+  }
+  .controls .toggle button {
+    flex: 1;
+  }
+}
+@media (max-width: 640px) {
+  .steps,
+  .rules {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  /* Room for the longest verdict, so that the sliders stay where they are. */
+  .says {
+    min-height: 2.1em;
+  }
+  .says + .verdict {
+    min-height: 4.2em;
+  }
+  .names {
+    font-size: 13px;
+  }
+  .rail i {
+    width: 9px;
+    height: 9px;
+    margin-left: -4.5px;
+  }
+  .lane p span {
+    display: block;
+    font-size: 14.5px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .read,
+  .rail i,
+  .rule > span,
+  .push,
+  .steps li,
+  .rules > div {
+    animation: none;
+    transition: none;
+  }
+}
