@@ -18,7 +18,14 @@ export type LaneRequest = {
   /** Queries to try before any made-up ones. */
   first?: string[];
 };
+/** One query of the reader's own. The build is downloaded with the first. */
+export type AskRequest = { type: 'ask'; base: string; text: string };
+export interface Finding {
+  code: string;
+  message: string;
+}
 export type LaneEvent =
+  | { type: 'answer'; text: string; crashed: boolean; findings: Finding[] }
   | { type: 'progress'; received: number }
   | { type: 'ready'; module: WebAssembly.Module }
   | { type: 'tick'; ran: number; depths: [number, number, number, number]; samples: { text: string; depth: Depth }[] }
@@ -66,7 +73,7 @@ async function download(url: string): Promise<WebAssembly.Module> {
 }
 
 /** Open an empty KQL document in a new language server; the result analyses a text in it. */
-function open(glue: Glue): (text: string) => string[] {
+function open(glue: Glue): (text: string) => Finding[] {
   const server = new glue.LanguageServer();
   const send = (method: string, params: unknown, id?: number) => server.handle(JSON.stringify({ jsonrpc: '2.0', id, method, params }));
   send('initialize', { processId: null, rootUri: null, capabilities: {} }, 1);
@@ -76,20 +83,37 @@ function open(glue: Glue): (text: string) => string[] {
   return (text) => {
     const replies = send('textDocument/didChange', { textDocument: { uri: DOCUMENT, version: ++version }, contentChanges: [{ text }] });
     for (const reply of replies) {
-      const message = JSON.parse(reply) as { method?: string; params: { diagnostics: { code: string }[] } };
-      if (message.method === 'textDocument/publishDiagnostics') return message.params.diagnostics.map(({ code }) => code);
+      const message = JSON.parse(reply) as { method?: string; params: { diagnostics: Finding[] } };
+      if (message.method === 'textDocument/publishDiagnostics') return message.params.diagnostics.map(({ code, message: says }) => ({ code, message: says }));
     }
     return [];
   };
 }
 
-async function run({ base, module: given, lane, seed, pace, first = [] }: LaneRequest) {
+async function start(base: string, given?: WebAssembly.Module): Promise<Glue> {
   // The build's glue is served as a file of its own: the bundler must not resolve it.
   const load: Promise<Glue> = import(/* webpackIgnore: true */ /* turbopackIgnore: true */ new URL('opentide_wasm.js', base).href);
   const compiled = given ?? (await download(new URL('opentide_wasm_bg.wasm', base).href));
   const glue = await load;
   await glue.default({ module_or_path: compiled });
   if (!given) post({ type: 'ready', module: compiled });
+  return glue;
+}
+
+let asked: Promise<{ glue: Glue; analyse: ReturnType<typeof open> }> | undefined;
+async function ask({ base, text }: AskRequest) {
+  asked ??= start(base).then((glue) => ({ glue, analyse: open(glue) }));
+  const server = await asked;
+  try {
+    post({ type: 'answer', text, crashed: false, findings: server.analyse(text) });
+  } catch {
+    server.analyse = open(server.glue);
+    post({ type: 'answer', text, crashed: true, findings: [] });
+  }
+}
+
+async function run({ base, module: given, lane, seed, pace, first = [] }: LaneRequest) {
+  const glue = await start(base, given);
 
   const make = generators(seed);
   let analyse = open(glue);
@@ -112,7 +136,7 @@ async function run({ base, module: given, lane, seed, pace, first = [] }: LaneRe
       const text = ran < first.length ? first[ran] : make[lane]();
       ran++;
       try {
-        const depth = depthOf(analyse(text));
+        const depth = depthOf(analyse(text).map(({ code }) => code));
         depths[depth]++;
         if (samples.length < 3) samples.push({ text, depth });
       } catch {
@@ -128,6 +152,7 @@ async function run({ base, module: given, lane, seed, pace, first = [] }: LaneRe
   }
 }
 
-self.addEventListener('message', (event: MessageEvent<LaneRequest>) => {
-  if (event.data.type === 'run') run(event.data).catch((error: unknown) => post({ type: 'failed', message: String(error) }));
+self.addEventListener('message', ({ data }: MessageEvent<LaneRequest | AskRequest>) => {
+  const work = data.type === 'run' ? run(data) : ask(data);
+  work.catch((error: unknown) => post({ type: 'failed', message: String(error) }));
 });

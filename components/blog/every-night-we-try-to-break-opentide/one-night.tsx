@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePlayer } from '../figure';
+import { Bar, turnOf, useClock } from './parts.tsx';
 import { BUG, MIST, SKY, SUN, startStage, type Frame, type Stage } from './stage.ts';
 import s from './post.module.css';
 
@@ -28,7 +30,10 @@ const LONG = 16_260;
 /** When the last job ended. */
 const END = 16_250;
 /** The replay's length, in seconds. */
-const REPLAY = 16;
+const REPLAY = 18;
+/** The replay goes hour by hour, and then rests on the whole night. The first job ran at 01:21. */
+const FROM = [0, 39, 99, 159, 219].map((minutes) => minutes * 60);
+const HOLDS = FROM.map((second, i) => (((FROM[i + 1] ?? LONG) - second) / LONG) * REPLAY * 1000);
 const n = (value: number) => value.toLocaleString('en');
 const clock = (second: number) => {
   const minutes = 81 + Math.floor(second / 60);
@@ -73,15 +78,18 @@ export function OneNight() {
   const [failed, setFailed] = useState(false);
   const [counts, setCounts] = useState({ second: 0, verdicts: [0, 0, 0] });
   const [picked, setPicked] = useState<Planted | null>(null);
-  const replay = useRef<{ again: () => void; pick: (x: number, y: number) => void }>(null);
+  const root = useRef<HTMLDivElement>(null);
+  const player = usePlayer(root, HOLDS);
+  const time = useClock(player);
+  const replay = useRef<{ poke: () => void; pick: (x: number, y: number) => void }>(null);
 
   useEffect(() => {
     const element = canvas.current;
     if (!element) return;
     // The night is 126 kB: fetch it when the figure comes near.
     const near = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
         near.disconnect();
         import('./night.json').then(
           (module) => setNight(module.default as unknown as Night),
@@ -118,7 +126,10 @@ export function OneNight() {
 
     const draw = ({ g, w, h, t, dt, calm }: Frame) => {
       const small = w < 620;
-      at = calm ? LONG : Math.min(LONG, at + (dt / REPLAY) * LONG);
+      const now = time.current;
+      if (now.live) now.since += dt;
+      const until = FROM[now.step + 1] ?? LONG;
+      at = calm || now.step === FROM.length ? until : Math.min(until, FROM[now.step] + (now.since / REPLAY) * LONG);
       const head = X(at);
       g.font = `500 ${small ? 12.5 : 14}px "Geist Variable", Geist, system-ui, sans-serif`;
       g.textBaseline = 'middle';
@@ -184,11 +195,7 @@ export function OneNight() {
     };
     const stage: Stage = startStage(element, draw, place);
     replay.current = {
-      again() {
-        at = 0;
-        told = -1;
-        stage.poke();
-      },
+      poke: () => stage.poke(),
       pick(x, y) {
         let best = width < 620 ? 22 : 15;
         let found: Dot | null = null;
@@ -208,7 +215,9 @@ export function OneNight() {
       },
     };
     return () => stage.dispose();
-  }, [night]);
+  }, [night, time]);
+  const turn = turnOf(player);
+  useEffect(() => replay.current?.poke(), [turn]);
 
   const pick = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -217,7 +226,7 @@ export function OneNight() {
   const file = picked && night ? night.files[picked[2]] : '';
   const over = counts.second >= LONG;
   return (
-    <div className={`${s.fig} ${s.night}`}>
+    <div className={`${s.fig} ${s.night}`} ref={root}>
       <dl className={s.tally}>
         <div>
           <dt>{over ? 'over at' : 'the time, UTC'}</dt>
@@ -258,10 +267,8 @@ export function OneNight() {
         ) : (
           <p>{failed ? 'The night could not be loaded.' : 'Every dot is one planted bug. Point at one to see what was changed, and where.'}</p>
         )}
-        <button type="button" className={`${s.btn} ${s.quiet}`} onClick={() => replay.current?.again()}>
-          Replay
-        </button>
       </div>
+      <Bar player={player} name="The night">{player.done ? 'The whole night' : `From ${clock(FROM[player.step])}`}</Bar>
     </div>
   );
 }

@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { MONTHS } from './growth.ts';
-import { random, startStage, type Frame } from './stage.ts';
+import { usePlayer } from '../figure';
+import { Bar, turnOf, useClock } from './parts.tsx';
+import { random, startStage, type Frame, type Stage } from './stage.ts';
 import s from './post.module.css';
 
 const n = (value: number) => value.toLocaleString('en');
@@ -14,9 +16,11 @@ for (const month of MONTHS) {
   TOTAL.releases += month.releases;
 }
 
-/** Seconds the whole history takes to fall, and a single dot. */
-const HISTORY = 5;
+/** Seconds a month takes to come down, and a single dot. */
+const MONTH = 1.1;
 const FALL = 0.75;
+/** A step a month, and then the whole. */
+const HOLDS = MONTHS.map(({ merged }) => (merged > 500 ? 2600 : 1500));
 
 interface Grain {
   month: number;
@@ -33,7 +37,11 @@ interface Grain {
 
 /** Every merged pull request is one dot, piled up by month. */
 export function Growth() {
+  const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const player = usePlayer(root, HOLDS);
+  const clock = useClock(player);
+  const stage = useRef<Stage | null>(null);
   const [month, setMonth] = useState<number | null>(null);
   const hovered = useRef<number | null>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
@@ -60,7 +68,7 @@ export function Growth() {
           month: m,
           x: column * m + (column - across * size) / 2 + ((i % across) + 0.5) * size,
           y: floor - (Math.floor(i / across) + 0.5) * size,
-          at: ((m + (i + rnd()) / (merged + 1)) / MONTHS.length) * HISTORY,
+          at: ((i + rnd()) / (merged + 1)) * MONTH + rnd() * 0.3,
           feature: isFeature.has(i),
           dx: 0,
           dy: 0,
@@ -69,7 +77,9 @@ export function Growth() {
         }));
       });
     };
-    const draw = ({ g, w, h, t, dt, calm }: Frame) => {
+    const draw = ({ g, w, h, dt, calm }: Frame) => {
+      const now = clock.current;
+      if (now.live) now.since += dt;
       const small = w < 560;
       const column = w / MONTHS.length;
       const floor = h - (small ? 44 : 48);
@@ -81,7 +91,7 @@ export function Growth() {
           g.beginPath();
           for (const d of grains) {
             if (d.feature !== feature || (d.month === hovered.current) !== lit) continue;
-            const age = calm ? 9 : t - d.at;
+            const age = d.month < now.step ? 9 : d.month > now.step ? -1 : calm ? 9 : now.since - d.at;
             if (age < 0) continue;
             const u = Math.min(1, age / FALL);
             // Free fall, and a small bounce at the end of it.
@@ -123,9 +133,12 @@ export function Growth() {
         g.fillText(small ? short(lines) : `${short(lines)} lines`, x, floor + 38);
       });
     };
-    const stage = startStage(canvas.current, draw, place);
-    return () => stage.dispose();
-  }, []);
+    const running = startStage(canvas.current, draw, place);
+    stage.current = running;
+    return () => running.dispose();
+  }, [clock]);
+  const turn = turnOf(player);
+  useEffect(() => stage.current?.poke(), [turn]);
 
   const at = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -140,9 +153,9 @@ export function Growth() {
     hovered.current = null;
     setMonth(null);
   };
-  const shown = month === null ? TOTAL : MONTHS[month];
+  const shown = month !== null ? MONTHS[month] : player.done ? TOTAL : MONTHS[player.step];
   return (
-    <div className={`${s.fig} ${s.growth}`}>
+    <div className={`${s.fig} ${s.growth}`} ref={root}>
       <p>{shown.name}</p>
       <dl>
         <div>
@@ -176,6 +189,7 @@ export function Growth() {
         onPointerDown={at}
         onPointerLeave={(event) => event.pointerType !== 'touch' && leave()}
       />
+      <Bar player={player} name="opentide’s growth">{player.done ? 'All of it' : MONTHS[player.step].name}</Bar>
     </div>
   );
 }

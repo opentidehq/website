@@ -75,12 +75,14 @@
 .m { color: #939aa8; }
 
 /* ---- plant a bug ---- */
-.plant {
-  display: grid;
-  grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
+.plantBox {
   border-radius: var(--r);
   overflow: hidden;
   background: var(--wash);
+}
+.plant {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(0, 12fr);
 }
 .source {
   background: var(--code);
@@ -205,10 +207,7 @@
   border-radius: 50%;
   transition: border-color 0.2s, transform 0.5s var(--out);
 }
-.cell:hover::before {
-  border-color: var(--sky);
-}
-.cell[aria-pressed='true']::before {
+.cell[data-check]::before {
   border-color: var(--blue);
 }
 .cell i {
@@ -270,6 +269,41 @@
   letter-spacing: -0.035em;
   font-weight: 630;
   margin-bottom: 5px;
+}
+
+/* ---- the controls under a figure ---- */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 20px;
+  padding: 14px 24px;
+}
+.bar p {
+  font-size: 15.5px;
+  font-weight: 540;
+}
+.fig .bar > [role='group'] {
+  margin: 0;
+}
+.caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.15em;
+  margin-right: -0.6em;
+  vertical-align: text-bottom;
+  background: currentColor;
+}
+.ahead {
+  visibility: hidden;
+}
+.said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 /* ---- fuzz ---- */
@@ -349,31 +383,6 @@
 .found {
   font-size: clamp(14px, 1.5vw, 19px) !important;
 }
-.start {
-  position: absolute;
-  inset: auto 0 150px;
-  top: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 12px;
-  padding: 20px;
-  text-align: center;
-}
-.start p {
-  max-width: 27em;
-  font-size: 15.5px;
-}
-.meter {
-  width: 220px;
-  height: 4px;
-  background: #2c40b0;
-}
-.meter i {
-  display: block;
-  height: 100%;
-  background: var(--sun);
-}
 .after {
   display: flex;
   flex-wrap: wrap;
@@ -388,6 +397,105 @@
 }
 .after b {
   font-weight: 620;
+}
+
+/* the reader's own query, on both versions */
+.yours {
+  background: var(--wash);
+  color: var(--blue);
+  padding: 22px 24px 24px;
+}
+.yours h4 {
+  margin: 0 0 12px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+.write {
+  display: grid;
+  background: var(--code);
+  color: var(--code-ink);
+  border-radius: var(--k);
+}
+.write:focus-within {
+  outline: 3px solid var(--sun);
+  outline-offset: 2px;
+}
+/* The coloured text lies under the field, so both are set the same way. */
+.write pre,
+.write textarea {
+  grid-area: 1 / 1;
+  width: 100%;
+  min-height: 116px;
+  margin: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: 500 14px/1.65 var(--mono);
+  font-variant-ligatures: none;
+  letter-spacing: normal;
+  tab-size: 2;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+}
+.write textarea {
+  color: transparent;
+  caret-color: #fff;
+  resize: none;
+  outline: 0;
+}
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+}
+.ideas button:not(.btn) {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid var(--blue);
+  border-radius: var(--k);
+  background: none;
+  color: inherit;
+  font-size: 15px;
+}
+.ideas .btn {
+  margin-left: auto;
+}
+.fig .answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 24px;
+  max-width: none;
+  margin: 18px 0 0;
+  min-height: 104px;
+}
+.fig .answers dt {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 450;
+  color: var(--mut);
+}
+.fig .answers dd {
+  margin: 2px 0 0;
+  font-size: 15.5px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.answers dd b {
+  display: block;
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 630;
+  margin-bottom: 4px;
+}
+.answers [data-crashed] b {
+  color: var(--red);
 }
 
 /* ---- the lookback ---- */
@@ -407,6 +515,26 @@
 .lookTop p {
   font-weight: 560;
   font-variant-numeric: tabular-nums;
+}
+/* on narrow screens a long number takes the row */
+.own {
+  display: flex;
+  flex: 1 1 20em;
+  align-items: center;
+  gap: 10px;
+  font-weight: 560;
+  white-space: nowrap;
+}
+.own input {
+  flex: 0 1 13.5em;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--blue);
+  border-radius: var(--k);
+  background: #fff;
+  color: var(--blue);
+  font: 560 16px/1 var(--mono);
 }
 .seg {
   display: inline-flex;
@@ -566,6 +694,9 @@
   font-size: 15px;
   color: var(--mut);
 }
+.growth > div:last-child {
+  margin: 6px -24px 0;
+}
 .growth dl {
   display: flex;
   flex-wrap: wrap;
@@ -630,37 +761,14 @@
   color: var(--code-mut);
   font-size: 15px;
 }
+.choose b {
+  color: var(--code-ink);
+  font-weight: 560;
+}
 .source pre + .choose {
   margin-top: 16px;
   padding-top: 18px;
   border-top: 1px solid var(--code-line);
-}
-.pair {
-  display: inline-flex;
-  border: 1px solid var(--code-line);
-  border-radius: var(--k);
-  overflow: hidden;
-}
-.pair button {
-  min-height: 38px;
-  padding: 0 12px;
-  border: 0;
-  background: none;
-  color: var(--code-ink);
-  font-size: 14.5px;
-}
-.pair button[aria-pressed='true'] {
-  background: #fff;
-  color: #0a0a0b;
-  font-weight: 560;
-}
-.pair :focus-visible {
-  outline-offset: -4px;
-}
-.go {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
 }
 .fig .steps {
   display: grid;
@@ -736,6 +844,11 @@
   color: #ff6b5e;
 }
 
+.onBlue {
+  background: var(--blue);
+  color: #fff;
+}
+
 /* ---- the rough edges ---- */
 .edges {
   border-radius: var(--r);
@@ -802,6 +915,9 @@
   border-radius: 4px;
   padding: 1px 4px;
 }
+.edge .wait {
+  visibility: hidden;
+}
 .fig .edge dl {
   max-width: none;
   margin: 0;
@@ -848,8 +964,36 @@
 }
 
 @media (max-width: 820px) {
+  .bar {
+    padding: 12px 16px;
+  }
+  .bar p {
+    flex-basis: 100%;
+  }
+  .plant .source pre {
+    min-height: 203px;
+  }
+  .verdict {
+    min-height: 134px;
+  }
+  .fig .steps {
+    min-height: 290px;
+  }
+  .look .wire,
+  .prove .wire {
+    min-height: 154px;
+  }
+  .yours {
+    padding: 18px 16px;
+  }
+  .ideas .btn {
+    margin-left: 0;
+  }
   .growth {
     padding: 16px 14px 10px;
+  }
+  .growth > div:last-child {
+    margin: 6px -14px 0;
   }
   .growth dl {
     gap: 8px 26px;

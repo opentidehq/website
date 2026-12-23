@@ -1,13 +1,19 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
+import { usePlayer, type Player } from '../figure';
 import { EDGES, edgeAt, offAt } from './edges.ts';
+import { Bar, turnOf, useClock, useTyping } from './parts.tsx';
 import { BUG, MIST, SKY, SUN, startStage, type Frame, type Stage } from './stage.ts';
 import s from './post.module.css';
 
-/** Seconds the first pass takes, and from finding an edge to holding it. */
-const PASS = 9;
+/** Seconds the probes take to the next edge, and from finding an edge to holding it. */
+const PASS = 1.8;
 const HOLD = 1.3;
+/** One edge a step. */
+const HOLDS = EDGES.slice(1).map(() => 12_000);
+/** How far the probes are when a step begins. */
+const from = (step: number) => (step ? EDGES[step - 1].at + EDGES[step - 1].half : 0);
 
 interface Probe {
   /** 0 to 1 along the line, and the edge it lands on. */
@@ -21,23 +27,19 @@ interface Probe {
 
 /** Probes pressed onto what a platform really does, over what its documentation says. */
 export function RoughEdges() {
+  const root = useRef<HTMLDivElement>(null);
+  const player = usePlayer(root, HOLDS);
+  const clock = useClock(player);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
-  const [chosen, setChosen] = useState(0);
-  const world = useRef({ chosen: 0, touched: false, pointer: null as number | null });
-
-  const choose = (edge: number, byReader: boolean) => {
-    const w = world.current;
-    if (byReader) w.touched = true;
-    w.chosen = edge;
-    setChosen(edge);
-    stage.current?.poke();
-  };
+  const pointer = useRef<number | null>(null);
+  const chosen = player.step;
 
   useEffect(() => {
     if (!canvas.current) return;
     let probes: Probe[] = [];
     const found: (number | null)[] = EDGES.map(() => null);
+    let turn = '';
     const place = (w: number) => {
       const count = Math.round(w / (w < 620 ? 5.4 : 8));
       const old = probes;
@@ -48,17 +50,28 @@ export function RoughEdges() {
       });
     };
     const draw = ({ g, w, h, t, dt, calm }: Frame) => {
-      const state = world.current;
+      const now = clock.current;
+      if (now.live) now.since += dt;
+      const start = from(now.step);
+      if (turn !== now.turn) {
+        // Everything before this step is known, and nothing after it.
+        turn = now.turn;
+        for (const p of probes) p.touched = p.u <= start;
+        EDGES.forEach((_, i) => (found[i] = i < now.step ? t - 9 : null));
+      }
       const small = w < 620;
       const deep = small ? 30 : 46;
       const rest = small ? 58 : 66;
       const doc = (u: number) => h * 0.6 + Math.sin(u * 7.2 + 0.6) * (small ? 9 : 15) + Math.sin(u * 15 + 2) * (small ? 3 : 5);
       const real = (u: number) => doc(u) + offAt(u) * deep;
-      const head = calm ? 2 : (t - 0.4) / PASS;
+      const { at: goal, half: wide } = EDGES[now.step];
+      const last = now.step === EDGES.length - 1;
+      // The last step runs on to the end of the line.
+      const head = calm ? 2 : now.since === 0 ? -1 : last ? Math.min(1.2, start + ((goal + wide - start) * now.since) / PASS) : Math.min(goal + wide, start + ((goal + wide - start) * now.since) / PASS);
 
       for (const p of probes) {
         const near = (at: number | null, reach: number) => at !== null && Math.abs(p.u - at) * w < reach;
-        const pressed = calm || near(head, small ? 26 : 44) || near(state.pointer, small ? 30 : 52) || (p.edge !== null && p.edge === state.chosen && head > EDGES[p.edge].at);
+        const pressed = calm || near(head, small ? 26 : 44) || near(pointer.current, small ? 30 : 52) || (p.edge === now.step && head > goal);
         if (calm) {
           p.down = 1;
           p.touched = true;
@@ -75,10 +88,9 @@ export function RoughEdges() {
           }
         }
       }
-      EDGES.forEach(({ at }, i) => {
+      EDGES.forEach((_, i) => {
         if (found[i] !== null || !probes.every((p) => p.edge !== i || p.touched)) return;
         found[i] = calm ? t - 9 : t;
-        if (!state.touched && !calm && head < at + 0.2) choose(i, false);
       });
       const held = (i: number) => (found[i] === null ? 0 : Math.max(0, Math.min(1, (t - found[i] - HOLD) / 0.5)));
 
@@ -139,8 +151,8 @@ export function RoughEdges() {
         g.fillStyle = colour;
         g.fillText(text, x, y);
       };
-      const edge = EDGES[state.chosen];
-      if (found[state.chosen] !== null) {
+      const edge = EDGES[now.step];
+      if (found[now.step] !== null) {
         const x = edge.at * w;
         const y = h - (small ? 32 : 36);
         g.strokeStyle = '#fff';
@@ -165,63 +177,82 @@ export function RoughEdges() {
     };
     stage.current = startStage(canvas.current, draw, place);
     return () => stage.current?.dispose();
-  }, []);
+  }, [clock]);
+  const turn = turnOf(player);
+  useEffect(() => stage.current?.poke(), [turn]);
 
-  const move = (event: React.PointerEvent<HTMLCanvasElement>) => {
+  const placeOf = (event: React.PointerEvent<HTMLCanvasElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
-    const u = (event.clientX - box.left) / box.width;
-    world.current.pointer = u;
-    const edge = edgeAt(u, 0.02);
-    if (edge !== null && edge !== world.current.chosen) choose(edge, true);
+    return (event.clientX - box.left) / box.width;
   };
 
   return (
-    <div className={`${s.fig} ${s.edges}`}>
+    <div className={`${s.fig} ${s.edges}`} ref={root}>
       <canvas
         ref={canvas}
         role="img"
         aria-label="A row of probes pressed onto a line. Almost everywhere they land where the documentation says. In five places they do not, and those places turn from red to yellow once a test holds them."
-        onPointerMove={move}
-        onPointerDown={move}
+        onPointerMove={(event) => {
+          pointer.current = placeOf(event);
+        }}
+        onPointerDown={(event) => {
+          const edge = edgeAt(placeOf(event), 0.02);
+          if (edge !== null) player.go(edge);
+        }}
         onPointerLeave={() => {
-          world.current.pointer = null;
+          pointer.current = null;
         }}
       />
       <div className={s.edgeTabs} role="group" aria-label="What the tenant did">
         {EDGES.map(({ issue, name }, i) => (
-          <button type="button" key={issue} aria-pressed={i === chosen} onClick={() => choose(i, true)}>
+          <button type="button" key={issue} aria-pressed={i === chosen} onClick={() => player.go(i)}>
             {name}
           </button>
         ))}
       </div>
       {/* All five are laid out on top of each other, so changing one moves nothing. */}
       <div className={s.stack}>
-        {EDGES.map((edge, i) => {
-          const cut = edge.answered.indexOf(edge.odd);
-          return (
-            <div className={s.edge} key={edge.issue} data-now={i === chosen || undefined} aria-hidden={i !== chosen} inert={i !== chosen}>
-              <pre tabIndex={0} aria-label="What we sent, and the answer">
-                <span className={s.m}>{'// we send\n'}</span>
-                {edge.sent}
-                <span className={s.m}>{'\n\n// the tenant answers\n'}</span>
-                {edge.answered.slice(0, cut)}
-                <span className={s.bad}>{edge.odd}</span>
-                {edge.answered.slice(cut + edge.odd.length)}
-              </pre>
-              <dl>
-                <dt>We assumed</dt>
-                <dd>{edge.assumed}</dd>
-                <dt>The tenant</dt>
-                <dd>{edge.did}</dd>
-                <dt>Since then</dt>
-                <dd>
-                  {edge.now} <a href={`https://github.com/opentidehq/opentide/issues/${edge.issue}`}>#{edge.issue}</a>
-                </dd>
-              </dl>
-            </div>
-          );
-        })}
+        {EDGES.map((edge, i) => (
+          <Exchange key={edge.issue} player={player} at={i} />
+        ))}
       </div>
+      <div className={s.onBlue}>
+        <Bar player={player} name="The five edges">
+          {EDGES[chosen].name}
+        </Bar>
+      </div>
+    </div>
+  );
+}
+
+/** What we sent, what the tenant answered, and what came of it. */
+function Exchange({ player, at }: { player: Player; at: number }) {
+  const edge = EDGES[at];
+  const now = player.step === at;
+  const [request, sent] = useTyping(player, at, edge.sent);
+  const cut = edge.answered.indexOf(edge.odd);
+  return (
+    <div className={s.edge} data-now={now || undefined} aria-hidden={!now} inert={!now}>
+      <pre tabIndex={0} aria-label="What we sent, and the answer">
+        <span className={s.m}>{'// we send\n'}</span>
+        {request}
+        <span className={sent ? undefined : s.wait}>
+          <span className={s.m}>{'\n\n// the tenant answers\n'}</span>
+          {edge.answered.slice(0, cut)}
+          <span className={s.bad}>{edge.odd}</span>
+          {edge.answered.slice(cut + edge.odd.length)}
+        </span>
+      </pre>
+      <dl>
+        <dt>We assumed</dt>
+        <dd>{edge.assumed}</dd>
+        <dt>The tenant</dt>
+        <dd>{edge.did}</dd>
+        <dt>Since then</dt>
+        <dd>
+          {edge.now} <a href={`https://github.com/opentidehq/opentide/issues/${edge.issue}`}>#{edge.issue}</a>
+        </dd>
+      </dl>
     </div>
   );
 }

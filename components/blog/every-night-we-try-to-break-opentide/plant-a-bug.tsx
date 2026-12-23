@@ -1,7 +1,9 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ALERTS, CELLS, CHECKS, LIMIT, MUTANTS, ROWS, caseOf, caughtBy, cell, changed, original, type Mutant } from './guardrail.ts';
+import { useRef } from 'react';
+import { ALERTS, CELLS, CHECKS, LIMIT, MISSING, MUTANTS, ROWS, caseOf, caughtBy, cell, changed, original, type Mutant } from './guardrail.ts';
+import { usePlayer } from '../figure';
+import { Bar } from './parts.tsx';
 import s from './post.module.css';
 
 type End = 'caught' | 'survived';
@@ -35,161 +37,117 @@ function Source({ mutant }: { mutant: Mutant | null }) {
   );
 }
 
-/** The reader plants cargo-mutants' eight bugs in a real function, and moves the checks that catch them. */
+/** The function as it is, its eight bugs, and the last one again with the check it asked for. */
+const HOLDS = [2200, ...MUTANTS.map((_, i) => (i < 2 ? 2400 : i === MUTANTS.length - 1 ? 4200 : 1900))];
+
+/** Cargo-mutants' eight bugs planted in a real function one by one, and the checks that catch them. */
 export function PlantABug() {
-  const [checks, setChecks] = useState<number[]>(CHECKS);
-  const [at, setAt] = useState<number | null>(null);
-  const [tried, setTried] = useState<ReadonlySet<string>>(new Set());
-  const [playing, setPlaying] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const touched = useRef(false);
-
-  const plant = useCallback((index: number) => {
-    setAt(index);
-    setTried((before) => new Set(before).add(MUTANTS[index].id));
-  }, []);
-  const playAll = useCallback(() => {
-    setTried(new Set());
-    setAt(null);
-    setPlaying(true);
-  }, []);
-
-  // Once in view, the eight play through by themselves, unless the reader got there first.
-  useEffect(() => {
-    const element = root.current;
-    if (!element) return;
-    const sight = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        sight.disconnect();
-        if (touched.current) return;
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          setTried(new Set(MUTANTS.map(({ id }) => id)));
-          setAt(MUTANTS.length - 1);
-        } else playAll();
-      },
-      { threshold: 0.55 },
-    );
-    sight.observe(element);
-    return () => sight.disconnect();
-  }, [playAll]);
-
-  useEffect(() => {
-    if (!playing) return;
-    const next = at === null ? 0 : at + 1;
-    const timer = setTimeout(() => (next < MUTANTS.length ? plant(next) : setPlaying(false)), at === null ? 500 : 950);
-    return () => clearTimeout(timer);
-  }, [playing, at, plant]);
-
-  const take = () => {
-    touched.current = true;
-    setPlaying(false);
-  };
-  const toggle = (index: number) => {
-    take();
-    setChecks((before) => (before.includes(index) ? before.filter((c) => c !== index) : [...before, index]));
-  };
-
+  const player = usePlayer(root, HOLDS);
+  const { step, done } = player;
+  const at = step === 0 ? null : Math.min(step, MUTANTS.length) - 1;
+  const checks = done ? [...CHECKS, MISSING] : CHECKS;
   const mutant = at === null ? null : MUTANTS[at];
   const wrong = mutant ? changed(mutant) : [];
   const caught = mutant ? caughtBy(mutant, checks) : undefined;
   const ends = MUTANTS.map((m): End => (caughtBy(m, checks) === undefined ? 'survived' : 'caught'));
-  const score = MUTANTS.filter((m, i) => tried.has(m.id) && ends[i] === 'caught').length;
 
   return (
-    <div className={`${s.fig} ${s.plant}`} ref={root}>
-      <div className={s.source}>
-        <Source mutant={mutant} />
-        <ul className={s.bugs} aria-label="Bugs to plant">
-          {MUTANTS.map((m, i) => (
-            <li key={m.id}>
-              <button
-                type="button"
-                aria-pressed={i === at}
-                aria-label={`Change ${m.was} to ${m.now}${tried.has(m.id) ? `: ${ends[i]}` : ''}`}
-                data-end={tried.has(m.id) ? ends[i] : undefined}
-                onClick={() => {
-                  take();
-                  plant(i);
-                }}
-              >
-                <i />
-                {m.part === 'body' ? `{ ${m.now} }` : `${m.was} to ${m.now}`}
-              </button>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className={s.table}>
-        <p className={s.ask}>
-          A platform switches a rule off when it sends too many alerts. Does this one go over? Alerts on the busiest day run across, the platform&rsquo;s limit runs down.
-        </p>
-        <div className={s.grid}>
-          <span />
-          {ALERTS.map((alerts) => (
-            <span className={s.head} key={alerts}>
-              {n(alerts)}
-            </span>
-          ))}
-          {ROWS.map((row, r) => [
-            <span key={row.label}>{row.label}</span>,
-            ...ALERTS.map((_, c) => {
-              const index = cell(r, c);
-              const isWrong = wrong.includes(index);
-              const answer = (mutant?.run ?? original)(caseOf(index));
-              const checked = checks.includes(index);
-              return (
+    <div className={`${s.fig} ${s.plantBox}`} ref={root}>
+      <div className={s.plant}>
+        <div className={s.source}>
+          <Source mutant={mutant} />
+          <ul className={s.bugs} aria-label="The eight bugs">
+            {MUTANTS.map((m, i) => (
+              <li key={m.id}>
                 <button
                   type="button"
-                  key={index}
-                  className={s.cell}
-                  aria-pressed={checked}
-                  aria-label={`${describe(index)}: ${answer ? 'over the limit' : 'fine'}${isWrong ? ', wrong' : ''}${checked ? ', checked' : ''}`}
-                  data-on={answer || undefined}
-                  data-wrong={isWrong || undefined}
-                  data-caught={(isWrong && checked) || undefined}
-                  onClick={() => toggle(index)}
+                  aria-pressed={i === at}
+                  aria-label={`Change ${m.was} to ${m.now}${i < step ? `: ${ends[i]}` : ''}`}
+                  data-end={i < step ? ends[i] : undefined}
+                  onClick={() => player.go(i + 1)}
                 >
                   <i />
+                  {m.part === 'body' ? `{ ${m.now} }` : `${m.was} to ${m.now}`}
                 </button>
-              );
-            }),
-          ])}
+              </li>
+            ))}
+          </ul>
         </div>
-        <p className={s.key}>
-          <span>
-            <i className={s.on} /> over the limit
-          </span>
-          <span>
-            <i /> fine
-          </span>
-          <span>
-            <i className={s.bad} /> wrong because of the bug
-          </span>
-          <span>
-            <i className={s.ring} /> a check, click to add or remove
-          </span>
-        </p>
-        <div className={s.verdict} aria-live={playing ? 'off' : 'polite'}>
-          {mutant === null ? (
-            <p>
-              <b>{checks.length} checks, 8 bugs</b>Pick a bug on the left to plant it.
-            </p>
-          ) : caught !== undefined ? (
-            <p>
-              <b>Caught</b>
-              The check for {describe(caught)} now gets the wrong answer. {score === MUTANTS.length && !playing && 'All eight are caught.'}
-            </p>
-          ) : (
-            <p>
-              <b style={{ color: 'var(--red)' }}>Survived</b>
-              {mutant.id === 'gt-ge'
-                ? `The answer is wrong at exactly ${LIMIT} alerts, and no check looks there. Click that red dot to add one.`
-                : `The answer is wrong in ${wrong.length} of the ${CELLS} cases, and no check looks there. Click a red dot to add one.`}
-            </p>
-          )}
+        <div className={s.table}>
+          <p className={s.ask}>
+            A platform switches a rule off when it sends too many alerts. Does this one go over? Alerts on the busiest day run across, the platform&rsquo;s limit runs down.
+          </p>
+          <div className={s.grid}>
+            <span />
+            {ALERTS.map((alerts) => (
+              <span className={s.head} key={alerts}>
+                {n(alerts)}
+              </span>
+            ))}
+            {ROWS.map((row, r) => [
+              <span key={row.label}>{row.label}</span>,
+              ...ALERTS.map((_, c) => {
+                const index = cell(r, c);
+                const isWrong = wrong.includes(index);
+                const answer = (mutant?.run ?? original)(caseOf(index));
+                const checked = checks.includes(index);
+                return (
+                  <span
+                    key={index}
+                    className={s.cell}
+                    role="img"
+                    aria-label={`${describe(index)}: ${answer ? 'over the limit' : 'fine'}${isWrong ? ', wrong' : ''}${checked ? ', checked' : ''}`}
+                    data-check={checked || undefined}
+                    data-on={answer || undefined}
+                    data-wrong={isWrong || undefined}
+                    data-caught={(isWrong && checked) || undefined}
+                  >
+                    <i />
+                  </span>
+                );
+              }),
+            ])}
+          </div>
+          <p className={s.key}>
+            <span>
+              <i className={s.on} /> over the limit
+            </span>
+            <span>
+              <i /> fine
+            </span>
+            <span>
+              <i className={s.bad} /> wrong because of the bug
+            </span>
+            <span>
+              <i className={s.ring} /> a check
+            </span>
+          </p>
+          <div className={s.verdict} aria-live={player.playing ? 'off' : 'polite'}>
+            {mutant === null ? (
+              <p>
+                <b>{checks.length} checks, 8 bugs</b>This is the code as it should be. Now we plant the bugs, one at a time.
+              </p>
+            ) : done ? (
+              <p>
+                <b>Caught</b>
+                With the check we added on 17 December, at exactly {LIMIT} alerts, all eight are caught.
+              </p>
+            ) : caught !== undefined ? (
+              <p>
+                <b>Caught</b>
+                The check for {describe(caught)} now gets the wrong answer.
+              </p>
+            ) : (
+              <p>
+                <b style={{ color: 'var(--red)' }}>Survived</b>
+                The answer is wrong at exactly {LIMIT} alerts, and no check looks there.
+              </p>
+            )}
+          </div>
         </div>
       </div>
+      <Bar player={player} name="The eight bugs">{done ? 'With the fifth check' : !mutant ? 'The code as it is' : mutant.part === 'body' ? `Only ${mutant.now}` : `${mutant.was} to ${mutant.now}`}</Bar>
     </div>
   );
 }

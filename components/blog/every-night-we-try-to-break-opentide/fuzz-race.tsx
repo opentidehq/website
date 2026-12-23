@@ -6,6 +6,7 @@ import type { LaneEvent, LaneRequest } from './fuzz.worker.ts';
 import { spawnLane, buildUrl } from './builds.ts';
 import { generators } from './kql.ts';
 import { tintKql } from './tint.tsx';
+import { YourQuery } from './your-query.tsx';
 import s from './post.module.css';
 
 const OLD = '1.0.0';
@@ -268,6 +269,12 @@ export function FuzzRace() {
     });
   };
 
+  /** The reader has seen enough: the numbers stay. */
+  const halt = () => {
+    stop();
+    setPhase(phase === 'today' ? 'rested' : 'idle');
+  };
+
   const tryToday = () => {
     if (!crashed) return;
     stop();
@@ -348,7 +355,14 @@ export function FuzzRace() {
             Downloading opentide {isNew ? NEW : OLD}: {megabytes} of {isNew ? 16 : 14} MB
           </p>
         )}
-        {phase === 'racing' && <p>The left lane runs as fast as your computer can. The right one is slowed to {PACE} queries a second, so you can watch.</p>}
+        {phase === 'racing' && (
+          <>
+            <p>The left lane runs as fast as your computer can. The right one is slowed to {PACE} queries a second, so you can watch.</p>
+            <button type="button" className={`${s.btn} ${s.quiet}`} onClick={halt}>
+              Stop
+            </button>
+          </>
+        )}
         {phase === 'shrinking' && crashed && <p>Crashed on try {n(crashed.ran)}. Now cutting the query down for as long as it still crashes.</p>}
         {phase === 'shrunk' && crashed && (
           <>
@@ -366,7 +380,14 @@ export function FuzzRace() {
             </button>
           </>
         )}
-        {phase === 'today' && <p>Both queries that crashed 1.0.0 went first. Now it makes up new ones at full speed.</p>}
+        {phase === 'today' && (
+          <>
+            <p>Both queries that crashed 1.0.0 went first. Now it makes up new ones at full speed.</p>
+            <button type="button" className={`${s.btn} ${s.quiet}`} onClick={halt}>
+              Stop
+            </button>
+          </>
+        )}
         {phase === 'rested' &&
           (shaped.crashes ? (
             <p>
@@ -387,6 +408,7 @@ export function FuzzRace() {
           </>
         )}
       </div>
+      <YourQuery versions={[OLD, NEW]} crash={crashed?.smallest} />
     </div>
   );
 }

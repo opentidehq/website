@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { usePlayer } from '../figure';
+import { Bar, turnOf } from './parts.tsx';
 import { LONGEST, before, payload, today } from './lookback.ts';
 import { startStage, type Frame, type Stage } from './stage.ts';
 import s from './post.module.css';
@@ -14,7 +16,19 @@ const placeOf = (power: number) => (power / TOP) ** 1.8;
 const powerAt = (place: number) => TOP * place ** (1 / 1.8);
 const EDGE = Math.log10(Number(LONGEST));
 const FULL = 63 * Math.log10(2);
-const START = 15.99999999999999;
+/** The largest number of days the figure takes: what a 64-bit number holds. */
+const MOST = 2n ** 63n - 1n;
+const powerOf = (days: bigint) => Math.min(TOP, Math.log10(Number(days)));
+
+/** What the figure plays, before the reader tries a number of their own. */
+const STEPS: { days: bigint; fixed: boolean; says: string }[] = [
+  { days: 30n, fixed: false, says: 'A usual lookback' },
+  { days: LONGEST, fixed: false, says: 'The longest that fits' },
+  { days: LONGEST + 1n, fixed: false, says: 'One day more' },
+  { days: 9999999999999999n, fixed: false, says: 'The one we found' },
+  { days: 9999999999999999n, fixed: true, says: 'The same one today' },
+];
+const HOLDS = [3000, 3600, 4200, 3600];
 
 /** A lookback in days for a place on the slider: a round number, nines where the bug was found. */
 export function daysAt(power: number): bigint {
@@ -42,11 +56,16 @@ const dots = Array.from({ length: DOTS }, (_, i) => {
 });
 
 export function LookbackWrap() {
-  const [power, setPower] = useState(START);
-  const [fixed, setFixed] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  const player = usePlayer(root, HOLDS);
+  // The reader's own, for as long as they do not go to another step.
+  const [own, setOwn] = useState<{ turn: string; days: bigint; fixed: boolean; text: string } | null>(null);
+  const turn = turnOf(player);
+  const mine = own?.turn === turn ? own : null;
+  const { days, fixed } = mine ?? STEPS[player.step];
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
-  const state = useRef({ power: START, shown: START, fixed: 0, aim: 0, own: false });
+  const state = useRef({ days, shown: 0, fixed: 0, aim: 0 });
 
   useEffect(() => {
     if (!canvas.current) return;
@@ -54,7 +73,8 @@ export function LookbackWrap() {
       const now = state.current;
       const ease = calm || !dt ? 1 : 1 - Math.exp(-dt * 5);
       now.fixed += (now.aim - now.fixed) * ease;
-      now.shown += (now.power - now.shown) * (calm || !dt ? 1 : 1 - Math.exp(-dt * 18));
+      const power = powerOf(now.days);
+      now.shown += (power - now.shown) * (calm || !dt ? 1 : 1 - Math.exp(-dt * 7));
       const pad = Math.min(22, w * 0.05);
       const X = (x: number) => pad + x * (w - pad * 2);
       const zero = h * 0.56;
@@ -101,7 +121,7 @@ export function LookbackWrap() {
         g.fill();
       }
 
-      const days = daysAt(now.shown);
+      const days = Math.abs(power - now.shown) < 0.02 ? now.days : daysAt(now.shown);
       const fits = today(days) !== null;
       const wrapped = fits ? scale(days * 1440n) * 0.92 : Number(before(days)) / 2 ** 63;
       const y = fits ? Y(wrapped) : Y(wrapped) * (1 - now.fixed) + lane * now.fixed;
@@ -122,28 +142,36 @@ export function LookbackWrap() {
     return () => running.dispose();
   }, []);
 
-  const move = (value: number) => {
-    setPower(value);
-    state.current.power = value;
+  useEffect(() => {
+    Object.assign(state.current, { days, aim: fixed ? 1 : 0 });
     stage.current?.poke();
-  };
-  const choose = (value: boolean) => {
-    setFixed(value);
-    state.current.aim = value ? 1 : 0;
-    stage.current?.poke();
-  };
+  }, [days, fixed]);
 
-  const days = daysAt(power);
+  const change = (next: { days?: bigint; fixed?: boolean; text?: string }) => {
+    player.hold();
+    const after = { days, fixed, ...next };
+    setOwn({ turn, text: String(after.days), ...after });
+  };
+  const type = (text: string) => {
+    const digits = text.replace(/\D/g, '').slice(0, 19);
+    const value = BigInt(digits || 0);
+    // An empty field, or a zero, leaves the last number standing.
+    change({ text: digits, days: value === 0n ? days : value > MOST ? MOST : value });
+  };
   const fits = today(days) !== null;
   return (
-    <div className={`${s.fig} ${s.look}`}>
+    <div className={`${s.fig} ${s.look}`} ref={root}>
       <div className={s.lookTop}>
-        <p>Drag to change the lookback</p>
+        <label className={s.own}>
+          Look back
+          <input type="text" inputMode="numeric" autoComplete="off" value={mine?.text ?? String(days)} onChange={(event) => type(event.target.value)} />
+          days
+        </label>
         <div className={s.seg} role="group" aria-label="Which opentide">
-          <button type="button" aria-pressed={!fixed} onClick={() => choose(false)}>
+          <button type="button" aria-pressed={!fixed} onClick={() => change({ fixed: false })}>
             Before the fix
           </button>
-          <button type="button" aria-pressed={fixed} onClick={() => choose(true)}>
+          <button type="button" aria-pressed={fixed} onClick={() => change({ fixed: true })}>
             Today
           </button>
         </div>
@@ -155,10 +183,13 @@ export function LookbackWrap() {
           min={0}
           max={1}
           step={0.001}
-          value={placeOf(power)}
+          value={placeOf(powerOf(days))}
           aria-label="Lookback, from 1 day up"
           aria-valuetext={`${days} days`}
-          onChange={(event) => move(powerAt(Number(event.target.value)))}
+          onChange={(event) => {
+            const next = daysAt(powerAt(Number(event.target.value)));
+            change({ days: next, text: String(next) });
+          }}
         />
       </div>
       <pre className={s.wire} aria-live="polite">
@@ -180,6 +211,7 @@ export function LookbackWrap() {
           </>
         )}
       </pre>
+      <Bar player={player} name="The lookback">{mine ? 'Your own' : STEPS[player.step].says}</Bar>
     </div>
   );
 }

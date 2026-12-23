@@ -1,12 +1,22 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { usePlayer } from '../figure';
+import { Bar, turnOf, useClock, useTyping } from './parts.tsx';
 import { INPUTS, TESTED, UNITS, anyCount, edgeOf, keeps, placeOf, run, share, type Code, type Promised } from './proof.ts';
 import { BUG, MIST, SKY, SUN, random, startStage, type Frame, type Stage } from './stage.ts';
 import { SAYS } from './verus.ts';
 import s from './post.module.css';
 
-type Mode = 'idle' | 'try' | 'prove';
+/** What the figure goes through. The first tries inputs, and the others prove. */
+const STEPS: { prove: boolean; code: Code; promised: Promised; says: string }[] = [
+  { prove: false, code: 'today', promised: 'exact', says: 'Try inputs, one by one' },
+  { prove: true, code: 'today', promised: 'exact', says: 'Prove today’s code' },
+  { prove: true, code: 'bug', promised: 'exact', says: 'Put the old bug back' },
+  { prove: true, code: 'bug', promised: 'calm', says: 'Ask only that it never crashes' },
+];
+const HOLDS = [5200, 9000, 9500];
+const COMMAND = 'cargo xtask verify -p opentide-schema';
 const EDGES = UNITS.map(({ per }) => edgeOf(per));
 /** Seconds each part of the proof takes to play: any number, those that fit, those that do not. */
 const PARTS = [0.9, 1.9, 1.5];
@@ -28,46 +38,41 @@ const NONE: Shown = { tried: 0, wrong: null };
 
 /** Trying inputs one by one, against proving all of them at once, on one real function. */
 export function ProveIt() {
-  const [code, setCode] = useState<Code>('today');
-  const [promised, setPromised] = useState<Promised>('exact');
-  const [mode, setMode] = useState<Mode>('idle');
-  const [part, setPart] = useState(0);
-  const [shown, setShown] = useState<Shown>(NONE);
   const root = useRef<HTMLDivElement>(null);
+  const player = usePlayer(root, HOLDS);
+  const clock = useClock(player);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<Stage | null>(null);
-  const touched = useRef(false);
-  const world = useRef({ code: 'today' as Code, promised: 'exact' as Promised, mode: 'idle' as Mode, since: 0, part: 0, tried: 0, wrong: null as string | null, dots: [] as Tried[], pointer: null as { x: number; y: number } | null });
-
-  const start = useCallback((next: Mode, change?: { code?: Code; promised?: Promised }) => {
-    const w = world.current;
-    Object.assign(w, change, { mode: next, since: 0, part: 0 });
-    if (next === 'try' || change) Object.assign(w, { tried: 0, wrong: null, dots: [] });
-    setCode(w.code);
-    setPromised(w.promised);
-    setMode(next);
-    setPart(0);
-    setShown({ tried: w.tried, wrong: w.wrong });
-    stage.current?.poke();
-  }, []);
+  const pointer = useRef<{ x: number; y: number } | null>(null);
+  // What the drawing tells the text, and the turn it belongs to.
+  const [told, setTold] = useState({ turn: '', part: 0, ...NONE });
+  const [command, sent] = useTyping(player, player.step, COMMAND);
 
   useEffect(() => {
     if (!canvas.current) return;
     const next = random(27);
-    let told = 0;
+    let turn = '';
+    let said = 0;
+    const now = { part: 0, tried: 0, wrong: null as string | null, dots: [] as Tried[] };
 
     const attempt = (count: bigint, row: number, own: boolean) => {
-      const w = world.current;
+      const { code, promised } = STEPS[clock.current.step];
       const { per, letter } = UNITS[row];
-      const answer = run(w.code, count, per);
-      const wrong = !keeps(w.promised, count, per, answer);
-      w.tried++;
-      if (wrong && !w.wrong) w.wrong = `${count}${letter} gave ${answer} minutes`;
+      const answer = run(code, count, per);
+      const wrong = !keeps(promised, count, per, answer);
+      now.tried++;
+      if (wrong && !now.wrong) now.wrong = `${count}${letter} gave ${answer} minutes`;
       return { x: placeOf(count), row, lane: next(), wrong, own };
     };
 
     const draw = ({ g, w, h, t, dt, calm }: Frame) => {
-      const now = world.current;
+      const time = clock.current;
+      const { prove, code, promised } = STEPS[time.step];
+      if (turn !== time.turn) {
+        turn = time.turn;
+        said = 0;
+        Object.assign(now, { part: 0, tried: 0, wrong: null, dots: [] });
+      }
       const small = w < 620;
       const left = small ? 14 : 96;
       const right = w - (small ? 14 : 24);
@@ -75,8 +80,8 @@ export function ProveIt() {
       const band = (h - top - 34) / 3;
       const X = (place: number) => left + place * (right - left);
 
-      if (now.mode !== 'idle') now.since += dt;
-      if (now.mode === 'try') {
+      if (time.live) time.since += dt;
+      if (!prove && (time.live || calm) && now.tried < (calm ? 1 : Infinity)) {
         // opentide's own test goes first, then as many as fit in 3 ms of this frame.
         const own = now.tried < TESTED.length;
         const until = performance.now() + 3;
@@ -86,21 +91,21 @@ export function ProveIt() {
           if (own || kept++ < 14) now.dots.push(dot);
         } while (calm ? now.tried < 100_000 : !own && performance.now() < until);
         if (now.dots.length > KEPT) now.dots.splice(TESTED.length, now.dots.length - KEPT);
-        if (now.since - told > 0.12 || told > now.since || calm) {
-          told = now.since;
-          setShown({ tried: now.tried, wrong: now.wrong });
+        if (time.since - said > 0.12 || calm) {
+          said = time.since;
+          setTold({ turn, part: 0, tried: now.tried, wrong: now.wrong });
         }
       }
 
-      const played = now.mode === 'prove' ? (calm ? PLAY : now.since) : 0;
+      const played = prove ? (calm ? PLAY : time.since) : 0;
       const fits = Math.max(0, Math.min(1, (played - PARTS[0]) / PARTS[1]));
       const past = Math.max(0, Math.min(1, (played - PARTS[0] - PARTS[1]) / PARTS[2]));
-      const at = now.mode !== 'prove' ? 0 : played >= PLAY ? 4 : past > 0 ? 3 : fits > 0 ? 2 : 1;
+      const at = !prove ? 0 : played >= PLAY ? 4 : past > 0 ? 3 : fits > 0 ? 2 : 1;
       if (at !== now.part) {
         now.part = at;
-        setPart(at);
+        setTold({ turn, part: at, ...NONE });
       }
-      const breaks = now.code === 'bug' && now.promised === 'exact';
+      const breaks = code === 'bug' && promised === 'exact';
 
       const step = small ? 11.5 : 14.5;
       const rows = Math.max(3, Math.floor((band - 14) / step));
@@ -120,9 +125,9 @@ export function ProveIt() {
             const wrong = breaks && !inside;
             const wave = Math.sin(x * 0.013 + t * 0.6) + Math.sin(y * 0.03 - t * 0.5 + x * 0.006) + Math.sin((x + y) * 0.011 + t * 0.35);
             let lean = wave * 0.95;
-            if (now.pointer) {
-              const px = x - now.pointer.x;
-              const py = y - now.pointer.y;
+            if (pointer.current) {
+              const px = x - pointer.current.x;
+              const py = y - pointer.current.y;
               const near = Math.exp(-(px * px + py * py) / 3600);
               lean += near * (Math.atan2(py, px) + Math.PI / 2 - lean);
             }
@@ -140,7 +145,7 @@ export function ProveIt() {
         g.fillText(name, small ? 14 : 24, small ? y0 - 4 : y0 + (rows * step) / 2);
       });
       g.lineCap = 'round';
-      g.globalAlpha = now.mode === 'try' ? 0.55 : 1;
+      g.globalAlpha = prove ? 1 : 0.55;
       for (const [colour, lines] of Object.entries(strokes)) {
         g.strokeStyle = colour;
         g.lineWidth = (small ? 1.2 : 1.45) * (colour === MIST ? 1 : 1.5);
@@ -166,7 +171,7 @@ export function ProveIt() {
         g.stroke();
       });
 
-      if (now.mode === 'try')
+      if (!prove)
         for (const wrong of [false, true]) {
           g.fillStyle = wrong ? BUG : '#fff';
           g.beginPath();
@@ -191,35 +196,12 @@ export function ProveIt() {
     const running = startStage(canvas.current, draw);
     stage.current = running;
     return () => running.dispose();
-  }, []);
+  }, [clock]);
+  const turn = turnOf(player);
+  useEffect(() => stage.current?.poke(), [turn]);
 
-  // Once in view: try some inputs, then prove them all, unless the reader got there first.
-  useEffect(() => {
-    if (!root.current) return;
-    let timer: ReturnType<typeof setTimeout>;
-    const sight = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        sight.disconnect();
-        if (touched.current) return;
-        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        start(still ? 'prove' : 'try');
-        if (!still) timer = setTimeout(() => !touched.current && start('prove'), 5200);
-      },
-      { threshold: 0.5 },
-    );
-    sight.observe(root.current);
-    return () => {
-      sight.disconnect();
-      clearTimeout(timer);
-    };
-  }, [start]);
-
-  const go = (next: Mode, change?: { code?: Code; promised?: Promised }) => {
-    touched.current = true;
-    start(next, change);
-  };
-  const again = mode === 'idle' ? 'prove' : mode;
+  const { prove, code, promised, says } = STEPS[player.step];
+  const { part, tried, wrong } = told.turn === turn ? told : { part: 0, ...NONE };
   const breaks = code === 'bug' && promised === 'exact';
   const missed = code === 'bug' && promised === 'calm';
 
@@ -229,14 +211,7 @@ export function ProveIt() {
         <div className={s.source}>
           <div className={s.choose}>
             <span>The promise</span>
-            <div className={s.pair} role="group" aria-label="The promise">
-              <button type="button" aria-pressed={promised === 'exact'} onClick={() => go(again, { promised: 'exact' })}>
-                the right answer
-              </button>
-              <button type="button" aria-pressed={promised === 'calm'} onClick={() => go(again, { promised: 'calm' })}>
-                never crash
-              </button>
-            </div>
+            <b>{promised === 'exact' ? 'the right answer' : 'never crash'}</b>
           </div>
           <pre tabIndex={0} aria-label="The promise">
             {promised === 'exact' ? (
@@ -256,14 +231,7 @@ export function ProveIt() {
           </pre>
           <div className={s.choose}>
             <span>The code</span>
-            <div className={s.pair} role="group" aria-label="The code">
-              <button type="button" aria-pressed={code === 'today'} onClick={() => go(again, { code: 'today' })}>
-                today
-              </button>
-              <button type="button" aria-pressed={code === 'bug'} onClick={() => go(again, { code: 'bug' })}>
-                with the old bug
-              </button>
-            </div>
+            <b>{code === 'today' ? 'today' : 'with the old bug'}</b>
           </div>
           <pre tabIndex={0} aria-label="The code">
             {code === 'today' ? (
@@ -281,21 +249,13 @@ export function ProveIt() {
           </pre>
         </div>
         <div className={s.table}>
-          <div className={s.go}>
-            <button type="button" className={`${s.btn} ${mode === 'try' ? '' : s.quiet}`} aria-pressed={mode === 'try'} onClick={() => go('try')}>
-              Try inputs
-            </button>
-            <button type="button" className={`${s.btn} ${mode === 'try' ? s.quiet : ''}`} aria-pressed={mode === 'prove'} onClick={() => go('prove')}>
-              Prove it
-            </button>
-          </div>
-          {mode === 'try' ? (
+          {!prove ? (
             <div className={s.steps}>
-              <p className={s.big}>{shown.tried.toLocaleString('en')}</p>
+              <p className={s.big}>{tried.toLocaleString('en')}</p>
               <p>
-                tried on your computer, starting with 11 from opentide&rsquo;s own test. {shown.wrong ? <b className={s.no}>{shown.wrong}.</b> : 'No wrong answer so far.'}
+                tried on your computer, starting with 11 from opentide&rsquo;s own test. {wrong ? <b className={s.no}>{wrong}.</b> : 'No wrong answer so far.'}
               </p>
-              <p>That is {share(shown.tried)}% of the inputs there are.</p>
+              <p>That is {share(tried)}% of the inputs there are.</p>
             </div>
           ) : (
             <ol className={s.steps}>
@@ -325,17 +285,23 @@ export function ProveIt() {
         onPointerMove={(event) => {
           if (event.pointerType === 'touch') return;
           const box = event.currentTarget.getBoundingClientRect();
-          world.current.pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+          pointer.current = { x: event.clientX - box.left, y: event.clientY - box.top };
         }}
         onPointerLeave={() => {
-          world.current.pointer = null;
+          pointer.current = null;
         }}
       />
       <pre className={s.wire}>
-        <span className={s.m}>$ cargo xtask verify -p opentide-schema</span>
+        <span className={s.m}>$ </span>
+        {prove && command}
         {'\n'}
-        {mode === 'prove' && part >= 4 ? <span className={breaks ? s.no : s.good}>{SAYS[breaks ? 'refused' : promised]}</span> : ' '}
+        {prove && part >= 4 && sent ? <span className={breaks ? s.no : s.good}>{SAYS[breaks ? 'refused' : promised]}</span> : ' '}
       </pre>
+      <div className={s.onBlue}>
+        <Bar player={player} name="The proof">
+          {says}
+        </Bar>
+      </div>
     </div>
   );
 }

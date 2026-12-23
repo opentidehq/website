@@ -101,8 +101,8 @@ export function useStage(
       scene.resize?.(box.width, box.height);
       wake();
     });
-    const sight = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
+    const sight = new IntersectionObserver((entries) => {
+      visible = entries[entries.length - 1].isIntersecting;
       if (visible) wake();
     });
     sizes.observe(element);
