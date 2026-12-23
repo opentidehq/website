@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { Control, useShow } from './show';
+import { Controls, usePlayer } from '../figure';
 import styles from './post.module.css';
 
 /** Minutes after 08:00. The twelve attempts came between 09:11:42 and 09:12:06 on 18 December. */
@@ -18,8 +18,8 @@ const sees = (run: number) => TRIED < run && TRIED >= run - 60;
 /** One address, twelve attempts, and every run of the rule that reads them. */
 export function Twelve() {
   const root = useRef<HTMLDivElement>(null);
-  const show = useShow(root, HOLDS);
-  const { step } = show;
+  const player = usePlayer(root, HOLDS);
+  const { step } = player;
   const at = RUNS[step];
   const raised = RUNS.slice(0, step + 1).filter(sees);
 
@@ -58,7 +58,7 @@ export function Twelve() {
           </div>
         </div>
       ))}
-      <Control show={show} />
+      <Controls player={player} />
     </div>
   );
 }

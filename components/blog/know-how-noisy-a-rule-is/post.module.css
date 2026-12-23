@@ -134,6 +134,98 @@
   opacity: 0;
 }
 
+.toggle {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 3px;
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.14);
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.2;
+}
+.toggle button {
+  min-height: 42px;
+  padding: 4px 14px;
+  border-radius: 6px;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+.toggle [aria-pressed='true'] {
+  background: #fff;
+  color: #001489;
+}
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) auto auto;
+  gap: 18px 28px;
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid var(--rule);
+}
+.control > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--soft);
+  font-size: 15px;
+}
+.control b {
+  color: #fff;
+  font-weight: 640;
+}
+.scrub {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin: 0;
+  background: none;
+  appearance: none;
+  cursor: ew-resize;
+}
+.scrub::-webkit-slider-runnable-track {
+  height: 2px;
+  background: var(--rule);
+}
+.scrub::-moz-range-track {
+  height: 2px;
+  background: var(--rule);
+}
+.scrub::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -11px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+  appearance: none;
+}
+.scrub::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sun);
+}
+
+/* ---- the attacker ---- */
+.says {
+  flex: 1 0 100%;
+  font-size: clamp(30px, 4.4vw, 48px);
+  font-weight: 620;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+}
+.attack {
+  display: block;
+  width: 100%;
+  height: 330px;
+  margin-top: 22px;
+}
+.attack + .controls {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
 /* ---- twelve attempts ---- */
 .names {
   display: flex;
@@ -224,24 +316,6 @@
     transform: translateY(-46px);
   }
 }
-/* The one control of a figure. */
-.panel .button,
-.code .button {
-  display: block;
-  margin: 22px 0 0 auto;
-  min-width: 116px;
-  min-height: 44px;
-  padding: 0 18px;
-  border-radius: 8px;
-  background: #fff;
-  color: #001489;
-  font-weight: 620;
-}
-.panel .button:hover,
-.code .button:hover {
-  background: var(--sun);
-}
-
 /* ---- the sliding window ---- */
 .window {
   display: block;
@@ -302,6 +376,9 @@
   min-width: 100%;
   min-height: 1.75em;
 }
+.rest {
+  visibility: hidden;
+}
 .rule i {
   color: #939aa8;
   font-style: normal;
@@ -341,7 +418,10 @@
   font-size: 15px;
 }
 .code .exit {
-  margin-top: 10px;
+  width: 100%;
+  white-space: normal;
+  padding-top: 8px;
+  font-family: var(--font-geist), sans-serif;
   color: #ff7d7d;
   font-size: 17px;
   font-weight: 600;
@@ -356,6 +436,18 @@
 .tone-g { color: #5ee08a; font-weight: 700; }
 .tone-r { color: #ff7d7d; font-weight: 700; }
 
+@media (max-width: 900px) {
+  .controls,
+  .attack + .controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .controls .toggle {
+    display: flex;
+  }
+  .controls .toggle button {
+    flex: 1;
+  }
+}
 @media (max-width: 640px) {
   .steps,
   .rules {
@@ -363,6 +455,13 @@
   }
 }
 @media (max-width: 560px) {
+  /* Room for the longest verdict, so that the sliders stay where they are. */
+  .says {
+    min-height: 2.1em;
+  }
+  .says + .verdict {
+    min-height: 4.2em;
+  }
   .names {
     font-size: 13px;
   }

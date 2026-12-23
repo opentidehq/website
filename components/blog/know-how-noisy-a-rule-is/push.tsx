@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { draw, key, type Part } from './code';
-import { Control, useShow } from './show';
+import { Controls, Terminal, terminalTime, typed, typingTime, usePlayer, useStepClock } from '../figure';
+import { draw, key, plain, type Part } from './code';
 import styles from './post.module.css';
 
 /** `old` is taken out by the second push, `new` comes in with it. */
@@ -41,41 +41,54 @@ const PUSHES: { name: string; output: Part[][]; exit: string; good: boolean }[] 
     exit: 'Exit code 0. 42 alerts in 14 days, 10 on the busiest one.',
   },
 ];
+const COMMAND = 'opentide backtest --changed';
+/** When each new line of the rule begins to be typed, one after the other. */
+const STARTS = new Map<Line, number>();
+let typing = 500;
+for (const line of RULE) {
+  if (line.change !== 'new') continue;
+  STARTS.set(line, typing);
+  typing += typingTime(plain(line.parts)) / 2 + 250;
+}
 /** The rule, the first run, the rule changed, the second run. */
-const HOLDS = [2200, 5000, 3500];
+const HOLDS = [2200, terminalTime(COMMAND) + 4500, typing + 1200];
 
 /** One pull request: the rule is pushed, fails, is changed, and passes. */
 export function Push() {
   const root = useRef<HTMLDivElement>(null);
-  const show = useShow(root, HOLDS);
-  const changed = show.step >= 2;
+  const player = usePlayer(root, HOLDS);
+  const changed = player.step >= 2;
+  const ms = useStepClock(player, 2, typing);
   return (
     <div ref={root} className={styles.code}>
       <pre tabIndex={0} className={styles.rule}>
-        {RULE.map(({ change, parts }, i) => (
-          <span key={i} data-change={change === 'new' || changed ? change : undefined} data-hidden={(change === 'new' && !changed) || undefined}>
-            <i>{changed && change ? (change === 'new' ? '+ ' : '- ') : '  '}</i>
-            {draw(parts)}
-          </span>
-        ))}
+        {RULE.map((line, i) => {
+          const { change, parts } = line;
+          const since = ms - (STARTS.get(line) ?? 0);
+          const waits = change === 'new' && since <= 0;
+          return (
+            <span key={i} data-change={changed && !waits ? change : undefined} data-hidden={waits || undefined}>
+              <i>{changed && change ? (change === 'new' ? '+ ' : '- ') : '  '}</i>
+              {/* An editor is quicker than a terminal: it completes the words. */}
+              {draw(parts, change === 'new' ? typed(plain(parts), since * 2) : undefined)}
+            </span>
+          );
+        })}
       </pre>
       {PUSHES.map((push, i) => (
-        <div key={push.name} className={styles.push} data-hidden={show.step < i * 2 + 1 || undefined}>
+        <div key={push.name} className={styles.push} data-hidden={player.step < i * 2 + 1 || undefined}>
           <p>{push.name}</p>
-          <pre tabIndex={0}>
-            <span>
-              <span className={styles['tone-d']}>$ </span>opentide backtest --changed
-            </span>
+          <Terminal player={player} at={i * 2 + 1} command={COMMAND}>
             {push.output.map((line, n) => (
               <span key={n}>{draw(line)}</span>
             ))}
-          </pre>
-          <p className={styles.exit} data-good={push.good || undefined}>
-            {push.exit}
-          </p>
+            <span className={styles.exit} data-good={push.good || undefined}>
+              {push.exit}
+            </span>
+          </Terminal>
         </div>
       ))}
-      <Control show={show} />
+      <Controls player={player} />
     </div>
   );
 }

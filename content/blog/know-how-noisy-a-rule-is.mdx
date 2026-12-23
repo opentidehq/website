@@ -8,7 +8,7 @@ tags:
   - detection engineering
 ---
 
-import { Exception, Push, Tuner, Twelve, Wave, Window } from '@/components/blog/know-how-noisy-a-rule-is';
+import { Attacker, Exception, Push, Tuner, Twelve, Wave, Window } from '@/components/blog/know-how-noisy-a-rule-is';
 
 A detection rule can be valid, well reviewed and still be a disaster. It parses, it deploys, and on Monday morning it has raised 900 alerts. And the usual way to find out is to deploy it.
 
@@ -26,9 +26,9 @@ The first rule anyone would write is to alert on each of those attempts. The bac
 
 It makes things worse. That rule raises **5,156 alerts, from 3,519 attempts**. It runs every five minutes and looks back one hour, so it finds the same three attempts again, up to twelve times.
 
-Two changes fix it. The rule waits for ten attempts, and then it runs once an hour, so that no two runs read the same attempts. The dashed line is the default budget in opentide: no more than 25 alerts on any day, and 5 a day on average.
+Two changes fix it. The rule waits for ten attempts, and then it runs once an hour, so that no two runs read the same attempts. The dashed line is the default budget in opentide: no more than 25 alerts on any day, and 5 a day on average. Change the rule yourself and see what it would have done.
 
-<Figure wide caption="The alerts each version of the rule would have raised on Graylog, day by day. All three were measured with opentide 1.4.1 on a real Graylog server.">
+<Figure wide caption="Your rule is replayed in the browser, on the real attempts, and counted the way Graylog counts. We ran ten of these combinations through opentide 1.4.1 on a real Graylog server, and every day of every one matched.">
   <Tuner />
 </Figure>
 
@@ -111,7 +111,13 @@ From the evening of 9 December, 771 addresses took turns. Half of them made thre
 
 So we wrote a second rule, which counts addresses instead of attempts. On Elastic it raises 37 alerts in the two weeks, 36 of them during those four days, with 12 on the busiest one. That is also within budget. You need both.
 
-A backtest won't tell you that you've missed an attack. It does make it cheap to ask. Trying a different rule on two weeks of data takes a minute, so you try more of them.
+You can check that from the other side. Here you are the one guessing passwords, and both rules are watching.
+
+<Figure wide caption="The attempts are spread evenly over the time, and the addresses take turns. A yellow mark is a run in which that rule finds a match.">
+  <Attacker />
+</Figure>
+
+With enough addresses and enough patience, you get past both. A backtest won't tell you that, because it only counts the alerts a rule raises. What it does is make it cheap to try another rule, because replaying two weeks of data takes about a minute.
 
 ## When not to trust the number
 

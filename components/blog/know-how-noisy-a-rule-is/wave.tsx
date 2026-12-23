@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Controls, usePlayer } from '../figure';
 import { SKY, SUN, useStage, type Stage } from '../python-to-rust/stage';
 import { ATTEMPTS } from './log';
 import { byAddress, DAY, HOUR, MINUTE, replay } from './replay';
-import { Control, useShow } from './show';
 import styles from './post.module.css';
 
 const SPAN = 4 * DAY;
@@ -28,13 +28,13 @@ const HOLDS = [8500];
 export function Wave() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const show = useShow(root, HOLDS);
-  const { step, playing, done, round } = show;
-  const shared = useRef<{ pick: number; moves: boolean; round: number; stage: Stage | null }>({ pick: 0, moves: false, round: 0, stage: null });
+  const player = usePlayer(root, HOLDS);
+  const { step, moves, visit } = player;
+  const shared = useRef<{ pick: number; moves: boolean; visit: number; stage: Stage | null }>({ pick: 0, moves: false, visit: 0, stage: null });
   useEffect(() => {
-    Object.assign(shared.current, { pick: step, moves: playing || done, round });
+    Object.assign(shared.current, { pick: step, moves, visit });
     shared.current.stage?.wake();
-  }, [step, playing, done, round]);
+  }, [step, moves, visit]);
 
   useStage(canvas, (g, stage) => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,13 +52,14 @@ export function Wave() {
       },
       frame(seconds) {
         const goal = shared.current.pick;
-        if (turn !== shared.current.round) {
-          turn = shared.current.round;
-          drawn = share = 0;
+        if (turn !== shared.current.visit) {
+          turn = shared.current.visit;
+          drawn = goal || calm ? 1 : 0;
+          share = 0;
         }
         // While the reader has paused it, or reads elsewhere, the days wait.
         if (shared.current.moves) drawn = Math.min(1, drawn + seconds / 5);
-        share = calm && !turn ? goal : share + Math.max(-seconds / 0.9, Math.min(seconds / 0.9, goal - share));
+        share = calm ? goal : share + Math.max(-seconds / 0.9, Math.min(seconds / 0.9, goal - share));
         const foot = 28;
         const tall = H - foot;
         const edge = share * 1.15;
@@ -123,7 +124,7 @@ export function Wave() {
         role="img"
         aria-label={`${ROWS.size} addresses arriving one after the other from the evening of 9 December to 12 December, most with three attempts each.`}
       />
-      <Control show={show} />
+      <Controls player={player} />
     </div>
   );
 }

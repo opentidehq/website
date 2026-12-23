@@ -1,20 +1,32 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Controls, usePlayer } from '../figure';
 import { SUN, useStage, type Stage } from '../python-to-rust/stage';
+import { Pick, Slide } from './controls';
 import { TIMES } from './log';
-import { BUDGET, DAYS, HOUR, MINUTE, replay, within, type Replay } from './replay';
-import { Control, useShow } from './show';
+import { BUDGET, DAYS, HOUR, MINUTE, replay, within, type Replay, type Rule } from './replay';
 import styles from './post.module.css';
 
 const RED = '#ff6b5e';
 /** The rule as it is changed, one setting at a time. */
-const RULES = [
-  { atLeast: 3, every: 5 * MINUTE, tries: '3 attempts', runs: 'every 5 minutes' },
-  { atLeast: 10, every: 5 * MINUTE, tries: '10 attempts', runs: 'every 5 minutes' },
-  { atLeast: 10, every: HOUR, tries: '10 attempts', runs: 'every hour' },
-].map((rule) => ({ ...rule, result: replay(TIMES, { every: rule.every, window: HOUR, atLeast: rule.atLeast }) }));
+const RULES: Rule[] = [
+  { atLeast: 3, window: HOUR, every: 5 * MINUTE },
+  { atLeast: 10, window: HOUR, every: 5 * MINUTE },
+  { atLeast: 10, window: HOUR, every: HOUR },
+];
 const HOLDS = [4500, 4500];
+const TRIES = [3, 5, 8, 10, 15, 20, 30, 50];
+const WINDOWS = [
+  ['15 min', 15 * MINUTE],
+  ['1 hour', HOUR],
+  ['6 hours', 6 * HOUR],
+] as const;
+const EVERY = [
+  ['5 min', 5 * MINUTE],
+  ['15 min', 15 * MINUTE],
+  ['1 hour', HOUR],
+] as const;
 const ADDRESSES = 902;
 const count = new Intl.NumberFormat('en');
 
@@ -27,15 +39,24 @@ function verdict(result: Replay) {
   return 'Within budget. This rule could be merged.';
 }
 
-/** The rule is tuned in two changes, and the two weeks are replayed for each. */
+/** The rule is tuned in two changes, then the reader takes over. The two weeks are replayed each time. */
 export function Tuner() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const root = useRef<HTMLDivElement>(null);
-  const show = useShow(root, HOLDS);
-  const { result } = RULES[show.step];
+  const player = usePlayer(root, HOLDS);
+  const [own, setOwn] = useState<Rule | null>(null);
+  const rule = own ?? RULES[player.step];
+  const result = useMemo(() => replay(TIMES, rule), [rule]);
+  const change = (part: Partial<Rule>) => {
+    player.hold();
+    setOwn({ ...rule, ...part });
+  };
+  const back = (then: () => void) => () => {
+    setOwn(null);
+    then();
+  };
   const shared = useRef<{ daily: number[]; stage: Stage | null }>({ daily: result.daily, stage: null });
   const good = within(result);
-  const busiest = Math.max(...result.daily);
 
   useEffect(() => {
     shared.current.daily = result.daily;
@@ -123,7 +144,7 @@ export function Tuner() {
           {(result.total / DAYS).toFixed(1)}
         </p>
         <p className={styles.verdict} aria-live="polite">
-          <strong>alerts a day, {count.format(busiest)} on the busiest one</strong>
+          <strong>alerts a day, {count.format(result.total)} in two weeks</strong>
           <br />
           {verdict(result)}
         </p>
@@ -144,16 +165,12 @@ export function Tuner() {
       <p className={styles.budget}>
         <i aria-hidden="true" /> The budget for one day: {BUDGET.peak} alerts
       </p>
-      <ol className={styles.steps}>
-        {RULES.map((rule, i) => (
-          <li key={i} data-on={i === show.step || undefined} data-later={i > show.step || undefined}>
-            <span data-new={i === 1 || undefined}>{rule.tries} in an hour</span>
-            <span data-new={i === 2 || undefined}>checked {rule.runs}</span>
-            <strong>{count.format(rule.result.total)} alerts</strong>
-          </li>
-        ))}
-      </ol>
-      <Control show={show} />
+      <div className={styles.controls}>
+        <Slide before="Alert at" values={TRIES} value={rule.atLeast} unit={['attempt', 'attempts']} after="from one address" onSlide={(atLeast) => change({ atLeast })} />
+        <Pick name="Within the last" options={WINDOWS} value={rule.window} onPick={(window) => change({ window })} />
+        <Pick name="Check every" options={EVERY} value={rule.every} onPick={(every) => change({ every })} />
+      </div>
+      <Controls player={{ ...player, toggle: back(player.toggle), next: back(player.next), previous: back(player.previous) }} />
     </div>
   );
 }

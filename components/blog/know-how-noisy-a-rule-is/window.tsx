@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { Controls, usePlayer } from '../figure';
 import { SKY, SUN, useStage, type Stage } from '../python-to-rust/stage';
 import { ATTEMPTS, TIMES } from './log';
 import { DAY, DAYS, HOUR, MINUTE, replay } from './replay';
-import { Control, useShow } from './show';
 import styles from './post.module.css';
 
 const EVERY = 5 * MINUTE;
@@ -49,13 +49,13 @@ const clock = (run: number) => `${20 + Math.floor((run * 5) / 60)}:${String((run
 export function Window() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const show = useShow(root, HOLDS);
-  const { step, playing, done, round } = show;
-  const shared = useRef<{ step: number; moves: boolean; round: number; stage: Stage | null }>({ step: 0, moves: false, round: 0, stage: null });
+  const player = usePlayer(root, HOLDS);
+  const { step, moves, visit } = player;
+  const shared = useRef<{ step: number; moves: boolean; visit: number; stage: Stage | null }>({ step: 0, moves: false, visit: 0, stage: null });
   useEffect(() => {
-    Object.assign(shared.current, { step, moves: playing || done, round });
+    Object.assign(shared.current, { step, moves, visit });
     shared.current.stage?.wake();
-  }, [step, playing, done, round]);
+  }, [step, moves, visit]);
 
   useStage(canvas, (g, stage) => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,11 +75,18 @@ export function Window() {
       },
       frame(seconds) {
         const now = shared.current;
-        if (turn !== now.round) {
-          turn = now.round;
-          filled = run = weeks = 0;
+        // Each step starts where the one before it ends.
+        if (turn !== now.visit) {
+          turn = now.visit;
+          filled = now.step > 0 ? 1 : 0;
+          run = now.step > 1 ? COLUMNS : 0;
+          weeks = 0;
         }
-        if (now.moves) {
+        if (calm) {
+          filled = 1;
+          run = now.step > 0 ? COLUMNS : 0;
+          weeks = now.step > 1 ? 1 : 0;
+        } else if (now.moves) {
           filled = Math.min(1, filled + seconds / 2.2);
           // Slow over the first alert, then faster.
           if (now.step === 1) run = Math.min(COLUMNS, run + seconds * (run < 14 ? 2.2 : 5));
@@ -191,7 +198,7 @@ export function Window() {
         role="img"
         aria-label="Attempts from nine addresses in slices of five minutes, on 22 December from 20:00 to midnight. A window of one hour slides over them, and each run that finds ten attempts from one address raises an alert. Below, all 4,032 runs of the two weeks."
       />
-      <Control show={show} />
+      <Controls player={player} />
     </div>
   );
 }

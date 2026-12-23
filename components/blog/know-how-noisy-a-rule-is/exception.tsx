@@ -1,8 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { draw, type Part } from './code';
-import { Control, useShow } from './show';
+import { Controls, Terminal, terminalTime, typed, typingTime, usePlayer, useStepClock } from '../figure';
+import { draw, plain, type Part } from './code';
 import styles from './post.module.css';
 
 const assign = (name: string, value: Part): Part[] => [['k', name], ' = ', value];
@@ -40,36 +40,44 @@ const CHECKS: { name: string; output: Part[][]; exit: string; good: boolean }[] 
     good: false,
   },
 ];
+const COMMAND = 'opentide backtest --uuid 4c1a7b52-9d3e-4f60-8a71-2be5c09d6f02 --tenant graylog';
+/** When each line that its owner fills in begins to be typed. */
+const STARTS = BLOCK.reduce<number[]>((starts, { signed }, i) => [...starts, starts[i] + (signed ? typingTime(plain(signed)) + 300 : 0)], [400]);
+const TYPED = STARTS[BLOCK.length];
 /** The block as printed, signed, the check that passes, the check that fails. */
-const HOLDS = [3500, 3500, 4000];
+const HOLDS = [3500, TYPED + 1500, terminalTime(COMMAND) + 4000];
 
 /** A rule over budget is accepted: for a reason, by someone, until a date. */
 export function Exception() {
   const root = useRef<HTMLDivElement>(null);
-  const { step, ...show } = useShow(root, HOLDS);
+  const player = usePlayer(root, HOLDS);
+  const ms = useStepClock(player, 1, TYPED);
   return (
     <div ref={root} className={styles.code}>
       <pre tabIndex={0} className={styles.block}>
-        {BLOCK.map(({ parts, signed }, i) => (
-          <span key={i} data-change={signed && step >= 1 ? 'new' : undefined}>
-            {draw(signed && step >= 1 ? signed : parts)}
-          </span>
-        ))}
+        {BLOCK.map(({ parts, signed }, i) => {
+          const now = signed && ms > STARTS[i] ? signed : undefined;
+          return (
+            <span key={i} data-change={now ? 'new' : undefined}>
+              {now ? draw(now, typed(plain(now), ms - STARTS[i])) : draw(parts)}
+            </span>
+          );
+        })}
       </pre>
       {CHECKS.map((check, i) => (
-        <div key={check.name} className={styles.push} data-hidden={step < i + 2 || undefined}>
+        <div key={check.name} className={styles.push} data-hidden={player.step < i + 2 || undefined}>
           <p>{check.name}</p>
-          <pre tabIndex={0}>
+          <Terminal player={player} at={i + 2} command={COMMAND}>
             {check.output.map((line, n) => (
               <span key={n}>{draw(line)}</span>
             ))}
-          </pre>
-          <p className={styles.exit} data-good={check.good || undefined}>
-            {check.exit}
-          </p>
+            <span className={styles.exit} data-good={check.good || undefined}>
+              {check.exit}
+            </span>
+          </Terminal>
         </div>
       ))}
-      <Control show={{ step, ...show }} />
+      <Controls player={player} />
     </div>
   );
 }
