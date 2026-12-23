@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { draw, key, type Part } from './code';
+import { draw, type Part } from './code';
 import { Control, useShow } from './show';
 import styles from './post.module.css';
 
