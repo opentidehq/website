@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
-import { ALERTS, CELLS, CHECKS, LIMIT, MISSING, MUTANTS, ROWS, caseOf, caughtBy, cell, changed, original, type Mutant } from './guardrail.ts';
+import { ALERTS, CHECKS, LIMIT, MISSING, MUTANTS, ROWS, caseOf, caughtBy, cell, changed, original, type Mutant } from './guardrail.ts';
 import { usePlayer } from '../figure';
 import { Bar } from './parts.tsx';
 import s from './post.module.css';
