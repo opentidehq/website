@@ -8,7 +8,7 @@ export interface Player {
   step: number;
   /** How many steps there are. */
   steps: number;
-  /** Moving on by itself. */
+  /** Moving on by itself, whenever it is on screen: the button says Pause. */
   playing: boolean;
   /** The last step has been reached. */
   done: boolean;
@@ -44,19 +44,23 @@ export function usePlayer(root: RefObject<Element | null>, holds: readonly numbe
   // With less motion asked for, the figure stands at its end until the reader touches it.
   const step = calm && visit === 0 ? end : at;
   const done = step === end;
-  const playing = seen && mode === 'play' && !done;
+  const playing = mode === 'play' && !done;
   const of = `${visit}/${step}`;
 
   useEffect(() => {
     const element = root.current;
     if (!element) return;
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: share });
+    const watch = new IntersectionObserver(
+      // Several changes can come at once, oldest first: the last one is how things are.
+      (entries) => setSeen(entries[entries.length - 1].isIntersecting),
+      { threshold: share },
+    );
     watch.observe(element);
     return () => watch.disconnect();
   }, [root, share]);
 
   useEffect(() => {
-    if (!playing) return;
+    if (!playing || !seen) return;
     if (spent.current.of !== of) spent.current = { of, ms: 0 };
     const from = performance.now();
     const timer = setTimeout(() => setAt(step + 1), Math.max(0, holds[step] - spent.current.ms));
@@ -65,7 +69,7 @@ export function usePlayer(root: RefObject<Element | null>, holds: readonly numbe
       // A pause keeps the time that the step has had.
       spent.current.ms += performance.now() - from;
     };
-  }, [playing, step, holds, of]);
+  }, [playing, seen, step, holds, of]);
 
   const go = (to: number) => {
     setAt(Math.max(0, Math.min(end, to)));
