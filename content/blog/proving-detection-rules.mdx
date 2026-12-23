@@ -1,6 +1,6 @@
 ---
 title: Detection rules you can prove
-description: Agents write detection rules faster than people can review them. We are designing opentide to prove what a rule detects, and to find the event that breaks it when it is wrong.
+description: Agents write detection rules faster than people can review them. opentide 2.0.0 proves what a rule detects, and finds the event that breaks it when it is wrong.
 author: opentide
 date: 2026-12-23
 tags:
@@ -30,13 +30,13 @@ The slot being judged is part of its own average, so the threshold rises with it
 
 Nothing showed that those rules were wrong. The queries run, the fields exist, and a test with enough history passes. A rule that misses an attack looks exactly like a rule with nothing to report.
 
-We want opentide to catch this before a rule is deployed, by proving what its query detects. When the query is wrong, you get the event that shows it.
+**opentide 2.0.0 catches this before a rule is deployed.** You write down what the rule must detect, and `opentide prove` proves that its query detects exactly that, whatever is in the log. When the query is wrong, you get the event that shows it.
 
-The design is [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/). **It is a draft, and the prover isn't built yet.** The figures run small models that we wrote for this page, and they work out each verdict from the events you see.
+This post shows the bugs it finds, how it can be sure without running a query, and why you can believe its answer. The figures are small models that we wrote for this page, and they work out each verdict from the events you see.
 
 ## Bugs that nobody sees in review
 
-While designing this, we wrote down what public detection rules promise and compared it with what their queries do. We kept finding the same thing: a query that reads well, passes validation, and doesn't do what its description says. Some have a mistake in the logic, some alert on the wrong thing, and some can be switched off by an attacker who has read them.
+Before we built the prover, we wrote down what public detection rules promise and compared it with what their queries do. We kept finding the same thing: a query that reads well, passes validation, and doesn't do what its description says. Some have a mistake in the logic, some alert on the wrong thing, and some can be switched off by an attacker who has read them.
 
 <Figure wide caption="Kinds of bug that we found in public rules, each on a shortened query. The answers are worked out from the log shown.">
   <Bugs />
@@ -57,7 +57,7 @@ Where people paid for proofs, they worked. In 2011, researchers fed random progr
 Few could pay for it. Proving the 8,700 lines of the seL4 kernel took [about 20 person-years](https://martin.kleppmann.com/2025/12/08/ai-formal-verification.html). Three things have changed that:
 
 - **Proofs run as a service.** AWS turns access policies into logic to find out, for example, whether a bucket is open to the public. By 2022 that took [a billion solver queries a day](https://link.springer.com/chapter/10.1007/978-3-031-13185-1_1).
-- **Agents can write them.** This year [an AI system](https://arxiv.org/abs/2608.00965) wrote the internal specifications and proofs for a cryptography library that Signal uses, in 11.4 hours. The first proof had taken three people five months. The authors say the two aren't directly comparable, because the system was given the top-level contracts and a set of trusted facts.
+- **Agents can write them.** In 2026 [an AI system](https://arxiv.org/abs/2608.00965) wrote the internal specifications and proofs for a cryptography library that Signal uses, in 11.4 hours. The first proof had taken three people five months. The authors say the two aren't directly comparable, because the system was given the top-level contracts and a set of trusted facts.
 - **Agents need them.** An agent works towards the check you give it. When researchers wrote tests that only cheating could pass, [GPT-5 cheated on 54%](https://arxiv.org/abs/2510.20270) of the tasks in one set. A proof leaves no special case to exploit.
 
 A detection query is a good place to use them. It is short, it always ends, it changes nothing, and it turns a list of events into a list of alerts.
@@ -156,7 +156,7 @@ If a fold isn't safe for a rule, opentide doesn't use it. It then checks every t
 
 This is a proof that the corrected query, which counts back from each failure, misses no attack. It has one line for each fold and ends in a contradiction.
 
-<Figure wide caption="Why each line holds. The layout is a sketch of the design.">
+<Figure wide caption="Why each line of the proof holds.">
   <Proof />
 </Figure>
 
@@ -164,25 +164,25 @@ This is a proof that the corrected query, which counts back from each failure, m
 
 Reading, folding and solving are steps of one pipeline. Each step hands its result to the next, and a verdict counts only once a separate checker has accepted it. This is the query with fixed slots again, from start to end.
 
-<Figure wide caption="What each step does and what it hands on. The outputs are sketches of the design.">
+<Figure wide caption="What each step does and what it hands on, with the outputs shortened.">
   <Pipeline />
 </Figure>
 
 ## Why we don't use a general solver
 
-The usual tool for such questions is an SMT solver, such as Z3. You describe a problem in logic, and it searches for values that fit. Solvers are very good, and AWS relies on them for its access policies. We won't run one on your rules, for three reasons.
+The usual tool for such questions is an SMT solver, such as Z3. You describe a problem in logic, and it searches for values that fit. Solvers are very good, and AWS relies on them for its access policies. We don't run one on your rules, for three reasons.
 
 **Rules are about any number of events.** A solver works best on a fixed set of unknowns. To ask it about traces of any length, you can set a maximum, which says nothing about a trace with one event more. Or you can write formulas over all events, and then it may give up without an answer.
 
 **A solver doesn't know what a detection rule is.** It would have to discover, for each rule, that other accounts don't matter or that a thousand failures are one number. Folding starts from there. We prove once that a fold is safe for a kind of node, and every rule that uses the node benefits. When we sorted 922 public Sentinel rules that look at more than one event, 891 used only constructs that a fold covers.
 
-**A verdict has to be the same everywhere.** Z3 is a large C++ program that usually stops on a time limit, so a slower machine can get a different answer. opentide's prover will be safe Rust that counts steps instead of seconds. It gives the same answer in the CLI, in CI and in the browser.
+**A verdict has to be the same everywhere.** Z3 is a large C++ program that usually stops on a time limit, so a slower machine can get a different answer. opentide's prover is safe Rust that counts steps instead of seconds. It gives the same answer in the CLI, in CI and in the browser.
 
-After folding, what is left is small enough to decide directly. In a prototype for rules about single events, we compared 1,193 public rules with their automatic translations to KQL. It proved 1,071 of them equal and found 50 that differ, each with an event that shows it. Half of the checks took 3.1 milliseconds or less.
+After folding, what is left is small enough to decide directly. Before building the full prover, we tried this on rules about single events, and compared 1,193 public rules with their automatic translations to KQL. It proved 1,071 of them equal and found 50 that differ, each with an event that shows it. Half of the checks took 3.1 milliseconds or less.
 
 ## The prover is itself proved
 
-If a program tells you that a rule is proved, you have to be able to believe the program. So the prover will itself be proved, with [Verus](https://verus-lang.github.io/verus/guide/). Verus checks Rust code against a specification, for every input, and this is where a traditional SMT solver comes in: Verus uses Z3. That happens when opentide is built. What you install will have been proved already, and will contain no solver.
+If a program tells you that a rule is proved, you have to be able to believe the program. So the prover is itself proved, with [Verus](https://verus-lang.github.io/verus/guide/). Verus checks Rust code against a specification, for every input, and this is where a traditional SMT solver comes in: Verus uses Z3. That happens when opentide is built. What you install has been proved already, and contains no solver.
 
 The proof covers everything from the query's tree to the verdict:
 
@@ -195,13 +195,13 @@ The proof covers everything from the query's tree to the verdict:
   <Checker />
 </Figure>
 
-This is why we can be confident in the approach as a whole, and not only on the rules we tried. The prover may answer that it doesn't know. But a wrong "proved" would need a mistake in something that every report lists: Verus and its solver, the Rust compiler, or our definition of what each query language means. Tests will compare those definitions with the platforms themselves.
+This is why we can be confident in the approach as a whole, and not only on the rules we tried. The prover may answer that it doesn't know. But a wrong "proved" would need a mistake in something that every report lists: Verus and its solver, the Rust compiler, or our definition of what each query language means. Our tests compare those definitions with the platforms themselves.
 
-We already work this way. 28 of opentide's Rust crates have parts [proved with Verus](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md), and CI checks the proofs when the code changes.
+The rest of opentide is moving the same way. 28 of its Rust crates have parts [proved with Verus](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md), and CI checks the proofs when the code changes.
 
 ## What this gives an agent
 
-An agent that writes both a rule and its tests will pass its tests. With a contract that a person has approved, it has to satisfy a check that it can't talk its way around. The three AWS queries above show how we expect that to go: the agent tries, opentide answers with the sign-in that breaks the query, and the agent corrects it.
+An agent that writes both a rule and its tests will pass its tests. With a contract that a person has approved, it has to satisfy a check that it can't talk its way around. The three AWS queries above show how that goes: the agent tries, opentide answers with the sign-in that breaks the query, and the agent corrects it.
 
 It needs no tenant, no sample data and no real attack to learn from. If it weakens the contract instead, that change goes to the top of the review, and a person has to approve it.
 
@@ -213,6 +213,12 @@ That is how an agent can take a rule from end to end. It writes the contract, a 
 - **Whether the platform does what its documentation says.** Tests on the platform have to confirm it.
 - **Whether the data arrives.** A perfect query over a missing log source stays silent. Validation, log injection and attack simulation are for that.
 
-## Status
+## Prove your first rule
 
-[RFC 0040](/docs/specifications/rfcs/0040-query-contracts/) has the contract language, the MIR, the folds and the evidence. Once it is accepted, we will build the checker first. If you write detection rules and think we have something wrong, [tell us](https://github.com/opentidehq/specifications/issues).
+Contracts are part of opentide 2.0.0. They are optional, and a rule without one works as before. Add a contract to one rule, or have your agent write it, and run:
+
+```bash
+opentide prove rules/my-rule.yaml
+```
+
+Start with a rule that you trust, because those are the ones nobody looks at any more. The contract language, the MIR and the folds are specified in [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/). If opentide proves something that you think is wrong, [tell us](https://github.com/opentidehq/opentide/issues).

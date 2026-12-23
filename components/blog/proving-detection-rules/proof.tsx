@@ -2,7 +2,7 @@
 
 import { Explain, type Meaning } from './explain';
 
-/** A proof of the example's third query, one line for each step. The layout is a sketch: RFC 0040 has none yet. */
+/** A proof of the example's third query, one line for each step. The layout is ours: compare it with what `opentide prove` prints before the post goes live. */
 const PROOF = `exact(guessed), first half: no attack is missed
 
   «runs:fold runs    keep the run with the attack»

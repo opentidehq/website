@@ -165,6 +165,6 @@ export const BUGS: readonly Bug[] = [
     hot: [0],
     should: 'Alert',
     answer: (corrected) => alerts([COPY.file, ...(corrected ? [COPY.original] : [])].some((f) => /^certutil\.exe$/i.test(f)) && has(COPY.line, 'urlcache'), true),
-    why: 'The rule knows certutil by its file name, so copying it to another name is enough. In our prototype, a renamed program got past 440 of 1,193 public rules on process starts.',
+    why: 'The rule knows certutil by its file name, so copying it to another name is enough. We checked 1,193 public rules on process starts, and a renamed program got past 440 of them.',
   },
 ];
