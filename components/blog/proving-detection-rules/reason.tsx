@@ -115,14 +115,14 @@ export function Reason() {
               <dt>The rule must alert when</dt>
               <dd>any ten minutes hold 20 failures</dd>
               <dd className={styles.line}>
-                <Tint>{'within(10m), count() >= 20'}</Tint>
+                <Tint>{'within(10m)\ncount() >= 20'}</Tint>
               </dd>
             </div>
             <div>
               <dt>The query alerts when</dt>
               <dd>{how === 'slots' ? 'one slot holds 20 failures' : 'a failure comes ten minutes or less after the one 19 before it'}</dd>
               <dd className={styles.line}>
-                <Tint>{how === 'slots' ? 'bin(Time, 10m), count() >= 20' : 'Time - prev(Time, 19) <= 10m'}</Tint>
+                <Tint>{how === 'slots' ? 'bin(Time, 10m)\ncount() >= 20' : 'Time - prev(Time, 19)\n  <= 10m'}</Tint>
               </dd>
             </div>
           </dl>
@@ -166,7 +166,7 @@ export function Reason() {
                   <b>n</b>
                 ) : (
                   <>
-                    <b style={{ width: `${((cross - shown) / MINUTES) * 100}%` }}>a</b>
+                    <b data-a style={{ width: `${((cross - shown) / MINUTES) * 100}%` }}>a</b>
                     <b>b</b>
                   </>
                 )}
@@ -219,7 +219,7 @@ export function Reason() {
                   : !must
                     ? `${n} failures are not an attack, so silence is right.`
                     : one
-                      ? 'At this time the query is right. A test placed here passes. Move the attack off the edge.'
+                      ? 'At this time the query is right. A test placed here passes. Move the attack in step 2 so that it crosses an edge.'
                       : 'One slot holds 20 on its own, so the query alerts.'}
             </p>
           </div>

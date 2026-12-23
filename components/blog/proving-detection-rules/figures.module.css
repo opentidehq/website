@@ -283,6 +283,9 @@
   padding: 24px 0 26px;
   border-top: 1px solid rgb(255 255 255 / 0.35);
 }
+.reason li > * {
+  margin-top: 0 !important;
+}
 .reason > ol > li:last-child {
   padding-bottom: 0;
 }
@@ -310,7 +313,7 @@
 }
 .sides {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1.18fr;
   gap: 10px;
   margin: 0;
 }
@@ -342,6 +345,10 @@
   font: 500 12.5px/1.5 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
   font-variant-ligatures: none;
   letter-spacing: 0;
+  white-space: pre;
+}
+.sides .line * {
+  font-variant-ligatures: none;
 }
 .hour {
   position: relative;
@@ -384,13 +391,13 @@
   font-size: 22px;
   font-weight: 640;
 }
-.span b[style] {
+.span b[data-a] {
   flex: none;
 }
 .hour > u {
   position: absolute;
   top: 12px;
-  width: 2.5px;
+  width: 2px;
   height: 24px;
   margin-left: -1px;
   border-radius: 2px;
@@ -1363,6 +1370,9 @@
 @media (max-width: 480px) {
   .sides {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .hour > u {
+    width: 1.25px;
   }
   .clock span:nth-child(even) {
     display: none;
