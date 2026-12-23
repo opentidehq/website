@@ -10,7 +10,7 @@ export function WhyNow() {
           </h2>
           <p className="lead">
             Adversaries have AI too. They automate, change tools and move on sooner every time. Nobody can answer that by writing every rule
-            by hand. Agents can help, as long as something checks their work and someone reviews it. That is why opentide exists.
+            by hand. Agents can move that fast, as long as something checks their work at the same speed. That is why opentide exists.
           </p>
         </div>
         <div className="rush" data-rush>
@@ -33,7 +33,7 @@ export function WhyNow() {
             </button>
             <button type="button" data-rush-m aria-pressed="false">
               <b>Detection answers</b>
-              <span>Agents write at that pace. opentide checks each rule, and a person approves it.</span>
+              <span>Agents write at that pace, and opentide checks every rule as fast as they write it.</span>
             </button>
           </div>
         </div>
