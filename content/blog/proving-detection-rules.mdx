@@ -20,9 +20,9 @@ import { Checker, Proof } from '@/components/blog/proving-detection-rules/proof'
 import { Reason } from '@/components/blog/proving-detection-rules/reason';
 import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
 
-The rule below looks for an account that copies an unusual number of files. It counts them in five-minute slots, and alerts when a slot is three standard deviations above the account's average. Drag the red bar as high as you like. It never alerts.
+The rule below looks for an account that copies an unusual number of files. It counts them in five-minute slots, and alerts when a slot is three standard deviations above the account's average. However many files are copied, it never does.
 
-<Figure wide caption="Add slots to the baseline, or leave the last one out, to see when the rule starts to work.">
+<Figure wide caption="The rule at 900 files, at 1,500 files, and then with the last slot left out of its own average.">
   <Runaway />
 </Figure>
 
@@ -38,7 +38,7 @@ The design is [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/). **It 
 
 While designing this, we wrote down what public detection rules promise and compared it with what their queries do. We kept finding the same thing: a query that reads well, passes validation, and doesn't do what its description says. Some have a mistake in the logic, some alert on the wrong thing, and some can be switched off by an attacker who has read them.
 
-<Figure wide caption="Kinds of bug that we found in public rules, each on a shortened query. The answers are worked out from the log shown. For the threshold, type a name of your own.">
+<Figure wide caption="Kinds of bug that we found in public rules, each on a shortened query. The answers are worked out from the log shown.">
   <Bugs />
 </Figure>
 
@@ -66,7 +66,7 @@ A detection query is a good place to use them. It is short, it always ends, it c
 
 To prove that a rule is right, you first have to write down what right means. In opentide that is a query contract, a few lines in the rule file. This one describes password guessing.
 
-<Figure wide caption="Point at or tap any part of the contract to see what it says, on the sign-ins of two accounts.">
+<Figure wide caption="What each part of the contract says, on the sign-ins of two accounts. Point at a part to stay on it.">
   <Contract />
 </Figure>
 
@@ -86,7 +86,7 @@ Take a rule with no counting and no time in it: alert when the root user or an I
 
 There are infinitely many possible sign-ins. But a query can notice only a few things about one: whether it worked, whether MFA was used, and what kind of user it was. For this rule that makes 20 kinds of sign-in, and every other one is like one of them. So opentide reads the query, works out the kinds, and checks each against the contract. No log is needed.
 
-<Figure wide caption="Go through the three tries, and point at or tap a sign-in to see the event and the reason. A role with “lab” in its name is left out of the table: no version alerts on it, and none should.">
+<Figure wide caption="Three tries at one rule, checked against all 20 kinds of sign-in. A role with “lab” in its name is left out of the table: no version alerts on it, and none should.">
   <EverySignIn />
 </Figure>
 
@@ -96,7 +96,7 @@ The first try looks fine in review and has four different mistakes. The second h
 
 Counting works the same way, with numbers in place of kinds of user. The contract of the password guessing rule asks for an alert when any ten minutes hold 20 failures. Many queries count in fixed slots of ten minutes instead. A missed attack would be a log that meets the contract's condition and not the query's, so opentide looks for one the way you solve an equation. To keep it small, the figure leaves out the sign-in after the burst.
 
-<Figure wide caption="Drag the attack in step 2, and change the numbers in step 3. Then switch to the query that counts back, and try to break it.">
+<Figure wide caption="The query with fixed slots breaks, and the corrected one cannot be broken. Neither is ever run.">
   <Reason />
 </Figure>
 
@@ -108,9 +108,9 @@ Both examples start by reading a query as a condition, and that has to be exact.
 
 MIR stands for mid-level representation. Compilers have one too. Rust, for example, turns your code into its MIR before it checks who borrows what. Ours is a small language for detection logic, and every query is translated into it, whatever platform it was written for. So are the macros it calls, the schedule it runs on, and the contract.
 
-The translation has to say everything, including what the query leaves to its platform. The three queries below look like the same rule. Switch between them and look at the yellow parts.
+The translation has to say everything, including what the query leaves to its platform. The three queries below look like the same rule. Look at the yellow parts.
 
-<Figure wide caption="The same count in three languages, and the MIR of each. Point at or tap a part of the MIR to see where it comes from.">
+<Figure wide caption="The same count in three languages, and the MIR of each. Point at a part of the MIR to stay on it.">
   <Mir />
 </Figure>
 
@@ -132,7 +132,7 @@ Because it proves that they can't change the answer. We call this **trace foldin
 
 Fold often enough, and every possible trace ends up as one of a few small cases. If the rule is right on all of them, it is right on every trace.
 
-<Figure wide caption="A made-up log, to have something to look at. Every fold keeps both answers at the bottom right as they were. At the end, blue cases have nothing to detect, yellow ones raise an alert, and red ones are missed attacks. Point at or tap any of them.">
+<Figure wide caption="The log is made up, to have something to look at. Every fold keeps both answers at the bottom right as they were, until only the 441 cases are left to check.">
   <Folding />
 </Figure>
 
@@ -156,7 +156,7 @@ If a fold isn't safe for a rule, opentide doesn't use it. It then checks every t
 
 This is a proof that the corrected query, which counts back from each failure, misses no attack. It has one line for each fold and ends in a contradiction.
 
-<Figure wide caption="Point at or tap a line to see why it holds. The layout is a sketch of the design.">
+<Figure wide caption="Why each line holds. The layout is a sketch of the design.">
   <Proof />
 </Figure>
 
@@ -164,7 +164,7 @@ This is a proof that the corrected query, which counts back from each failure, m
 
 Reading, folding and solving are steps of one pipeline. Each step hands its result to the next, and a verdict counts only once a separate checker has accepted it. This is the query with fixed slots again, from start to end.
 
-<Figure wide caption="Point at or tap a step to see what it does and what it hands on. The outputs are sketches of the design.">
+<Figure wide caption="What each step does and what it hands on. The outputs are sketches of the design.">
   <Pipeline />
 </Figure>
 
@@ -191,7 +191,7 @@ The proof covers everything from the query's tree to the verdict:
 - **The search** is right whenever it says "proved" or "refuted".
 - **The checker** has the last word. This is what Verus proves about it:
 
-<Figure wide caption="The part of the checker's specification that is about proofs, shortened from RFC 0040. Point at or tap a part to read it in English.">
+<Figure wide caption="The part of the checker's specification that is about proofs, shortened from RFC 0040.">
   <Checker />
 </Figure>
 

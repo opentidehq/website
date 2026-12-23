@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Code } from './code';
 import { Parts } from './parts';
 import { QUERIES } from './queries';
+import { Player, Turns, useStory } from './story';
 import styles from './figures.module.css';
 
 /**
@@ -85,34 +86,80 @@ const say = (part: Part, l: Lowered): [string, string] =>
     slot: ['A value worked out from one event', 'The start of the ten-minute slot that the event falls in, as arithmetic on its time.'],
   })[part] as [string, string];
 
+/** What each beat points at. The two yellow parts are shown in every language in which they differ. */
+const BEATS: readonly { language: Language; part: Part; name: string; seconds: number }[] = [
+  { language: 'kql', part: 'reduce', name: 'KQL: the count', seconds: 6 },
+  { language: 'kql', part: 'missing', name: 'KQL: no user name', seconds: 7 },
+  { language: 'spl', part: 'missing', name: 'SPL: no user name', seconds: 7 },
+  { language: 'esql', part: 'missing', name: 'ES|QL: no user name', seconds: 6 },
+  { language: 'esql', part: 'letters', name: 'ES|QL: upper and lower case', seconds: 6 },
+  { language: 'spl', part: 'letters', name: 'SPL: upper and lower case', seconds: 6 },
+];
+const IDS = Object.keys(LANGUAGES) as Language[];
+const PARTS: readonly Part[] = ['alert', 'enough', 'reduce', 'edges', 'missing', 'failure', 'letters', 'source', 'slot'];
+
 export function Mir() {
-  const [language, setLanguage] = useState<Language>('kql');
-  const [part, setPart] = useState<Part>('missing');
+  const [box, story] = useStory<HTMLDivElement>(BEATS.length, 1);
+  const [own, setOwn] = useState<Part | null>(null);
+  const { language } = BEATS[story.beat];
+  const part = (story.waiting && own) || BEATS[story.beat].part;
   const l = LANGUAGES[language];
-  const [title, text] = say(part, l);
   return (
-    <div className={styles.mir}>
+    <div
+      ref={box}
+      className={styles.mir}
+      onPointerLeave={(e) => {
+        if (e.pointerType === 'touch' || !own) return;
+        setOwn(null);
+        story.hold(false);
+      }}
+    >
       <div>
         <div className={`${styles.beside} ${styles.top}`}>
           <div className={styles.tabs} role="group" aria-label="Query language">
-            {(Object.keys(LANGUAGES) as Language[]).map((id) => (
-              <button key={id} type="button" aria-pressed={id === language} onClick={() => setLanguage(id)}>
+            {IDS.map((id) => (
+              <button key={id} type="button" aria-pressed={id === language} onClick={() => story.go(BEATS.findIndex((b) => b.language === id && b.part === 'missing'))}>
                 {LANGUAGES[id].name}
               </button>
             ))}
           </div>
         </div>
-        <Code lines={l.lines} marked={l.from[part]} label={`The query in ${l.name}`} />
-        <div className={styles.note} aria-live="polite">
-          <h4>{title}</h4>
-          <p>{text}</p>
+        <Turns on={IDS.indexOf(language)}>
+          {IDS.map((id) => (
+            <Code key={id} lines={LANGUAGES[id].lines} marked={LANGUAGES[id].from[part]} label={`The query in ${LANGUAGES[id].name}`} />
+          ))}
+        </Turns>
+        <div className={styles.note}>
+          <Turns on={IDS.indexOf(language) * PARTS.length + PARTS.indexOf(part)}>
+            {IDS.flatMap((id) =>
+              PARTS.map((p) => {
+                const [title, text] = say(p, LANGUAGES[id]);
+                return (
+                  <div key={id + p}>
+                    <h4>{title}</h4>
+                    <p>{text}</p>
+                  </div>
+                );
+              }),
+            )}
+          </Turns>
         </div>
+        <Player story={story} beats={BEATS.map((b) => [b.name, b.seconds] as const)} />
       </div>
       <div>
         <p className={`${styles.top} ${styles.name}`}>
           The MIR <span>In yellow: what the query leaves unsaid</span>
         </p>
-        <Parts key={language} code={code(l)} active={part} onPick={(id) => setPart(id as Part)} label={`The MIR of the ${l.name} query`} />
+        <Parts
+          key={language}
+          code={code(l)}
+          active={part}
+          onPick={(id) => {
+            setOwn(id as Part);
+            story.hold(true);
+          }}
+          label={`The MIR of the ${l.name} query`}
+        />
       </div>
     </div>
   );

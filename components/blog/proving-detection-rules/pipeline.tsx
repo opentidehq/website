@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { chance, clamp, COLORS, mix, smooth, stage, type Stage } from './stage';
 import { Tint } from './parts';
-import { useSeen } from './use-seen';
+import { Player, Turns, useStory } from './story';
 import styles from './figures.module.css';
 
 /**
@@ -105,26 +105,19 @@ accepted     yes`,
   },
 ];
 const COUNT = 150;
+const SECONDS = 7;
 
 export function Pipeline() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Stage>(null);
   const live = useRef(0);
-  const [box, seen] = useSeen<HTMLDivElement>();
-  const [step, setStep] = useState(0);
-  const [own, setOwn] = useState(false);
-  const playing = seen === 'moving' && !own && step < STEPS.length - 1;
+  const [box, story] = useStory<HTMLDivElement>(STEPS.length, 0);
+  const step = story.beat;
 
   useEffect(() => {
     live.current = step;
     scene.current?.wake();
   }, [step]);
-  useEffect(() => {
-    if (!playing) return;
-    const next = setTimeout(() => setStep(step + 1), 5200);
-    return () => clearTimeout(next);
-  }, [playing, step]);
-
   useEffect(() => {
     const el = canvas.current;
     if (!el) return;
@@ -171,55 +164,46 @@ export function Pipeline() {
     return () => current.destroy();
   }, []);
 
-  const { title, text, out, gives, proved } = STEPS[step];
   return (
     <div ref={box} className={`${styles.panel} ${styles.pipeline}`}>
       <canvas ref={canvas} aria-hidden="true" />
       <ol>
         {STEPS.map((s, i) => (
           <li key={s.name}>
-            <button
-              type="button"
-              aria-current={i === step ? 'step' : undefined}
-              data-proved={s.proved || undefined}
-              onPointerEnter={(e) => {
-                if (e.pointerType === 'touch') return;
-                setOwn(true);
-                setStep(i);
-              }}
-              onClick={() => {
-                setOwn(true);
-                setStep(i);
-              }}
-            >
+            <button type="button" aria-current={i === step ? 'step' : undefined} data-proved={s.proved || undefined} onClick={() => story.go(i)}>
               {s.name}
             </button>
           </li>
         ))}
       </ol>
       <p className={styles.bar}>Proved in Verus, once, when opentide is built</p>
-      <div className={styles.stagebox}>
-        <div aria-live={own ? 'polite' : undefined}>
-          <h4>{title}</h4>
-          <p>{text}</p>
-          <p className={styles.trust} data-proved={proved || undefined}>
-            {proved ? 'This step is proved in Verus.' : step === 1 ? 'Not proved. Its result is checked.' : step ? 'Shown in the editor, the CLI and the pull request.' : 'Written by an agent, reviewed by a person.'}
-          </p>
-        </div>
-        <div>
-          <p className={styles.gives}>{gives}</p>
-          <pre className={styles.code} aria-label={gives}>
-            <code>
-              {out.split('\n').map((line, i) => (
-                <span key={i} className={styles.line}>
-                  <Tint>{line}</Tint>
-                  {'\n'}
-                </span>
-              ))}
-            </code>
-          </pre>
-        </div>
-      </div>
+      <Turns on={step}>
+        {STEPS.map(({ name, title, text, proved, gives, out }, i) => (
+          <div key={name} className={styles.stagebox}>
+            <div>
+              <h4>{title}</h4>
+              <p>{text}</p>
+              <p className={styles.trust} data-proved={proved || undefined}>
+                {proved ? 'This step is proved in Verus.' : i === 1 ? 'Not proved. Its result is checked.' : i ? 'Shown in the editor, the CLI and the pull request.' : 'Written by an agent, reviewed by a person.'}
+              </p>
+            </div>
+            <div>
+              <p className={styles.gives}>{gives}</p>
+              <pre className={styles.code} aria-label={gives}>
+                <code>
+                  {out.split('\n').map((line, k) => (
+                    <span key={k} className={styles.line}>
+                      <Tint>{line}</Tint>
+                      {'\n'}
+                    </span>
+                  ))}
+                </code>
+              </pre>
+            </div>
+          </div>
+        ))}
+      </Turns>
+      <Player story={story} beats={STEPS.map((s) => [s.name, SECONDS] as const)} />
     </div>
   );
 }

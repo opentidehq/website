@@ -70,4 +70,4 @@ function Picture({ id }: { id: string }) {
   );
 }
 
-export const Contract = () => <Explain code={CODE} meanings={MEANINGS} first="within" label="A query contract" picture={(id) => <Picture id={id} />} />;
+export const Contract = () => <Explain code={CODE} meanings={MEANINGS} label="A query contract" picture={(id) => <Picture id={id} />} />;

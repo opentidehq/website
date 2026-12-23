@@ -1,90 +1,121 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState, type PointerEvent } from 'react';
+import { useEffect, useRef } from 'react';
 import { chance, clamp, COLORS, mix, smooth, stage, type Stage } from './stage';
 import { ACCOUNTS, alertsOn, before, does, edge, ENOUGH, left, mustAlert, RUNS, should, SIDE, trace, wrong, type Attack, type Counting } from './trace';
+import { Player, Turns, useMoments, useStory } from './story';
 import styles from './figures.module.css';
 
 /**
- * Trace folding, as a sheet of paper. Four runs across, five accounts down. The reader places an attack
- * and folds the sheet: the other runs, then the other accounts, go behind it; the other events fall
- * off; the failures become two numbers; and the two numbers are one square among every case there is.
+ * Trace folding, as a sheet of paper that folds itself. Four runs across, five accounts down. The other
+ * runs, then the other accounts, go behind the attack; the other events fall off; the failures become two
+ * numbers, which are one square of a matrix. Then every other log there can be lands on its square, and
+ * the query is checked on all of them: first the one with slots, then the corrected one.
  */
 const COLUMNS = RUNS;
 const ROWS = ACCOUNTS.length;
-const LAST = 5;
-const NEXT = ['Fold the other runs', 'Fold the other accounts', 'Fold the other events', 'Count what is left', 'Check every case', 'Start again'];
+const AT: Attack = { account: 2, run: 2 };
+const EVENTS = trace(AT);
+const OWN: [number, number] = [before(AT), ENOUGH - before(AT)];
+/** The first beat with the matrix, the one that checks it, and the one that checks the corrected query. */
+const FILL = 5;
+const CHECK = 6;
+const RIGHT = 7;
 const EARLY = '#7f92e6';
+const BLANK = '#2c45b8';
 const clock = (minutes: number) => `${8 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
-const named = (n: number) => (n >= ENOUGH ? '20 or more' : String(n));
+const LINE = clock(edge(AT));
+const NAME = ACCOUNTS[AT.account];
 
-function words(step: number, at: Attack, how: Counting): [string, string] {
-  const name = ACCOUNTS[at.account];
-  const line = clock(edge(at));
-  return (
-    [
-      [
-        `Take any log with an attack on ${name}`,
-        `Each stroke is a failed sign-in and each circle a successful one. opentide never sees this log. It only has to show that whatever the log holds, the rest can go. Click another square to move the attack.`,
-      ],
-      [
-        'The other runs are folded away',
-        'The rule runs every hour and reads the last 70 minutes, so one run always sees the whole attack. If that run misses it, no other run can make up for it.',
-      ],
-      [
-        'The other accounts are folded away',
-        `The query counts each account on its own, so nobody else’s sign-ins can change the count for ${name}.`,
-      ],
-      [
-        'The other events are folded away',
-        `Only the 20 failures of the attack stay. Taking away the rest can only lower the counts, so a query that was silent before is still silent.`,
-      ],
-      [
-        'The failures become two numbers',
-        how === 'slots'
-          ? `The query cannot tell two failures in the same slot apart. All it sees is how many came before ${line} and how many after it.`
-          : `The query cannot tell the failures apart either. What it sees is how many there are, before ${line} and after it, in the ten minutes it looks back on.`,
-      ],
-      how === 'slots'
-        ? [
-            'Refuted: 190 of the 441 cases are wrong',
-            'Every log there can be folds onto one of these squares. The red ones are all the a and b that make the three lines true: 20 failures, and no slot that holds 20.',
-          ]
-        : [
-            'Proved: none of the 441 cases is wrong',
-            'Every log there can be folds onto one of these squares. The rule alerts on every square where it should, so there is no attack of this kind that it misses.',
-          ],
-    ] as [string, string][]
-  )[step];
-}
+const BEATS: readonly { title: string; text: string; seconds: number }[] = [
+  {
+    title: `Take any log with an attack on ${NAME}`,
+    text: 'Each stroke is a failed sign-in and each circle a successful one. opentide never sees this log. It only has to show that whatever the log holds, everything but the attack can go.',
+    seconds: 8,
+  },
+  {
+    title: 'The other runs are folded away',
+    text: 'The rule runs every hour and reads the last 70 minutes, so one run always sees the whole attack. If that run misses it, no other run can make up for it.',
+    seconds: 8,
+  },
+  {
+    title: 'The other accounts are folded away',
+    text: `The query counts each account on its own, so nobody else’s sign-ins can change the count for ${NAME}.`,
+    seconds: 7,
+  },
+  {
+    title: 'The other events are folded away',
+    text: 'Only the 20 failures of the attack stay. Taking away the rest can only lower the counts, so a query that was silent before is still silent.',
+    seconds: 7,
+  },
+  {
+    title: 'The failures become two numbers',
+    text: `The query cannot tell two failures in the same slot apart. All it sees is how many came before ${LINE} and how many after it.`,
+    seconds: 7,
+  },
+  {
+    title: 'Every other log lands on a square too',
+    text: 'The two numbers are one square. Fold a log with other accounts, more runs or a million more events, and it lands on one of these squares. There are 441 of them, because 20 failures or more count as one case.',
+    seconds: 10,
+  },
+  {
+    title: 'Refuted: 190 of the 441 squares are wrong',
+    text: 'opentide checks each square once. Blue has nothing to detect, and yellow raises an alert. Red is an attack that the query misses, because neither slot holds 20.',
+    seconds: 12,
+  },
+  {
+    title: 'Proved: the corrected query is right on every square',
+    text: 'It counts back from each failure, so it has no slots for an attack to hide between. All 441 squares are right, and every log folds onto one of them. So the query misses none of these attacks, in any log.',
+    seconds: 12,
+  },
+];
+/** The squares that are looked at while the matrix is checked. */
+const LOOKS: Record<number, readonly (readonly [number, readonly [number, number]])[]> = {
+  [CHECK]: [
+    [0, [6, 5]],
+    [3.4, [20, 7]],
+    [6.4, OWN],
+  ],
+  [RIGHT]: [
+    [0, OWN],
+    [4, [15, 12]],
+    [7, [3, 18]],
+  ],
+};
 
 /** The square of cases: where it is on the stage, and how large one case is. */
 function board(width: number, height: number) {
-  const size = Math.floor(Math.min(height - 62, width - 52) / SIDE);
-  return { size, x: width < 620 ? Math.max(44, (width - size * SIDE + 30) / 2) : 58, y: 14 };
+  const size = Math.floor(Math.min(height - 46, width - 52) / SIDE);
+  return { size, x: width < 620 ? Math.max(44, (width - size * SIDE + 30) / 2) : 58, y: 4 };
 }
 
 export function Folding() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const scene = useRef<Stage>(null);
-  const [step, setStep] = useState(0);
-  const [how, setHow] = useState<Counting>('slots');
-  const [at, setAt] = useState<Attack>({ account: 2, run: 2 });
-  const [cell, setCell] = useState<[number, number] | null>(null);
-  const live = useRef({ aim: 0, now: 0, back: 0, how, at, events: trace(at), over: null as [number, number] | null, cell: null as [number, number] | null });
+  const [box, story] = useStory<HTMLDivElement>(BEATS.length, CHECK);
+  const { beat, turn, running } = story;
+  const cell = useMoments(story, LOOKS[beat]) ?? OWN;
+  const live = useRef({ aim: 0, now: 0, born: 0, going: false, cell: OWN as readonly [number, number] });
 
-  const events = useMemo(() => trace(at), [at]);
-  const rest = useMemo(() => left(events, at, Math.min(step, 3)), [events, at, step]);
-  const own: [number, number] = [before(at), ENOUGH - before(at)];
-  const [a, b] = (step === LAST && cell) || own;
-  const alert = step === LAST ? alertsOn(how, a, b) : does(how, rest);
-  const must = step === LAST ? mustAlert(a, b) : should(rest);
+  const how: Counting = beat === RIGHT ? 'back' : 'slots';
+  const rest = left(EVENTS, AT, Math.min(beat, 3));
+  const [a, b] = cell;
+  const checked = beat >= CHECK;
+  const alert = checked ? alertsOn(how, a, b) : does(how, rest);
+  const must = checked ? mustAlert(a, b) : should(rest);
 
   useEffect(() => {
-    Object.assign(live.current, { aim: step, how, at, events, cell: step === LAST ? cell : null });
-    if (step) live.current.over = null;
+    const s = live.current;
+    // Starting again, or going back, needs no film of everything in reverse.
+    if (beat < s.aim) s.now = Math.max(0, beat - 1);
+    if (beat === 0) Object.assign(s, { now: 0, born: 0 });
+    Object.assign(s, { aim: beat, cell });
     scene.current?.wake();
-  }, [step, how, at, events, cell]);
+  }, [beat, turn, cell]);
+  useEffect(() => {
+    live.current.going = running;
+    if (running) scene.current?.wake();
+  }, [running]);
 
   useEffect(() => {
     const el = canvas.current;
@@ -95,25 +126,27 @@ export function Folding() {
     const current = stage(el, {
       step(dt) {
         const gap = s.aim - s.now;
-        s.now += Math.sign(gap) * Math.min(Math.abs(gap), dt * Math.max(0.55, Math.abs(gap) * 0.9));
-        const back = s.how === 'back' ? 1 : 0;
-        s.back += Math.sign(back - s.back) * Math.min(Math.abs(back - s.back), dt * 1.8);
-        return s.aim !== s.now || back !== s.back;
+        // The matrix takes its time to fill. When a beat is skipped, everything goes faster.
+        const speed = gap > 1 ? 2.6 : s.now >= FILL ? 0.4 : s.now >= FILL - 1 ? 0.17 : 0.5;
+        s.now += Math.sign(gap) * Math.min(Math.abs(gap), dt * speed);
+        if (s.aim > 0) s.born = 1;
+        else if (s.going || current.calm) s.born = Math.min(1, s.born + dt / 2.6);
+        return s.aim !== s.now || (s.born < 1 && s.going);
       },
       draw(g, w, h) {
         const small = w < 620;
-        const { account, run } = s.at;
+        const { account, run } = AT;
         const p = s.now;
         const part = (k: number, from: number, to: number) => smooth((clamp(p - k) - from) / (to - from));
         const names = small ? 0 : 62;
         // The sheet, on the stage.
-        const box = { x: names, y: 4, w: w - names - 2, h: h - 40 };
+        const box = { x: names, y: 4, w: w - names - 18, h: h - 52 };
 
         // Once folded, what is left grows to fill the stage: first the run, then the account, then the attack.
         const run1 = part(0, 0.68, 1);
         const row1 = part(1, 0.68, 1);
         const near = part(2, 0.45, 1);
-        const line = edge(s.at);
+        const line = edge(AT);
         const from = mix(mix(0, run * 60, run1), line - 9, near);
         const to = mix(mix(RUNS * 60, (run + 1) * 60, run1), line + 9, near);
         const top = mix(0, account, row1);
@@ -161,9 +194,9 @@ export function Folding() {
           }
         }
         panels.sort((m, n) => n.far - m.far);
-        const bins = new Map<string, typeof s.events>();
+        const bins = new Map<string, typeof EVENTS>();
         if (paper > 0) {
-          for (const e of s.events) {
+          for (const e of EVENTS) {
             const id = `${Math.floor(e.t / 60)} ${e.account}`;
             const list = bins.get(id);
             if (list) list.push(e);
@@ -175,6 +208,15 @@ export function Folding() {
         const count = part(3, 0.05, 0.75);
         const hot = COLORS.red;
         g.lineCap = 'round';
+        // What was folded away is still there, as the layers under the sheet: three runs, then four accounts.
+        const layers = [...Array(COLUMNS - 1).fill(run1), ...Array(ROWS - 1).fill(row1)] as number[];
+        for (let i = layers.length - 1; i >= 0; i--) {
+          if (!layers[i] || paper <= 0) continue;
+          const off = (i + 1) * 2.2 * layers[i];
+          g.globalAlpha = paper;
+          g.fillStyle = i % 2 ? COLORS.sky : '#d9e0ff';
+          g.fillRect(X(Math.max(from, run * 60)) + off, Y(flat ? account : top) + off, X(Math.min(to, (run + 1) * 60)) - X(Math.max(from, run * 60)), flat ? Y(account + 1) - Y(account) : box.h);
+        }
         for (const panel of panels) {
           const [q0, q1, q2, q3] = panel.quad;
           const seen = (q1[0] - q0[0]) * (q3[1] - q0[1]) - (q1[1] - q0[1]) * (q3[0] - q0[0]);
@@ -197,7 +239,7 @@ export function Folding() {
 
           // The edges of the ten-minute slots show once there is room for them.
           if (mine && row1 > 0) {
-            g.globalAlpha = paper * row1 * (1 - s.back * 0.7);
+            g.globalAlpha = paper * row1;
             g.strokeStyle = COLORS.blue;
             g.lineWidth = 1.2;
             g.setLineDash([3, 5]);
@@ -210,11 +252,6 @@ export function Folding() {
             g.stroke();
             g.setLineDash([]);
           }
-          if (step0(p) && s.over && s.over[0] === panel.row && s.over[1] === panel.run) {
-            g.fillStyle = '#ffcc0055';
-            g.fill();
-          }
-
           let early = 0;
           let late = 0;
           for (const e of bins.get(`${panel.run} ${panel.row}`) ?? []) {
@@ -227,6 +264,8 @@ export function Folding() {
               y += k * k * 90;
               alpha *= 1 - k;
             }
+            // At the start the log fills up from its first hour to its last.
+            alpha *= clamp((s.born * 1.15 - e.t / (RUNS * 60)) * 14);
             if (alpha < 0.02) continue;
             let lie = 0;
             if (e.part && count > 0) {
@@ -256,7 +295,7 @@ export function Folding() {
             g.font = `640 ${small ? 34 : 54}px ${family}`;
             g.textBaseline = 'middle';
             g.textAlign = 'left';
-            const n = before(s.at);
+            const n = before(AT);
             g.fillText(String(n), X(line - 5) + 34, box.y + box.h - 40);
             g.fillText(String(ENOUGH - n), X(line + 4) + 34, box.y + box.h - 40);
           }
@@ -276,10 +315,7 @@ export function Folding() {
         ACCOUNTS.forEach((name, r) => {
           const mine = r === account;
           const alpha = (mine ? 1 : 1 - clamp(gone)) * paper;
-          if (small) {
-            if (!mine || p < 1) return;
-            return;
-          }
+          if (small) return;
           label(name, 0, Y(r + 0.5), alpha, 'left', mine ? 680 : 450);
         });
         const hours = 1 - part(0, 0, 0.3);
@@ -288,47 +324,7 @@ export function Folding() {
           if (t > from + 0.5 && t < to - 0.5 && (!small || near > 0.5 || t % 20 === 0)) label(clock(t), X(t), h - 14, run1 * paper);
         }
 
-        // Every case there is.
-        const show = clamp(p - 4);
-        if (show > 0.3) {
-          const { size, x, y } = board(w, h);
-          const n = before(s.at);
-          const spread = ((show - 0.3) / 0.7) * 34;
-          for (let i = 0; i < SIDE; i++) {
-            for (let j = 0; j < SIDE; j++) {
-              const grown = clamp((spread - Math.hypot(i - n, j - (ENOUGH - n))) / 4);
-              if (!grown) continue;
-              const must = mustAlert(i, j);
-              const old = alertsOn('slots', i, j);
-              const wave = clamp(s.back * 3.2 - Math.hypot(i - n, j - (ENOUGH - n)) / 12);
-              g.globalAlpha = 1;
-              g.fillStyle = !must ? '#2c45b8' : old || wave > 0.5 ? COLORS.sun : COLORS.foe;
-              const inner = (size - 2) * grown;
-              g.fillRect(x + i * size + (size - inner) / 2, y + (SIDE - 1 - j) * size + (size - inner) / 2, inner, inner);
-            }
-          }
-          const ink = clamp((show - 0.6) * 3);
-          const mark = ([i, j]: [number, number], color: string) => {
-            g.globalAlpha = ink;
-            g.strokeStyle = color;
-            g.lineWidth = 3;
-            g.strokeRect(x + i * size - 1, y + (SIDE - 1 - j) * size - 1, size, size);
-          };
-          mark([n, ENOUGH - n], COLORS.white);
-          if (s.cell) mark(s.cell, COLORS.white);
-          g.fillStyle = COLORS.white;
-          const end = y + SIDE * size;
-          label('0', x + size / 2, end + 14, ink);
-          label('20+', x + size * (SIDE - 0.5), end + 14, ink);
-          label(small ? `failures before ${clock(line)}` : `failures before ${clock(line)}`, x + (size * SIDE) / 2, end + 14, ink, 'center', 560);
-          label('0', x - 8, end - size / 2, ink, 'right');
-          label('20+', x - 8, y + size / 2, ink, 'right');
-          g.save();
-          g.translate(x - 20, y + (size * SIDE) / 2);
-          g.rotate(-Math.PI / 2);
-          label(`failures after ${clock(line)}`, 0, 0, ink, 'center', 560);
-          g.restore();
-        }
+        if (p > FILL - 1) matrix(g, w, h, p, s.cell, family);
         g.globalAlpha = 1;
       },
     });
@@ -336,108 +332,55 @@ export function Folding() {
     return () => current.destroy();
   }, []);
 
-  const spot = (event: PointerEvent<HTMLCanvasElement>): [number, number] | null => {
-    const r = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - r.left;
-    const y = event.clientY - r.top;
-    if (step === 0) {
-      const names = r.width < 620 ? 0 : 62;
-      const c = Math.floor(((x - names) / (r.width - names - 2)) * COLUMNS);
-      const row = Math.floor(((y - 4) / (r.height - 40)) * ROWS);
-      return c >= 0 && c < COLUMNS && row >= 0 && row < ROWS ? [row, c] : null;
-    }
-    if (step === LAST) {
-      const k = board(r.width, r.height);
-      const i = Math.floor((x - k.x) / k.size);
-      const j = SIDE - 1 - Math.floor((y - k.y) / k.size);
-      return i >= 0 && i < SIDE && j >= 0 && j < SIDE ? [i, j] : null;
-    }
-    return null;
-  };
-  const point = (event: PointerEvent<HTMLCanvasElement>) => {
-    const found = spot(event);
-    if (step === 0) {
-      if (String(found) === String(live.current.over)) return;
-      live.current.over = found;
-      scene.current?.wake();
-    } else if (step === LAST && String(found) !== String(cell)) setCell(found);
-  };
-  const go = (to: number) => {
-    setCell(null);
-    setStep(to > LAST ? 0 : Math.max(0, to));
-  };
-
-  const [title, text] = words(step, at, how);
-  const total = events.length;
   const state: [string, string, boolean][] = [
-    ['Runs', step >= 1 ? '1' : String(RUNS), step >= 1],
-    ['Accounts', step >= 2 ? '1' : String(ACCOUNTS.length), step >= 2],
-    ['Events', step >= 4 ? '2 counts' : String(step ? rest.length : total), step >= 3],
-    ['Cases that are wrong', step === LAST ? `${wrong(how)} of ${SIDE * SIDE}` : '?', step === LAST],
+    ['Runs', beat >= 1 ? '1' : String(RUNS), beat >= 1],
+    ['Accounts', beat >= 2 ? '1' : String(ACCOUNTS.length), beat >= 2],
+    ['Events', beat >= 4 ? '2 numbers' : String(rest.length), beat >= 3],
+    ['Squares that are wrong', checked ? `${wrong(how)} of ${SIDE * SIDE}` : '?', checked],
   ];
+  const c = must ? (alert ? 'sun' : 'foe') : undefined;
 
   return (
-    <div className={`${styles.panel} ${styles.folding}`}>
-      <div className={styles.tabs} role="group" aria-label="How the query counts">
-        <button type="button" aria-pressed={how === 'slots'} onClick={() => setHow('slots')}>
-          Counts in fixed ten-minute slots
-        </button>
-        <button type="button" aria-pressed={how === 'back'} onClick={() => setHow('back')}>
-          Counts back from each failure
-        </button>
-      </div>
+    <div ref={box} className={`${styles.panel} ${styles.folding}`}>
+      <Turns on={beat === RIGHT ? 1 : 0} className={styles.which}>
+        {[
+          <p key="slots">
+            <b>The query counts in fixed ten-minute slots.</b>
+          </p>,
+          <p key="back">
+            <b>Corrected: the query counts back from each failure.</b>
+          </p>,
+        ]}
+      </Turns>
       <dl className={styles.state}>
         {state.map(([name, value, done]) => (
           <div key={name} data-done={done || undefined}>
             <dt>{name}</dt>
-            <dd>{value}</dd>
+            <dd key={value}>{value}</dd>
           </div>
         ))}
       </dl>
       <div className={styles.sheet}>
-        <canvas
-          ref={canvas}
-          data-hand={step === 0 || step === LAST || undefined}
-          onPointerMove={point}
-          onPointerDown={(e) => {
-            const found = spot(e);
-            if (step === 0 && found) setAt({ account: found[0], run: found[1] });
-            else if (step === LAST) setCell(found);
-          }}
-          onPointerLeave={(e) => {
-            if (e.pointerType === 'touch') return;
-            live.current.over = null;
-            if (step === LAST) setCell(null);
-            else scene.current?.wake();
-          }}
-          role="img"
-          aria-label={`${title}. ${text}`}
-        />
-        {step === LAST && (
-          <div className={styles.readout} data-c={must ? (alert ? 'sun' : 'foe') : undefined}>
-            <p>
-              <b>{named(a)}</b> before {clock(edge(at))}
-            </p>
-            <p>
-              <b>{named(b)}</b> after it
-            </p>
-            <p>
-              {!must
-                ? 'Fewer than 20 failures, so there is nothing to detect.'
-                : alert
-                  ? how === 'back' && a < ENOUGH && b < ENOUGH
-                    ? 'At least 20 failures in ten minutes. The query counts back over all of them and alerts.'
-                    : 'One slot holds 20 failures on its own, so the query alerts.'
-                  : `${a + b} failures in ten minutes. Neither slot holds 20, so the query is silent.`}
-            </p>
-          </div>
-        )}
+        <canvas ref={canvas} role="img" aria-label={`${BEATS[beat].title}. ${BEATS[beat].text}`} />
+        <div className={styles.readout} data-c={checked ? c : undefined} data-on={beat >= FILL || undefined}>
+          <p>
+            <b>{named(a)}</b> before {LINE}
+          </p>
+          <p>
+            <b>{named(b)}</b> after it
+          </p>
+          <p>{checked ? remark(how, a, b) : 'The attack on chen is this square.'}</p>
+        </div>
       </div>
       <div className={styles.told}>
-        <div aria-live="polite">
-          <h4>{title}</h4>
-          <p>{text}</p>
-        </div>
+        <Turns on={beat}>
+          {BEATS.map(({ title, text }) => (
+            <div key={title}>
+              <h4>{title}</h4>
+              <p>{text}</p>
+            </div>
+          ))}
+        </Turns>
         <dl>
           <div>
             <dt>Should it alert?</dt>
@@ -449,22 +392,189 @@ export function Folding() {
           </div>
         </dl>
       </div>
-      <div className={styles.go}>
-        <button type="button" className={styles.next} onClick={() => go(step + 1)}>
-          {NEXT[step]}
-        </button>
-        {step > 0 && step < LAST && (
-          <button type="button" className={styles.back} onClick={() => go(step - 1)}>
-            Unfold
-          </button>
-        )}
-        <span>
-          {step} of {LAST} steps
-        </span>
-      </div>
+      <Player story={story} beats={BEATS.map((x) => [x.title, x.seconds] as const)} />
     </div>
   );
 }
 
-/** The sheet is still flat and can be written on. */
-const step0 = (p: number) => p < 0.01;
+const named = (n: number) => (n >= ENOUGH ? '20 or more' : String(n));
+
+function remark(how: Counting, a: number, b: number): string {
+  if (!mustAlert(a, b)) return 'Fewer than 20 failures, so there is nothing to detect.';
+  if (how === 'back') return 'At least 20 failures in ten minutes. The query counts all of them and alerts.';
+  return alertsOn(how, a, b) ? 'One slot holds 20 failures on its own, so the query alerts.' : `${a + b} failures in ten minutes, and neither slot holds 20. The query is silent.`;
+}
+
+/** Where a log comes from, and when it lands: the square of the example first, the others in no order. */
+const LOGS = Array.from({ length: SIDE * SIDE }, (_, n) => {
+  const i = n % SIDE;
+  const j = Math.floor(n / SIDE);
+  const own = i === OWN[0] && j === OWN[1];
+  return { i, j, own, start: own ? 0 : 0.1 + 0.58 * Math.sqrt(chance(n + 3000)), from: chance(n + 4000), side: chance(n + 5000) };
+});
+const FLIGHT = 0.26;
+
+/**
+ * Every case there is. While it fills, each log arrives as a small sheet that folds up on its way to its
+ * square. Then a wave from the corner checks the squares, and a second one checks the corrected query.
+ */
+function matrix(g: CanvasRenderingContext2D, w: number, h: number, p: number, cell: readonly [number, number], family: string) {
+  const { size, x, y } = board(w, h);
+  const fill = clamp(p - (FILL - 1));
+  const check = clamp(p - (CHECK - 1));
+  const right = clamp(p - (RIGHT - 1));
+  const ground = smooth(fill * 7);
+  const X = (i: number) => x + (i + 0.5) * size - 1;
+  const Y = (j: number) => y + (SIDE - 1 - j + 0.5) * size - 1;
+  const wave = (k: number, i: number, j: number) => clamp((k * (SIDE + 6) - (i + j) / 2) / 3);
+
+  // The empty squares, so that it is clear where everything is going.
+  g.globalAlpha = ground * 0.5;
+  g.strokeStyle = BLANK;
+  g.lineWidth = 1;
+  for (const { i, j } of LOGS) g.strokeRect(X(i) - size / 2 + 1.5, Y(j) - size / 2 + 1.5, size - 3, size - 3);
+
+  for (const { i, j, start } of LOGS) {
+    const landed = clamp((fill - start - FLIGHT) * 24);
+    if (!landed) continue;
+    const seen = wave(check, i, j);
+    const again = wave(right, i, j);
+    const must = mustAlert(i, j);
+    const color = !seen || !must ? BLANK : alertsOn('slots', i, j) || again > 0.4 ? COLORS.sun : COLORS.foe;
+    // A square jumps a little as the wave goes over it.
+    const jump = Math.sin(seen * Math.PI) + Math.sin(again * Math.PI);
+    const inner = (size - 2) * landed + jump * size * 0.3;
+    g.globalAlpha = 1;
+    g.fillStyle = color;
+    g.fillRect(X(i) - inner / 2, Y(j) - inner / 2, inner, inner);
+  }
+
+  if (fill < 1) {
+    for (const { i, j, own, start, from, side } of LOGS) {
+      const k = (fill - start) / FLIGHT;
+      if (k <= 0 || k >= 1) continue;
+      const go = smooth(k);
+      // Most logs come from the open side of the stage, the example from where its two piles were.
+      const x0 = own ? w * 0.4 : side < 0.8 ? w + 20 : x + from * size * SIDE;
+      const y0 = own ? h * 0.7 : side < 0.8 ? from * h : -20;
+      const bow = own ? 0 : (from - 0.5) * 120 * Math.sin(go * Math.PI);
+      const cx = mix(x0, X(i), go);
+      const cy = mix(y0, Y(j), go) + bow;
+      // The sheet folds in half twice, and ends as large as a square.
+      const wide = mix(own ? 90 : 30, size - 2, go) * (0.35 + 0.65 * Math.abs(Math.cos(clamp(k * 1.6) * Math.PI)));
+      const tall = mix(own ? 60 : 21, size - 2, go) * (0.35 + 0.65 * Math.abs(Math.cos(clamp(k * 1.6 - 0.5) * Math.PI)));
+      g.globalAlpha = clamp(k * 6);
+      g.fillStyle = Math.cos(clamp(k * 1.6) * Math.PI) > 0 ? COLORS.white : COLORS.sky;
+      g.fillRect(cx - wide / 2, cy - tall / 2, wide, tall);
+      if (k < 0.5) {
+        g.strokeStyle = COLORS.red;
+        g.lineWidth = 1.3;
+        g.beginPath();
+        for (let n = 0; n < 4; n++) {
+          const at = cx + (chance(i * 31 + j * 7 + n) - 0.5) * wide * 0.7;
+          g.moveTo(at, cy - tall * 0.2);
+          g.lineTo(at, cy + tall * 0.2);
+        }
+        g.stroke();
+      }
+    }
+  }
+
+  // The square that is looked at, with lines to its two numbers, and its log beside the matrix.
+  const ink = clamp((fill - FLIGHT) * 12);
+  const [a, b] = cell;
+  const end = y + SIDE * size;
+  g.globalAlpha = ink * 0.85;
+  g.strokeStyle = COLORS.white;
+  g.lineWidth = 1.5;
+  g.beginPath();
+  g.moveTo(X(a), Y(b) + size / 2);
+  g.lineTo(X(a), end);
+  g.moveTo(X(a) - (a ? size / 2 : 0), Y(b));
+  g.lineTo(x - 3, Y(b));
+  g.stroke();
+  g.globalAlpha = ink;
+  g.lineWidth = 3;
+  g.strokeRect(X(a) - size / 2 - 1, Y(b) - size / 2 - 1, size + 2, size + 2);
+
+  const label = (text: string, at: number, up: number, align: CanvasTextAlign, weight = 500) => {
+    g.globalAlpha = ground;
+    g.fillStyle = COLORS.white;
+    g.textAlign = align;
+    g.textBaseline = 'middle';
+    g.font = `${weight} 14px ${family}`;
+    g.fillText(text, at, up);
+  };
+  label('0', X(0), end + 14, 'center');
+  label('20+', X(SIDE - 1), end + 14, 'center');
+  label(`failures before ${LINE}`, x + (size * SIDE) / 2, end + 14, 'center', 560);
+  label('0', x - 8, Y(0), 'right');
+  label('20+', x - 8, Y(SIDE - 1), 'right');
+  g.save();
+  g.translate(x - 20, y + (size * SIDE) / 2);
+  g.rotate(-Math.PI / 2);
+  label(`failures after ${LINE}`, 0, 0, 'center', 560);
+  g.restore();
+
+  const room = { x: x + size * SIDE + 48, w: 0 };
+  room.w = w - room.x - 4;
+  if (room.w > 220) sample(g, room.x, h - 128, room.w, cell, right > 0.4, check > 0, clamp((fill - 0.86) * 9), family);
+}
+
+/** The twenty minutes around the edge, for one square: its failures, and what the query counts. */
+function sample(g: CanvasRenderingContext2D, x: number, y: number, w: number, [a, b]: readonly [number, number], back: boolean, checked: boolean, ink: number, family: string) {
+  const half = w / 2;
+  const tone = !checked ? COLORS.white : !mustAlert(a, b) ? COLORS.sky : alertsOn(back ? 'back' : 'slots', a, b) ? COLORS.sun : COLORS.foe;
+  g.globalAlpha = ink * 0.1;
+  g.fillStyle = COLORS.white;
+  g.fillRect(x, y, w, 58);
+  g.globalAlpha = ink;
+  g.strokeStyle = tone;
+  g.lineCap = 'round';
+  g.lineWidth = 2.4;
+  g.beginPath();
+  const strokes = (n: number, from: number, to: number) => {
+    for (let k = 0; k < n; k++) {
+      const at = from + ((k + 0.5) / n) * (to - from);
+      g.moveTo(at, y + 17);
+      g.lineTo(at, y + 41);
+    }
+  };
+  // The ten minutes lie half on each side of the edge.
+  strokes(a, x + half * 0.5, x + half - 4);
+  strokes(b, x + half + 4, x + half * 1.5);
+  g.stroke();
+  g.lineWidth = 1.5;
+  g.strokeStyle = COLORS.white;
+  g.setLineDash([3, 4]);
+  g.globalAlpha = ink * (back ? 0.3 : 0.9);
+  g.beginPath();
+  for (const at of [x + 1, x + half, x + w - 1]) {
+    g.moveTo(at, y);
+    g.lineTo(at, y + 58);
+  }
+  g.stroke();
+  g.setLineDash([]);
+  g.globalAlpha = ink;
+  g.fillStyle = COLORS.white;
+  g.textBaseline = 'middle';
+  g.textAlign = 'center';
+  g.font = `450 13.5px ${family}`;
+  g.fillText(LINE, x + half, y + 72);
+  g.fillStyle = tone;
+  g.font = `640 16px ${family}`;
+  const count = (n: number) => (n >= ENOUGH ? '20+' : String(n));
+  if (back) {
+    g.strokeStyle = tone;
+    g.beginPath();
+    g.moveTo(x + half * 0.5, y + 84);
+    g.lineTo(x + half * 0.5, y + 90);
+    g.lineTo(x + half * 1.5, y + 90);
+    g.lineTo(x + half * 1.5, y + 84);
+    g.stroke();
+    g.fillText(`${count(a + b)} in ten minutes`, x + half, y + 106);
+  } else {
+    g.fillText(`${count(a)} in this slot`, x + half * 0.5, y + 94);
+    g.fillText(`${count(b)} in this slot`, x + half * 1.5, y + 94);
+  }
+}

@@ -1,121 +1,95 @@
 'use client';
 
-import { useState } from 'react';
-import { BUGS, entropy, entropyAlerts } from './bug-cases';
+import { BUGS } from './bug-cases';
 import { Code } from './code';
 import { QUERIES } from './queries';
+import { Player, Turns, useStory } from './story';
 import styles from './figures.module.css';
 
 /**
- * Bugs found in public rules. Each opens on the query as found, the log it gets wrong and what it should
- * have done. The answers are worked out by `bug-cases.ts`, for the query shown.
+ * Bugs found in public rules, one after the other: the query as found with the log it gets wrong, then the
+ * correction on the same log. The answers are worked out by `bug-cases.ts`, for the query shown.
  */
-export function Bugs() {
-  const [id, setId] = useState(BUGS[0].id);
-  const [corrected, setCorrected] = useState(false);
-  const [name, setName] = useState('KxQv');
-  const bug = BUGS.find((b) => b.id === id)!;
-  const fixed = corrected ? bug.fixed : undefined;
-  const typed = !bug.fixed;
-  const answer = typed
-    ? { text: entropyAlerts(name) ? 'Alert' : 'No alert', right: entropyAlerts(name) }
-    : bug.answer(corrected);
+const BEATS = BUGS.flatMap((b) => [[b.name, 9] as const, [`${b.name}, corrected`, 5.5] as const]);
 
+export function Bugs() {
+  const [box, story] = useStory<HTMLDivElement>(BEATS.length, 0);
+  const current = story.beat >> 1;
   return (
-    <div className={`${styles.panel} ${styles.bugs}`}>
+    <div ref={box} className={`${styles.panel} ${styles.bugs}`}>
       <div className={styles.kinds} role="group" aria-label="Kinds of bug">
-        {BUGS.map((b) => (
-          <button
-            key={b.id}
-            type="button"
-            aria-pressed={b.id === id}
-            onClick={() => {
-              setId(b.id);
-              setCorrected(false);
-            }}
-          >
+        {BUGS.map((b, i) => (
+          <button key={b.id} type="button" aria-pressed={i === current} onClick={() => story.go(i * 2, i * 2 + 1)}>
             {b.name}
           </button>
         ))}
       </div>
-      <div className={styles.bug}>
-        <div className={styles.bughead}>
-          <p>
-            <span>The contract asks</span>
-            {bug.asks}
-          </p>
-          {bug.fixed && (
-            <div className={styles.tabs} role="group" aria-label="The query shown">
-              <button type="button" aria-pressed={!corrected} onClick={() => setCorrected(false)}>
-                As found
-              </button>
-              <button type="button" aria-pressed={corrected} onClick={() => setCorrected(true)}>
-                Corrected
-              </button>
-            </div>
-          )}
-        </div>
-        <Code lines={QUERIES[fixed?.query ?? bug.found]} marked={fixed?.marked ?? bug.marked} label={`${bug.name}: the query${fixed ? ', corrected' : ''}`} />
-        {typed ? (
-          <div className={styles.typed}>
-            <label>
-              <span>Type a service name</span>
-              <input value={name} maxLength={24} spellCheck={false} autoComplete="off" autoCapitalize="off" onChange={(e) => setName(e.target.value)} />
-            </label>
-            <p>
-              <span>Letters</span>
-              <b>{[...name].length}</b>
-            </p>
-            <p>
-              <span>Entropy</span>
-              <b>{entropy(name).toFixed(2)}</b>
-            </p>
-            <p>
-              <span>Highest possible</span>
-              <b>{Math.log2(Math.max(1, [...name].length)).toFixed(2)}</b>
-            </p>
-          </div>
-        ) : (
-          <div className={styles.log} tabIndex={0} role="region" aria-label="The log">
-            <table key={id}>
-              <thead>
-                <tr>
-                  {bug.columns.map((c) => (
-                    <th key={c} scope="col">
-                      {c}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {bug.rows.map((row, i) => (
-                  <tr key={i} data-hot={bug.hot.includes(i) || undefined} style={{ animationDelay: `${i * 70}ms` }}>
-                    {row.map((cell, k) => (
-                      <td key={k}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-                {bug.more && (
-                  <tr>
-                    <td colSpan={bug.columns.length}>{bug.more}</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+      <Turns on={story.beat}>
+        {BUGS.flatMap((bug) =>
+          [false, true].map((corrected) => {
+            const answer = bug.answer(corrected);
+            const [from, to] = bug.part ?? [0, 99];
+            const marked = corrected ? bug.fixed.marked : bug.marked;
+            return (
+              <div key={`${bug.id} ${corrected}`} className={styles.bug} data-corrected={corrected || undefined}>
+                <h4>{bug.name}</h4>
+                <p className={styles.asks}>
+                  <span>The contract asks</span>
+                  {bug.asks}
+                </p>
+                <div className={styles.query}>
+                  <p>{corrected ? 'Corrected' : 'As found'}</p>
+                  <Code
+                    lines={QUERIES[corrected ? bug.fixed.query : bug.found].slice(from, to)}
+                    marked={marked.map((i) => i - from)}
+                    tone={corrected ? 'right' : 'wrong'}
+                    label={`${bug.name}: the query${corrected ? ', corrected' : ' as found'}`}
+                  />
+                </div>
+                <div className={styles.log} tabIndex={0} role="region" aria-label="The log">
+                  <table>
+                    <thead>
+                      <tr>
+                        {bug.columns.map((c) => (
+                          <th key={c} scope="col">
+                            {c}
+                          </th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {bug.rows.map((row, i) => (
+                        <tr key={i} data-hot={bug.hot.includes(i) || undefined} style={{ animationDelay: `${300 + i * 110}ms` }}>
+                          {row.map((cell, k) => (
+                            <td key={k}>{cell}</td>
+                          ))}
+                        </tr>
+                      ))}
+                      {bug.more && (
+                        <tr>
+                          <td colSpan={bug.columns.length}>{bug.more}</td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+                <dl className={styles.ends}>
+                  <div>
+                    <dt>The right answer</dt>
+                    <dd>{bug.should}</dd>
+                  </div>
+                  <div data-c={answer.right ? 'sun' : 'foe'}>
+                    <dt>The rule’s answer</dt>
+                    <dd>{answer.text}</dd>
+                  </div>
+                </dl>
+                <p className={styles.why}>{corrected ? bug.fixed.why : bug.why}</p>
+              </div>
+            );
+          }),
         )}
-        <dl className={styles.ends} aria-live="polite">
-          <div>
-            <dt>The right answer</dt>
-            <dd>{bug.should}</dd>
-          </div>
-          <div data-c={answer.right ? 'sun' : 'foe'}>
-            <dt>The rule’s answer</dt>
-            <dd key={answer.text}>{answer.text}</dd>
-          </div>
-        </dl>
-        <p className={styles.why}>{fixed ? fixed.why : bug.why}</p>
-      </div>
+      </Turns>
+      <Player story={story} beats={BEATS} />
     </div>
   );
 }

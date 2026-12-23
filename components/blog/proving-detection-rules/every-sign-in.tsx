@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { Code } from './code';
 import { QUERIES } from './queries';
 import { alertsOn, HOW, names, obligations, outcome, owed, WHO, type Outcome, type SignIn, type Try } from './sign-ins';
+import { Player, Turns, useStory } from './story';
 import styles from './figures.module.css';
 
 /**
@@ -17,22 +17,29 @@ const TRIES = [
 ] as const;
 const SAYS: Record<Outcome, string> = { caught: 'alert', nameless: 'alert, no name', missed: 'missed', false: 'false alert', silent: '' };
 
+/** One sign-in at a time: the version of the query, the kind of user, how it went, and the seconds to read it. */
+const BEATS: readonly { version: Try; who: number; how: number; name: string; seconds: number }[] = [
+  { version: 0, who: 1, how: 2, name: 'First try: a failed sign-in', seconds: 7 },
+  { version: 0, who: 4, how: 0, name: 'First try: a company login', seconds: 6 },
+  { version: 0, who: 2, how: 0, name: 'First try: collab-admin', seconds: 6 },
+  { version: 0, who: 0, how: 0, name: 'First try: the root user', seconds: 6 },
+  { version: 1, who: 0, how: 1, name: 'Second try: the root user with MFA', seconds: 9 },
+  { version: 2, who: 0, how: 1, name: 'Third try: proved', seconds: 8 },
+];
+const at = (r: number, c: number): SignIn => ({ who: WHO[r], success: HOW[c].success, mfa: HOW[c].mfa });
+
 export function EverySignIn() {
-  const [version, setVersion] = useState<Try>(0);
-  const [picked, setPicked] = useState<[number, number]>([2, 0]);
-  const { query, marked, name, does } = TRIES[version];
+  const [box, story] = useStory<HTMLDivElement>(BEATS.length, 0);
+  const { version, who: row, how: column } = BEATS[story.beat];
   const checks = obligations(version);
   const refuted = checks.some((c) => c.broken.length > 0);
-  const at = (r: number, c: number): SignIn => ({ who: WHO[r], success: HOW[c].success, mfa: HOW[c].mfa });
-  const event = at(...picked);
-  const what = outcome(version, event);
 
   return (
-    <div className={styles.rounds}>
+    <div ref={box} className={styles.rounds}>
       <ol className={styles.tries}>
         {TRIES.map((t, i) => (
           <li key={t.name}>
-            <button type="button" aria-current={i === version ? 'step' : undefined} onClick={() => setVersion(i as Try)}>
+            <button type="button" aria-current={i === version ? 'step' : undefined} onClick={() => story.go(BEATS.findIndex((b) => b.version === i))}>
               <b>{t.name}</b>
               <span>{t.does}</span>
               <i />
@@ -41,26 +48,28 @@ export function EverySignIn() {
         ))}
       </ol>
       <div className={styles.split}>
-        <Code lines={QUERIES[query]} marked={marked} label={`${name}: ${does}`} />
+        <Turns on={version}>
+          {TRIES.map((t) => (
+            <Code key={t.name} lines={QUERIES[t.query]} marked={t.marked} tone={t.name === 'Third try' ? 'right' : undefined} label={`${t.name}: ${t.does}`} />
+          ))}
+        </Turns>
         <div className={styles.answers}>
           <section data-c={refuted ? 'foe' : 'sun'}>
-            <p className={styles.big} aria-live="polite">
-              {refuted ? 'Refuted' : 'Proved'}
-            </p>
+            <p className={styles.big}>{refuted ? 'Refuted' : 'Proved'}</p>
             <ul>
               {checks.map((c) => (
-                <li key={c.asks}>
+                <li key={c.asks} data-broken={c.broken.length ? '' : undefined}>
                   <Tick ok={!c.broken.length} />
                   {c.asks}
                 </li>
               ))}
             </ul>
           </section>
-          {!refuted && <p>This assumes that AWS records MFAUsed on every sign-in, and the report says so.</p>}
+          <p style={{ visibility: refuted ? 'hidden' : undefined }}>This assumes that AWS records MFAUsed on every sign-in, and the report says so.</p>
         </div>
       </div>
       <div className={`${styles.panel} ${styles.every}`}>
-        <div className={styles.grid} role="group" aria-label="Every kind of sign-in">
+        <div className={styles.grid}>
           <span />
           {HOW.map((h) => (
             <b key={h.name}>{h.name}</b>
@@ -73,48 +82,54 @@ export function EverySignIn() {
               </p>
               {HOW.map((h, c) => {
                 const o = outcome(version, at(r, c));
-                const on = picked[0] === r && picked[1] === c;
                 return (
-                  <button
+                  <span
                     key={h.name}
-                    type="button"
+                    role="img"
                     data-o={o}
-                    aria-pressed={on}
+                    data-now={(row === r && column === c) || undefined}
                     aria-label={`${who.name}, ${h.name.toLowerCase()}: ${SAYS[o] || 'no alert, as it should be'}`}
-                    style={{ transitionDelay: `${(r + c) * 45}ms` }}
-                    onClick={() => setPicked([r, c])}
-                    onPointerEnter={(e) => e.pointerType !== 'touch' && setPicked([r, c])}
+                    style={{ transitionDelay: `${(r + c) * 70}ms` }}
                   >
                     {SAYS[o]}
-                  </button>
+                  </span>
                 );
               })}
             </div>
           ))}
         </div>
-        <div className={styles.record}>
-          <dl>
-            <div>
-              <dt>UserIdentityType</dt>
-              <dd>{event.who.type}</dd>
-            </div>
-            <div>
-              <dt>UserIdentityArn</dt>
-              <dd>{event.who.arn}</dd>
-            </div>
-            <div>
-              <dt>ConsoleLogin</dt>
-              <dd>{event.success ? 'Success' : 'Failure'}</dd>
-            </div>
-            <div>
-              <dt>MFAUsed</dt>
-              <dd>{event.mfa ? 'Yes' : 'No'}</dd>
-            </div>
-          </dl>
-          <p data-o={what} aria-live="polite">
-            <strong>{verdict(what)}</strong> {reason(version, event)}
-          </p>
-        </div>
+        <Turns on={story.beat}>
+          {BEATS.map((b) => {
+            const event = at(b.who, b.how);
+            const what = outcome(b.version, event);
+            return (
+              <div key={b.name} className={styles.record}>
+                <dl>
+                  <div>
+                    <dt>UserIdentityType</dt>
+                    <dd>{event.who.type}</dd>
+                  </div>
+                  <div>
+                    <dt>UserIdentityArn</dt>
+                    <dd>{event.who.arn}</dd>
+                  </div>
+                  <div>
+                    <dt>ConsoleLogin</dt>
+                    <dd>{event.success ? 'Success' : 'Failure'}</dd>
+                  </div>
+                  <div>
+                    <dt>MFAUsed</dt>
+                    <dd>{event.mfa ? 'Yes' : 'No'}</dd>
+                  </div>
+                </dl>
+                <p data-o={what}>
+                  <strong>{verdict(what)}</strong> {reason(b.version, event)}
+                </p>
+              </div>
+            );
+          })}
+        </Turns>
+        <Player story={story} beats={BEATS.map((b) => [b.name, b.seconds] as const)} />
       </div>
     </div>
   );

@@ -54,7 +54,7 @@ const STEPS: Record<string, Meaning> = {
   },
 };
 
-export const Proof = () => <Explain code={PROOF} meanings={STEPS} first="keys" label="A proof, step by step" />;
+export const Proof = () => <Explain code={PROOF} meanings={STEPS} label="A proof, step by step" />;
 
 /** What Verus proves about the checker, shortened from section 11 of RFC 0040. */
 const CHECKER = `#[verus_spec(ok =>
@@ -79,4 +79,4 @@ const PROMISE: Record<string, Meaning> = {
   holds: { title: '… the rule does what its contract asks', text: 'holds is the meaning of the contract language, written down once. The prover, the checker and the evaluator are all proved against it.' },
 };
 
-export const Checker = () => <Explain code={CHECKER} meanings={PROMISE} first="every" label="What is proved about the checker" />;
+export const Checker = () => <Explain code={CHECKER} meanings={PROMISE} label="What is proved about the checker" />;
