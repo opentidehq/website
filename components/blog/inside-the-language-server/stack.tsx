@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { Control, usePlay } from './play';
+import { Controls } from '../figure';
+import { usePlay } from './play';
 import styles from './post.module.css';
 
 const LAYERS = [
@@ -13,11 +14,12 @@ const LAYERS = [
   { name: 'lsp-server', does: 'speaks to your editor', gives: ['VS Code', 'Neovim', 'browser'] },
 ];
 const EACH = 1.5;
+const ENDS = LAYERS.map((_, i) => 0.8 + EACH * (i + 1));
 
 /** What each layer hands to the next, for one small query. */
 export function Stack() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, 0.8 + EACH * LAYERS.length);
+  const play = usePlay(root, ENDS);
   return (
     <div className={styles.code} ref={root}>
       <p className={styles.query}>SigninLogs | where Acounts &gt; 20</p>
@@ -40,7 +42,7 @@ export function Stack() {
           );
         })}
       </ol>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { Control, usePlay } from './play';
+import { Controls } from '../figure';
+import { usePlay } from './play';
 import styles from './post.module.css';
 
 /** One real rule file. `bad` is what opentide 1.4.1 underlines in it. */
@@ -14,11 +15,12 @@ const BLOCKS = [
   { platform: 'sysdig', language: 'Falco', field: 'condition: |', code: ['evt.type = execve', 'and proc.nme = pwsh', 'and proc.cmdline contains "-enc"'], bad: 'proc.nme', fix: 'proc.name' },
 ];
 const EACH = 1.5;
+const ENDS = BLOCKS.map((_, i) => 0.6 + EACH * (i + 1));
 
 /** Six platforms in one rule file, each checked in its own language. */
 export function SixLanguages() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, 0.6 + EACH * BLOCKS.length);
+  const play = usePlay(root, ENDS);
   const found = Math.min(BLOCKS.length, Math.max(0, Math.floor((play.at - 0.6) / EACH + 0.35)));
   return (
     <div className={styles.code} ref={root}>
@@ -64,7 +66,7 @@ export function SixLanguages() {
           );
         })}
       </ul>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

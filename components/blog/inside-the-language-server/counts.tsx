@@ -3,7 +3,8 @@
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
 import counts from './counts.json';
-import { between, Control, usePlay, useDrawing } from './play';
+import { Controls } from '../figure';
+import { between, usePlay, useDrawing } from './play';
 import styles from './post.module.css';
 
 const RED = '#ff6b5e';
@@ -13,6 +14,8 @@ const DAY = 86_400_000;
 /** The share of the first count at the bottom and at the top. */
 const LOW = 0.5;
 const HIGH = 1.1;
+/** A week at a time. */
+const ENDS = [1.7, 3.2, 4.7, 6.5];
 const NAMES: Record<string, string> = { exabeam: 'Exabeam', lucene: 'Lucene', datadog: 'Datadog' };
 
 const LINES = Object.entries(counts.langs as Record<string, (number | null)[]>).map(([lang, values]) => {
@@ -25,7 +28,7 @@ const LINES = Object.entries(counts.langs as Record<string, (number | null)[]>).
 export function Counts() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, 6.5);
+  const play = usePlay(root, ENDS);
   const shown = between(play.at, 0.3, 6);
 
   useDrawing(canvas, (g, width, height) => {
@@ -72,7 +75,7 @@ export function Counts() {
   return (
     <div className={styles.panel} ref={root}>
       <canvas ref={canvas} className={styles.chart} role="img" aria-label="Since 25 November, Exabeam fell to 66% of its first count and Lucene to 85%. Datadog rose the most, to 105%." />
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

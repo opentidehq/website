@@ -1,6 +1,6 @@
 ---
 title: Five mistakes in one rule, found while you type
-description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It answers in about three milliseconds, up to 20 times sooner than the vendors' own tools. This is how it's built.
+description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It checks a query up to 23 times as fast as the vendors' own tools. This is how it's built.
 author: opentide
 date: 2026-12-23
 tags:
@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Counts, FiveMistakes, Keystroke, OneWalk, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts } from '@/components/blog/inside-the-language-server';
+import { Counts, FiveMistakes, Keystroke, Peel, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -40,9 +40,47 @@ We looked for an earlier project that does this and found none. As far as we kno
 
 It also has to agree with the pipeline. The findings in your editor come from the same code as `opentide validate`, so what is clean while you type is clean when you push. That code runs inside the VS Code extension, as a program for other editors, and in a browser tab, like the editor on [our home page](https://opentide.org/).
 
+## How much faster than the vendors' own tools
+
+You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
+
+<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with opentide 1.4.1, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files.">
+  <Race />
+</Figure>
+
+opentide was faster every time. When Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) has answered one keystroke, opentide has had time to answer 20. In a browser it checks 23 Sentinel queries while the JavaScript version of Microsoft's library checks one. And when you open the editor in the morning, the first findings are there after 11 milliseconds instead of 620.
+
+Those 12 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.8 times as fast as Microsoft's .NET library, in 23 MB of memory instead of 340.
+
+Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
+
+Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
+
+And you notice it with coding agents. An agent gets the same findings and the same fixes, from the same code, so it can correct a rule after every edit without waiting for anyone to point out the mistake. That is detection at machine speed. Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions, and that only works if the checks underneath are fast and right.
+
+## Down to the skeleton
+
+So what does opentide do with a query? To most tools, a query in a YAML file is a string. You can search it for a word, but you can't ask it a question. opentide takes it apart until only its structure is left, and then builds its understanding on that, one layer at a time.
+
+<Figure wide caption="A real query with one mistake in its last line, the same one as on our home page. Next to each layer is a mistake in this query that can't be found without it. opentide 1.4.1 reports all five.">
+  <Peel />
+</Figure>
+
+The skeleton is the part that matters most. Once the pipes and brackets are gone and the names are blank, you can still see that a filter holds a comparison, that the comparison has two sides, and that the filter comes after a `summarize`. None of that depends on how someone laid out the query or which columns they chose. So we can write a check once, against the structure, and it holds for every query in that language.
+
+Then the names come back, and now they mean something. `Opens` isn't five letters any more. It's a number, it was made by `count()`, and it exists only from the fourth line on. That is why opentide can tell you that `FileName` is gone *after* the `summarize`, even though it is a perfectly good column two lines earlier. A search for words can't know that.
+
+One walk over the tree is enough for all of it. On the way, opentide keeps track of which columns exist at this point, and that single walk gives both the colours and the mistakes, each with its fix when there is one. Suggestions and hovering read the same tree.
+
+You don't have to take our word for it. This is the real language server, running in this page:
+
+<Figure wide caption="opentide 1.4.1, compiled to WebAssembly. It loads when you first change the query, and nothing you type leaves your browser. The time is for reading the whole query again and checking it.">
+  <YourQuery />
+</Figure>
+
 ## Built on the best of Rust
 
-Rust's own language server, rust-analyzer, is one of the best there is, and parts of it are available as libraries. We build on those, and on the ones around them:
+None of this would be as fast, or as safe, without the libraries underneath. Rust's own language server, rust-analyzer, is one of the best there is, and parts of it are available as libraries. We build on those, and on the ones around them:
 
 <Figure wide caption="The path of one small query, simplified. The parts we wrote ourselves are the grammar and the walk.">
   <Stack />
@@ -59,16 +97,6 @@ Between them sits a small toolkit of our own that all our parsers share. It neve
 We didn't start here. The first version used tree-sitter, which many editors use. We tried the new way on Kibana's query language first. Parsing took half the time, and a filter with 2,000 conditions went from 10.9 to 2 milliseconds. So we moved every language.
 
 All of this pays off with every language we add. It gets exact positions, typed trees and safe limits from the parts it's built with, and it has to pass the same fuzzing, speed checks and vendor comparisons as the others before it ships. We want opentide to be the reference for analysing detection languages, by construction.
-
-## One walk through the query
-
-Once there is a tree, opentide walks through it once. On the way it keeps track of which columns exist at this point, and that one walk gives both the colours and the mistakes, each with its fix when there is one.
-
-<Figure wide caption="The syntax tree of a small query, simplified. The columns in scope change at every step of a longer one: after a summarize, only what it produced is left.">
-  <OneWalk />
-</Figure>
-
-This is why opentide can tell you that `Acounts` doesn't exist *after* the `summarize`, and that you probably meant `Accounts`. It isn't comparing words with a list. It knows what each step of the query leaves for the next one.
 
 ## What happens in three milliseconds
 
@@ -104,9 +132,9 @@ Now the big job looks up every few milliseconds to see if you have asked for som
 
 ## Where the time went
 
-None of this started out fast. These are six of the improvements we made on the way, each measured before and after on the same machine.
+None of this started out fast. These are six of the improvements we made to opentide itself, each measured before and after on the same machine.
 
-<Figure wide caption="Times are per query or per request. The 1 ms for hovering is an upper limit, we measured less.">
+<Figure wide caption="opentide compared with an earlier opentide. Times are per query or per request. The 1 ms for hovering is an upper limit, we measured less.">
   <SpeedUps />
 </Figure>
 
@@ -121,26 +149,6 @@ Then came the suggestions. To propose `UserPrincipalName` for `UserPrincipalNme`
 After those changes and a few smaller ones, the same queries took 270 microseconds, just ahead of Microsoft's 287. We've widened that lead since.
 
 A fast average isn't enough, though. rowan saves memory by storing equal words once, and it finds them with a very fast, very predictable hash. Someone who knows the hash can write a query whose words all land in the same place. We built one of just under a megabyte, and it took two seconds to parse. We kept rowan's trees and wrote that one part ourselves, so that it can't be predicted and doesn't grow without limit. The same query now takes less than a tenth of a second.
-
-## Next to the vendors' own tools
-
-You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
-
-<Figure wide caption="Median per rule on one 4-core Linux machine, with opentide 1.4.1. 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files. Every pair has its own scale.">
-  <Race />
-</Figure>
-
-opentide was faster every time: 20 times in an editor and 23 times in a browser for KQL, and between 1.6 and 2 times in the other three.
-
-The biggest difference is where people write. In a browser, opentide checks a Sentinel query in one millisecond, and the JavaScript version of Microsoft's library needs 23. In an editor, Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) answers a keystroke after 12 milliseconds, and opentide after 0.6. After a start from zero, the first findings arrive in 11 milliseconds instead of 620.
-
-Those 12 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.8 times as fast as Microsoft's .NET library, in 23 MB of memory instead of 340.
-
-Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
-
-Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
-
-And you notice it with coding agents. An agent gets the same findings and the same fixes, from the same code, so it can correct a rule after every edit without waiting for anyone to point out the mistake. That is detection at machine speed. Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions, and that only works if the checks underneath are fast and right.
 
 ## Keeping it fast
 

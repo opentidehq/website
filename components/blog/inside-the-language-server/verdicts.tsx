@@ -2,7 +2,8 @@
 
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
-import { between, Control, usePlay, useDrawing } from './play';
+import { Controls } from '../figure';
+import { between, usePlay, useDrawing } from './play';
 import styles from './post.module.css';
 
 /** The night of 21 December 2026: queries judged by both, and how many got two answers. */
@@ -30,12 +31,14 @@ JUDGES.reduce((start, { count, differ }) => {
 }, 0);
 
 const LENGTH = 11;
+/** A language at a time. */
+const ENDS = JUDGES.map(({ count }, i) => (i === JUDGES.length - 1 ? LENGTH : 0.4 + ((STARTS[i] + count) / TOTAL) * (LENGTH - 1.4)));
 
 /** One square for each query that opentide and the vendor's own parser both judged. */
 export function Verdicts() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, LENGTH);
+  const play = usePlay(root, ENDS);
   const judged = Math.round(between(play.at, 0.4, LENGTH - 1) * TOTAL);
   const odd = ODD.filter((i) => i < judged).length;
   const now = play.done ? -1 : STARTS.findLastIndex((start) => start <= judged);
@@ -84,7 +87,7 @@ export function Verdicts() {
           </li>
         ))}
       </ul>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

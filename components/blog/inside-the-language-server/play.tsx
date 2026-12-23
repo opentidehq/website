@@ -1,35 +1,46 @@
 'use client';
 
 import { useEffect, useRef, useState, type RefObject } from 'react';
+import type { Playable } from '../figure';
 import { useCalm } from '../python-to-rust/stage';
-import styles from './post.module.css';
 
-export interface Play {
+export interface Play extends Playable {
   /** Seconds into the figure, up to its length. */
   at: number;
-  done: boolean;
-  playing: boolean;
-  toggle(): void;
 }
 
+const NEAR = 0.02;
+
 /**
- * Plays a figure of `length` seconds by itself, once, while a good part of `root` is on screen.
+ * Plays a figure by itself, once, while a good part of `root` is on screen. `ends` are the seconds
+ * at which each of its steps has been shown, the last one being the length of the figure.
  * The figure draws itself from `at` alone. With less motion asked for, it stands at its end.
  */
-export function usePlay(root: RefObject<HTMLElement | null>, length: number): Play {
+export function usePlay(root: RefObject<HTMLElement | null>, ends: number[]): Play {
+  const length = ends[ends.length - 1];
   const calm = useCalm();
   const [time, setTime] = useState(0);
-  const [again, setAgain] = useState(false);
+  const [moved, setMoved] = useState(false);
   const [paused, setPaused] = useState(false);
-  const [seen, setSeen] = useState(false);
-  const at = calm && !again ? length : time;
+  const [stop, setStop] = useState(length);
+  const [seen, setSeen] = useState<'no' | 'partly' | 'well'>('no');
+  const at = calm && !moved ? length : time;
   const done = at >= length;
-  const playing = seen && !paused && !done;
+  // Once the reader has used the controls, any part of the figure on screen will do.
+  const playing = (moved ? seen !== 'no' : seen === 'well') && !paused && at < stop;
 
   useEffect(() => {
     const element = root.current;
     if (!element) return;
-    const watch = new IntersectionObserver(([entry]) => setSeen(entry.isIntersecting), { threshold: 0.35 });
+    const watch = new IntersectionObserver(
+      (entries) => {
+        const { isIntersecting, intersectionRatio, intersectionRect } = entries[entries.length - 1];
+        // A figure taller than the screen never shows much of itself, but it can fill half the screen.
+        const well = intersectionRatio >= 0.35 || intersectionRect.height >= innerHeight / 2;
+        setSeen(!isIntersecting ? 'no' : well ? 'well' : 'partly');
+      },
+      { threshold: Array.from({ length: 21 }, (_, i) => i / 20) },
+    );
     watch.observe(element);
     return () => watch.disconnect();
   }, [root]);
@@ -40,29 +51,42 @@ export function usePlay(root: RefObject<HTMLElement | null>, length: number): Pl
     let frame = requestAnimationFrame(function tick(now) {
       const step = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      setTime((t) => Math.min(length, t + step));
+      setTime((t) => Math.min(stop, t + step));
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
-  }, [playing, length]);
+  }, [playing, stop]);
 
-  const toggle = () => {
-    if (done) {
-      setTime(0);
-      setAgain(true);
-      setPaused(false);
-    } else setPaused(!paused);
+  const jump = (to: number) => {
+    setTime(to);
+    setMoved(true);
+    setPaused(true);
   };
-  return { at, done, playing, toggle };
-}
-
-/** The one control of a figure. */
-export function Control({ play }: { play: Play }) {
-  return (
-    <button type="button" className={styles.button} onClick={play.toggle}>
-      {play.done ? 'Play again' : play.playing ? 'Pause' : 'Play'}
-    </button>
-  );
+  return {
+    at,
+    done,
+    playing,
+    step: Math.max(0, ends.findIndex((end) => at <= end + NEAR)),
+    steps: ends.length,
+    toggle() {
+      if (playing) return setPaused(true);
+      if (done) setTime(0);
+      setMoved(true);
+      setStop(length);
+      setPaused(false);
+    },
+    previous: () => jump(ends.findLast((end) => end < at - NEAR) ?? 0),
+    /** Finishes the step that is playing, or plays the next one and stops there. */
+    next() {
+      const end = ends.find((e) => e > at + NEAR);
+      if (end === undefined) return;
+      if (playing || calm) return jump(end);
+      setTime(at);
+      setMoved(true);
+      setStop(end);
+      setPaused(false);
+    },
+  };
 }
 
 export const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(high, n));

@@ -1,18 +1,20 @@
 'use client';
 
 import { useRef } from 'react';
-import { between, Control, usePlay } from './play';
+import { Controls } from '../figure';
+import { between, usePlay } from './play';
 import styles from './post.module.css';
 
 /** Where the big job, the key press and the suggestions are, in percent of the row. */
 const PRESS = 34;
 const OLD_END = 84;
 const NEW_GAP = 7;
+const ENDS = [4.8, 10];
 
 /** The same key press while the whole repository is being checked: at the back of the queue, then at the front. */
 export function Queue() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, 10);
+  const play = usePlay(root, ENDS);
   const old = between(play.at, 0.4, 4.4) * 94;
   const now = between(play.at, 5.2, 9.4) * 94;
   const width = (from: number, to: number, at: number) => `${Math.max(0, Math.min(at, to) - from)}%`;
@@ -45,7 +47,7 @@ export function Queue() {
           <s style={{ left: `${PRESS}%`, opacity: now >= PRESS ? 1 : 0 }}>Ctrl+Space</s>
         </div>
       </div>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

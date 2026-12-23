@@ -1,7 +1,8 @@
 'use client';
 
 import { useRef } from 'react';
-import { between, clamp, Control, usePlay } from './play';
+import { Controls } from '../figure';
+import { between, clamp, usePlay } from './play';
 import styles from './post.module.css';
 
 /** One keystroke in the demo rule, from the server's own trace and the client's clock, in ms. */
@@ -16,11 +17,13 @@ const END = 2.82;
 const SPAN = 3;
 const LENGTH = 9;
 const FRAME = 1000 / 60;
+/** Each stage, then the comparison with a frame. */
+const ENDS = [...STAGES.map(({ to }) => (to / END) * LENGTH), LENGTH + 2.4];
 
 /** One keystroke, about three thousand times slower than it happens. */
 export function Keystroke() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, LENGTH + 2.4);
+  const play = usePlay(root, ENDS);
   const ms = clamp(play.at / LENGTH) * END;
   const frame = between(play.at, LENGTH + 0.5, LENGTH + 1.7);
   return (
@@ -49,7 +52,7 @@ export function Keystroke() {
           <u style={{ width: `${(END / FRAME) * 100 * frame}%` }} />
         </i>
       </div>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

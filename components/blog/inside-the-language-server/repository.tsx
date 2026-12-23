@@ -2,7 +2,8 @@
 
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
-import { between, clamp, Control, usePlay, useDrawing } from './play';
+import { Controls } from '../figure';
+import { between, clamp, usePlay, useDrawing } from './play';
 import styles from './post.module.css';
 
 const COUNT = 5000;
@@ -12,13 +13,13 @@ const STEPS = [
   { from: 4, title: 'Type in one query', time: '17 ms a key', text: 'One object is checked again.' },
   { from: 10, title: 'Rename that rule', time: '0.37 s a key', text: 'Others may refer to it, so all are checked again.' },
 ];
-const LENGTH = 13.5;
+const ENDS = [3.9, 9.9, 13.5];
 
 /** 5,000 objects, one square each, and which of them opentide reads again. */
 export function Repository() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, LENGTH);
+  const play = usePlay(root, ENDS);
   const { at } = play;
 
   useDrawing(canvas, (g, width, height) => {
@@ -69,7 +70,7 @@ export function Repository() {
           </li>
         ))}
       </ol>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }

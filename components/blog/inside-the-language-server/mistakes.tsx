@@ -1,7 +1,8 @@
 'use client';
 
 import { Fragment, useRef } from 'react';
-import { Control, usePlay } from './play';
+import { Controls } from '../figure';
+import { usePlay } from './play';
 import styles from './post.module.css';
 
 /** Tones: key, string, function or keyword. */
@@ -44,10 +45,12 @@ const RULE: Line[] = [
   },
 ];
 
+const ENDS = [2.4, 4, 6.8, 8.4, 11];
+
 /** One real rule. First what a tool that reads the query can see, then the rest. */
 export function FiveMistakes() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, 11);
+  const play = usePlay(root, ENDS);
   const found = RULE.filter(({ finding }) => finding && play.at >= finding.at).length;
   const all = play.at >= 5.2;
   return (
@@ -81,7 +84,7 @@ export function FiveMistakes() {
           );
         })}
       </pre>
-      <Control play={play} />
+      <Controls player={play} />
     </div>
   );
 }
