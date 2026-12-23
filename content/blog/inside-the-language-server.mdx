@@ -1,6 +1,6 @@
 ---
 title: Five mistakes in one rule, found while you type
-description: opentide's language server reads the whole detection rule, the query inside it and the repository around it, and answers in about three milliseconds. How it works, how we made it fast, and how it compares with the tools the vendors make themselves.
+description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It answers in about three milliseconds, up to 20 times sooner than the vendors' own tools. This is how it's built.
 author: opentide
 date: 2026-12-23
 tags:
@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Counts, FiveMistakes, Keystroke, OneWalk, Queue, Race, Repository, Verdicts } from '@/components/blog/inside-the-language-server';
+import { Counts, FiveMistakes, Keystroke, OneWalk, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -26,15 +26,43 @@ Here is a short rule for Microsoft Sentinel. It should catch one address trying 
 
 A good KQL editor would underline two of them. The other three aren't in the query. The technique doesn't exist, the objective isn't in this repository, and a rule that runs every hour but looks back 30 minutes misses half of what happens.
 
-There are good language servers for single query languages. Microsoft has [one for Kusto](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode), VirusTotal has [one for YARA](https://virustotal.github.io/yara-x/blog/introducing-the-yara-language-server), and the community has built others, such as [one for Sigma](https://docs.rs/rsigma-lsp). There is also [an editor toolkit](https://marketplace.visualstudio.com/items?itemName=noodlemctwoodle.sentinelcodeguard) for Sentinel rules. What we couldn't find, when we looked this December, is one that reads the whole rule on many platforms: the YAML, the query inside it in that platform's own language, and every other object it refers to. Detection as code has borrowed git, reviews and pipelines from software engineering. This is the part it was still missing.
+## One file, every vendor's language
+
+Tools like this do exist for single languages. Microsoft has [one for Kusto](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode), VirusTotal has [one for YARA](https://virustotal.github.io/yara-x/blog/introducing-the-yara-language-server), and the open source [rsigma](https://timescale.github.io/rsigma/) has one for Sigma. There is also [an editor toolkit](https://marketplace.visualstudio.com/items?itemName=noodlemctwoodle.sentinelcodeguard) for Sentinel rules. Each of them stays with its own language or platform.
+
+But most teams don't have one platform, and in detection as code the query isn't a file of its own. It is a few lines in the middle of a YAML file. To help there, a tool has to read the YAML, know which platform each block belongs to, check each query in its own language, and still put every underline in the right place in the file.
+
+<Figure wide caption="One rule for six platforms, with one typo in each query. All six findings are real, from opentide 1.4.1, and they arrive together, about four milliseconds after a keystroke. The queries are shortened to fit.">
+  <SixLanguages />
+</Figure>
+
+We looked for an earlier project that does this and found none. As far as we know, opentide has the first open source language server that works across vendors, on the queries inside detection-as-code YAML. Detection as code took git, reviews and pipelines from software engineering. This part had been missing from the start.
 
 It also has to agree with the pipeline. The findings in your editor come from the same code as `opentide validate`, so what is clean while you type is clean when you push. That code runs inside the VS Code extension, as a program for other editors, and in a browser tab, like the editor on [our home page](https://opentide.org/).
 
+## Built on the best of Rust
+
+Rust's own language server, rust-analyzer, is one of the best there is, and parts of it are available as libraries. We build on those, and on the ones around them:
+
+<Figure wide caption="The path of one small query, simplified. The parts we wrote ourselves are the grammar and the walk.">
+  <Stack />
+</Figure>
+
+- **[logos](https://github.com/maciejhirsz/logos)** cuts the text into words, in almost every language. It turns a list of patterns into one state machine while opentide is being compiled, so there is nothing left to prepare when it runs.
+- **[rowan](https://github.com/rust-analyzer/rowan)**, from rust-analyzer, holds the syntax tree. It keeps everything, down to the last space and comment, so a finding always knows its exact place.
+- **[ungrammar](https://github.com/rust-analyzer/ungrammar)**, also from rust-analyzer, describes the shape of each language's tree. From that description we generate Rust types, and a check that looks for a part the language doesn't have won't even compile.
+- **lsp-server** is the piece rust-analyzer uses to talk to editors.
+- **[YARA-X](https://github.com/VirusTotal/yara-x)** gives us VirusTotal's own YARA parser, which happens to be built on logos and rowan as well.
+
+Between them sits a small toolkit of our own that all our parsers share. It never gives up on a broken line, because half a query is what you have most of the time while you type. It also limits how deep a query can nest and how long a parser can go without moving forward, so that a strange input can't hang it or overflow its stack.
+
+We didn't start here. The first version used tree-sitter, which many editors use. We tried the new way on Kibana's query language first. Parsing took half the time, and a filter with 2,000 conditions went from 10.9 to 2 milliseconds. So we moved every language.
+
+All of this pays off with every language we add. It gets exact positions, typed trees and safe limits from the parts it's built with, and it has to pass the same fuzzing, speed checks and vendor comparisons as the others before it ships. We want opentide to be the reference for analysing detection languages, by construction.
+
 ## One walk through the query
 
-Every query language in opentide has a parser written by hand, except YARA, where we use VirusTotal's own. The parser turns the text into a tree that keeps everything, down to the last space and comment. It never gives up either. Half a query is what you have most of the time while you type, so a broken line still gives a tree, and the rest of the query still gets checked.
-
-Then opentide walks through that tree once. On the way it keeps track of which columns exist at this point, and that one walk gives both the colours and the mistakes, each with its fix when there is one.
+Once there is a tree, opentide walks through it once. On the way it keeps track of which columns exist at this point, and that one walk gives both the colours and the mistakes, each with its fix when there is one.
 
 <Figure wide caption="The syntax tree of a small query, simplified. The columns in scope change at every step of a longer one: after a summarize, only what it produced is left.">
   <OneWalk />
@@ -76,7 +104,13 @@ Now the big job looks up every few milliseconds to see if you have asked for som
 
 ## Where the time went
 
-None of this started out fast. In November, checking an average Sentinel query took 927 microseconds, more than three times as long as Microsoft's own library. The parser wasn't the problem. We counted every instruction on short queries, and most of the time went into things we did over and over:
+None of this started out fast. These are six of the improvements we made on the way, each measured before and after on the same machine.
+
+<Figure wide caption="Times are per query or per request. The 1 ms for hovering is an upper limit, we measured less.">
+  <SpeedUps />
+</Figure>
+
+The Sentinel query is the one that taught us the most. In November, checking an average Sentinel query took 927 microseconds, more than three times as long as Microsoft's own library. The parser wasn't the problem. We counted every instruction on short queries, and most of the time went into things we did over and over:
 
 - 29% was copying lists of columns from one step of the query to the next. Now the steps share one list, and only a step that changes it makes a copy.
 - 25% was looking through all 27,000 columns of the catalog to colour a handful of names. Now it looks up only the names in your query.
@@ -84,9 +118,9 @@ None of this started out fast. In November, checking an average Sentinel query t
 
 Then came the suggestions. To propose `UserPrincipalName` for `UserPrincipalNme`, you measure how many letters apart two words are, and that is slow when there are a thousand candidates. But you can count the letters first. If two words don't even have enough letters in common, no order of them will bring the words close, and most candidates drop out right there. The result is the same, only sooner.
 
-After those changes and a few smaller ones, the same queries took 189 microseconds.
+After those changes and a few smaller ones, the same queries took 270 microseconds, just ahead of Microsoft's 287. We've widened that lead since.
 
-A fast average isn't enough, though. The parser saves memory by storing equal words once, and the library we used for that relied on a very fast, very predictable hash. Someone who knows the hash can write a query whose words all land in the same place. We built one of just under a megabyte, and it took two seconds to parse. We replaced that part with our own, which can't be predicted and doesn't grow without limit. The same query now takes less than a tenth of a second.
+A fast average isn't enough, though. rowan saves memory by storing equal words once, and it finds them with a very fast, very predictable hash. Someone who knows the hash can write a query whose words all land in the same place. We built one of just under a megabyte, and it took two seconds to parse. We kept rowan's trees and wrote that one part ourselves, so that it can't be predicted and doesn't grow without limit. The same query now takes less than a tenth of a second.
 
 ## Next to the vendors' own tools
 
@@ -95,6 +129,8 @@ You would expect the company behind a language to have the fastest tools for it.
 <Figure wide caption="Median per rule on one 4-core Linux machine, with opentide 1.4.1. 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files. Every pair has its own scale.">
   <Race />
 </Figure>
+
+opentide was faster every time: 20 times in an editor and 23 times in a browser for KQL, and between 1.6 and 2 times in the other three.
 
 The biggest difference is where people write. In a browser, opentide checks a Sentinel query in one millisecond, and the JavaScript version of Microsoft's library needs 23. In an editor, Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) answers a keystroke after 12 milliseconds, and opentide after 0.6. After a start from zero, the first findings arrive in 11 milliseconds instead of 620.
 

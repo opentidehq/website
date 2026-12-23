@@ -4,5 +4,8 @@ export { FiveMistakes } from './mistakes';
 export { Queue } from './queue';
 export { Race } from './race';
 export { Repository } from './repository';
+export { SixLanguages } from './six';
+export { SpeedUps } from './speedups';
+export { Stack } from './stack';
 export { Verdicts } from './verdicts';
 export { OneWalk } from './walk';
