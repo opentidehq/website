@@ -1,0 +1,137 @@
+---
+title: Five mistakes in one rule, found while you type
+description: opentide's language server reads the whole detection rule, the query inside it and the repository around it, and answers in about three milliseconds. How it works, how we made it fast, and how it compares with the tools the vendors make themselves.
+author: opentide
+date: 2026-12-23
+tags:
+  - engineering
+  - language server
+---
+
+import { Counts, FiveMistakes, Keystroke, OneWalk, Queue, Race, Repository, Verdicts } from '@/components/blog/inside-the-language-server';
+
+Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
+
+Detection engineers mostly write their rules without one. A rule is a query in one language, inside a YAML file, tied to a technique, an objective and a platform with limits of its own. A mistake in any of those shows up in the pipeline if you're lucky, and as a rule that never fires if you're not.
+
+opentide has a language server for all of it. This is how it works.
+
+## A rule is more than its query
+
+Here is a short rule for Microsoft Sentinel. It should catch one address trying many accounts. It has five mistakes.
+
+<Figure wide caption="Real findings from opentide 1.4.1, shortened to fit. An editor for the query language alone can see the two inside the query.">
+  <FiveMistakes />
+</Figure>
+
+A good KQL editor would underline two of them. The other three aren't in the query. The technique doesn't exist, the objective isn't in this repository, and a rule that runs every hour but looks back 30 minutes misses half of what happens.
+
+There are good language servers for single query languages. Microsoft has [one for Kusto](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode), VirusTotal has [one for YARA](https://virustotal.github.io/yara-x/blog/introducing-the-yara-language-server), and the community has built others, such as [one for Sigma](https://docs.rs/rsigma-lsp). There is also [an editor toolkit](https://marketplace.visualstudio.com/items?itemName=noodlemctwoodle.sentinelcodeguard) for Sentinel rules. What we couldn't find, when we looked this December, is one that reads the whole rule on many platforms: the YAML, the query inside it in that platform's own language, and every other object it refers to. Detection as code has borrowed git, reviews and pipelines from software engineering. This is the part it was still missing.
+
+It also has to agree with the pipeline. The findings in your editor come from the same code as `opentide validate`, so what is clean while you type is clean when you push. That code runs inside the VS Code extension, as a program for other editors, and in a browser tab, like the editor on [our home page](https://opentide.org/).
+
+## One walk through the query
+
+Every query language in opentide has a parser written by hand, except YARA, where we use VirusTotal's own. The parser turns the text into a tree that keeps everything, down to the last space and comment. It never gives up either. Half a query is what you have most of the time while you type, so a broken line still gives a tree, and the rest of the query still gets checked.
+
+Then opentide walks through that tree once. On the way it keeps track of which columns exist at this point, and that one walk gives both the colours and the mistakes, each with its fix when there is one.
+
+<Figure wide caption="The syntax tree of a small query, simplified. The columns in scope change at every step of a longer one: after a summarize, only what it produced is left.">
+  <OneWalk />
+</Figure>
+
+This is why opentide can tell you that `Acounts` doesn't exist *after* the `summarize`, and that you probably meant `Accounts`. It isn't comparing words with a list. It knows what each step of the query leaves for the next one.
+
+## What happens in three milliseconds
+
+This is the rule from above, and one key pressed inside its query.
+
+<Figure wide caption="Measured with the released 1.4.1 on Linux. The times are from the server's own trace and from the editor's side of the connection.">
+  <Keystroke />
+</Figure>
+
+The suggestions come first on purpose, because you're waiting for them. Colours and mistakes can follow a moment later.
+
+If you type faster than that, the keys pile up. A thread does nothing but read what the editor sends, and the server takes everything that has arrived in one go. Twenty waiting keystrokes cost one check, not twenty. Questions about a version of the text that no longer exists are turned down instead of answered.
+
+One small function is easy to overlook and dangerous to get wrong: the one that applies your edit to the server's copy of the file. Editors count positions in UTF-16 units and Rust stores text as UTF-8, so a single emoji in a comment is enough to put them out of step. From then on, every underline would be in the wrong place. For this function we didn't stop at tests. We proved, with [Verus](https://github.com/verus-lang/verus), that the server's copy is always what the edits describe, for every text and every position.
+
+## One rule out of five thousand
+
+A rule is never alone. It refers to an objective, the objective to a threat, and an id may only be used once. Checking all of that again at every key would be correct, and far too slow. So opentide remembers what it found for each object, and works out what your edit can change.
+
+<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down, the times are measured.">
+  <Repository />
+</Figure>
+
+Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files, and then everything is checked again. That takes about a third of a second with 5,000 objects. It's the slow case, and we would like it to be faster.
+
+Then there is the question of who goes first. VS Code regularly asks for the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
+
+<Figure wide caption="Not to scale. The first row was measured in VS Code with 1,200 objects, the second with 5,000 objects and a script that sends what VS Code sends.">
+  <Queue />
+</Figure>
+
+Now the big job looks up every few milliseconds to see if you have asked for something. If you have, it lets you go first and carries on afterwards. It only does so for a second, so that someone who never stops typing still gets their findings.
+
+## Where the time went
+
+None of this started out fast. In November, checking an average Sentinel query took 927 microseconds, more than three times as long as Microsoft's own library. The parser wasn't the problem. We counted every instruction on short queries, and most of the time went into things we did over and over:
+
+- 29% was copying lists of columns from one step of the query to the next. Now the steps share one list, and only a step that changes it makes a copy.
+- 25% was looking through all 27,000 columns of the catalog to colour a handful of names. Now it looks up only the names in your query.
+- 19% was building the description of the same table again for every query. Now it is built once.
+
+Then came the suggestions. To propose `UserPrincipalName` for `UserPrincipalNme`, you measure how many letters apart two words are, and that is slow when there are a thousand candidates. But you can count the letters first. If two words don't even have enough letters in common, no order of them will bring the words close, and most candidates drop out right there. The result is the same, only sooner.
+
+After those changes and a few smaller ones, the same queries took 189 microseconds.
+
+A fast average isn't enough, though. The parser saves memory by storing equal words once, and the library we used for that relied on a very fast, very predictable hash. Someone who knows the hash can write a query whose words all land in the same place. We built one of just under a megabyte, and it took two seconds to parse. We replaced that part with our own, which can't be predicted and doesn't grow without limit. The same query now takes less than a tenth of a second.
+
+## Next to the vendors' own tools
+
+You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
+
+<Figure wide caption="Median per rule on one 4-core Linux machine, with opentide 1.4.1. 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files. Every pair has its own scale.">
+  <Race />
+</Figure>
+
+The biggest difference is where people write. In a browser, opentide checks a Sentinel query in one millisecond, and the JavaScript version of Microsoft's library needs 23. In an editor, Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) answers a keystroke after 12 milliseconds, and opentide after 0.6. After a start from zero, the first findings arrive in 11 milliseconds instead of 620.
+
+Those 12 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.8 times as fast as Microsoft's .NET library, in 23 MB of memory instead of 340.
+
+Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
+
+Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, in a browser tab on an old laptop, or for a coding agent that checks its work after every edit.
+
+## Keeping it fast
+
+Speed is easy to lose, a little at a time. A timer won't catch it, because the shared machines that run our tests vary more than the slowdowns we're looking for. So we count instead. When a pull request changes how queries are read, a tool counts the processor instructions it takes to check a fixed set of queries in each language. If a count rises by more than 1 percent, the check goes red.
+
+It goes red when a count drops, too. The new, lower count has to be recorded, or the next change could use up the gain without anyone noticing. We have updated those records 81 times since 25 November.
+
+<Figure wide caption="Processor instructions for one full check of the same public rules, compared with 25 November. One line for each of twelve languages.">
+  <Counts />
+</Figure>
+
+Most of the lines are flat, and that is what we want to see. opentide learned a lot in those four weeks, and no language got more than 5 percent slower. Exabeam lost a third of its work in one step, when its checks moved to the single walk that the other languages already had.
+
+Every night, a second set of measurements runs with real files and a real clock: the first findings, a keystroke with 500 and with 5,000 rules, and the longest wait for suggestions while the whole repository is being checked. On the night of 21 December that wait was 2 milliseconds.
+
+The same night, twenty fuzzers fed the languages and the server 12.6 million broken inputs. Most of them look for crashes. The one we like best looks for lies. It opens a repository and makes a random series of edits, renames and deletions, then starts a second server that only sees the final files. If the two disagree about a single finding, something was remembered that should have been forgotten. For a server that is fast because it remembers, that's the mistake to be afraid of.
+
+## Fast, and right
+
+A quick wrong answer is worse than none. If your editor underlines a query that works, you'll learn to ignore it. So every night opentide and the vendors' own parsers judge the same queries, and we compare.
+
+<Figure wide caption="The night of 21 December 2026. One square for each query, grouped by language. Yellow ones got two different answers. Where they sit within a language has no meaning.">
+  <Verdicts />
+</Figure>
+
+Of 10,975 queries, 50 got two answers. We know those cases, and some are on purpose. Lucene accepts a fuzzy search like `~0.7`, for example, but Elasticsearch refuses it, so opentide does too. A new difference fails the run, and so does an old one that has gone away without being taken off the list.
+
+This has limits. CrowdStrike doesn't publish a parser for its query language, so there we depend on the documentation, public rules and what people report to us. If opentide underlines something that works on your platform, [tell us](https://github.com/opentidehq/opentide/issues). It will be one more square.
+
+## Try it
+
+Install the [opentide extension](https://marketplace.visualstudio.com/items?itemName=opentide.opentide-vscode) in VS Code and open a folder with your rules. For any other editor that speaks the protocol, the same server starts with `opentide lsp start`. Then misspell a column.

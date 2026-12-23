@@ -1,0 +1,480 @@
+/* The figures of the post on the language server. Blue panels for data, black for code. */
+.cover {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #001489;
+}
+.panel,
+.code {
+  --sky: #aebcff;
+  --sun: #ffcc00;
+  --red: #ff6b5e;
+  --soft: rgb(255 255 255 / 0.8);
+  --rule: rgb(255 255 255 / 0.3);
+  --mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  padding: clamp(18px, 3vw, 32px);
+  border-radius: 12px;
+  background: #001489;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.code {
+  background: #0a0a0b;
+}
+.panel p,
+.code p,
+.code pre {
+  margin: 0;
+  max-width: none;
+}
+.panel ul,
+.panel ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* The prose around a figure spaces lists too, with rules of a higher specificity. */
+.panel li,
+.panel li > *,
+.code ol,
+.code li {
+  margin-block: 0 !important;
+  padding: 0;
+}
+.panel li::before {
+  content: none;
+}
+.panel i,
+.code i,
+.code em,
+.panel u,
+.panel s {
+  font-style: normal;
+  text-decoration: none;
+}
+.panel strong {
+  color: #fff;
+  font-weight: 620;
+}
+.panel strong[data-sun] {
+  color: var(--sun);
+}
+
+.panel .button,
+.code .button {
+  display: block;
+  margin: 22px 0 0 auto;
+  min-width: 116px;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #fff;
+  color: #001489;
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.panel .button:hover,
+.code .button:hover {
+  background: var(--sun);
+}
+.button:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  align-items: baseline;
+}
+.big {
+  font-size: clamp(46px, 6.4vw, 76px);
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  font-variant-numeric: tabular-nums;
+}
+.big small {
+  font-size: 0.45em;
+  letter-spacing: -0.02em;
+}
+.verdict {
+  flex: 1 1 13em;
+  color: var(--soft);
+  font-size: 18px;
+}
+
+/* ---- the rule with five mistakes ---- */
+.code pre.rule {
+  margin-top: 20px;
+  overflow-x: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e4e7ee;
+  font: 500 14.5px/1.7 var(--mono);
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+.rule > span,
+.rule > em {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+}
+.rule > span {
+  transition: background 0.3s;
+}
+.rule > span[data-bad] {
+  background: rgb(255 107 94 / 0.17);
+}
+.rule [data-tone='k'] {
+  color: #79d0ff;
+}
+.rule [data-tone='s'] {
+  color: #a8e06c;
+}
+.rule [data-tone='f'] {
+  color: #d9a5ff;
+}
+.rule [data-bad] [data-tone='x'],
+.query [data-under] {
+  text-decoration: underline wavy #ff7d7d 1.5px;
+  text-underline-offset: 4px;
+}
+/* A finding keeps its place before it appears, so that nothing below moves. */
+.rule > em {
+  padding-left: 1.6em;
+  color: #ff9a8f;
+  font-family: var(--font-geist), 'Geist Variable', sans-serif;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s;
+}
+.rule > em[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.rule > em b {
+  color: #5ee08a;
+  font-weight: 600;
+}
+
+/* ---- one walk ---- */
+.code .query {
+  color: #e4e7ee;
+  font: 500 clamp(13.5px, 2.1vw, 21px) / 1.7 var(--mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.query span {
+  color: #939aa8;
+}
+.query i {
+  transition: color 0.3s;
+}
+.tree {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+}
+.tree text {
+  font: 500 16px var(--mono);
+}
+.tree rect,
+.tree path {
+  transition:
+    fill 0.3s,
+    stroke 0.3s;
+}
+/* On a phone the tree is an outline: drawn as a picture its words would be too small to read. */
+.code .outline {
+  display: none;
+  padding-top: 14px;
+  list-style: none;
+}
+.code .outline li {
+  width: max-content;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: #1b1d22;
+  color: #8a8f9b;
+  font: 500 14.5px/1.5 var(--mono);
+}
+.outline li::before {
+  content: none;
+}
+.code .outline [data-bad] {
+  background: #4a1c20;
+}
+.code .outline [data-now] {
+  background: var(--sun);
+  color: #0a0a0b !important;
+}
+.code .note {
+  min-height: 2.8em;
+  margin-top: 14px;
+  color: #fff;
+  font-size: 18px;
+}
+
+/* ---- one keystroke ---- */
+.panel .stages {
+  margin-top: 22px;
+}
+.stages {
+  display: grid;
+  gap: 16px;
+}
+.stages li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 16px;
+  color: var(--soft);
+}
+.stages li[data-on] {
+  color: #fff;
+}
+.stages b {
+  min-height: 1.4em;
+  font-weight: 620;
+  font-variant-numeric: tabular-nums;
+}
+.stages i,
+.frame i {
+  position: relative;
+  display: block;
+  grid-column: 1 / -1;
+  height: 14px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.13);
+  overflow: hidden;
+}
+.stages u,
+.frame u {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: var(--sky);
+}
+.stages u[data-first],
+.frame u {
+  background: var(--sun);
+}
+.frame {
+  margin-top: 28px;
+  transition: opacity 0.4s;
+}
+.frame i {
+  height: 26px;
+  margin-top: 8px;
+}
+
+/* ---- the queue ---- */
+.lane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 18px;
+  align-items: baseline;
+}
+.lane + .lane {
+  margin-top: 30px;
+}
+.lane p {
+  color: var(--soft);
+}
+.lane p b {
+  display: block;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 640;
+}
+.lane .result {
+  color: var(--sun);
+  font-size: clamp(20px, 2.6vw, 28px);
+  font-weight: 620;
+  letter-spacing: -0.03em;
+  transition: opacity 0.3s;
+}
+.rail {
+  position: relative;
+  grid-column: 1 / -1;
+  height: 84px;
+  margin-top: 6px;
+}
+.rail i,
+.rail u {
+  position: absolute;
+  top: 0;
+  height: 46px;
+  border-radius: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.rail i {
+  background: #5169e0;
+  line-height: 46px;
+  text-indent: 12px;
+}
+.rail u {
+  background: var(--sun);
+}
+.rail s {
+  position: absolute;
+  top: 0;
+  height: 82px;
+  padding: 56px 0 0 8px;
+  border-left: 2px solid #fff;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+/* ---- the repository and the verdicts ---- */
+.field {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 34vw, 400px);
+}
+.head + .field {
+  margin-top: 20px;
+}
+.panel .steps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 24px;
+  margin-top: 24px;
+}
+.panel .steps li {
+  padding-top: 12px;
+  border-top: 2px solid var(--sun);
+  color: var(--soft);
+  transition: opacity 0.5s;
+}
+.steps li > * {
+  display: block;
+}
+.panel .steps li > strong {
+  padding: 2px 0;
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.panel .steps [data-later] {
+  opacity: 0;
+}
+.panel .judges {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin-top: 24px;
+}
+.judges li {
+  color: var(--soft);
+  font-size: 15px;
+  opacity: 0.45;
+  transition: opacity 0.4s;
+}
+.judges li[data-on] {
+  opacity: 1;
+}
+.judges li > * {
+  display: block;
+}
+.judges b {
+  color: #fff;
+  font-size: 17px;
+  font-weight: 640;
+}
+
+/* ---- the races ---- */
+.race {
+  display: grid;
+  gap: 22px;
+}
+.panel .race li > p {
+  padding-bottom: 6px;
+  font-weight: 600;
+}
+.race li > div {
+  display: grid;
+  grid-template-columns: 15em minmax(0, 1fr) 5.4em;
+  gap: 14px;
+  align-items: center;
+  min-height: 28px;
+  color: var(--soft);
+}
+.race [data-ours] {
+  color: var(--sun);
+  font-weight: 600;
+}
+.race i {
+  position: relative;
+  height: 16px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.1);
+  overflow: hidden;
+}
+.race u {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--sky);
+}
+.race [data-ours] u {
+  background: var(--sun);
+}
+.race b {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.chart {
+  display: block;
+  width: 100%;
+  height: clamp(300px, 36vw, 420px);
+}
+
+@media (max-width: 640px) {
+  .panel .steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel .judges {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .code pre.rule {
+    font-size: 13px;
+  }
+  .rule > em {
+    width: auto;
+    padding-left: 0.6em;
+    white-space: normal;
+  }
+  .code .tree {
+    display: none;
+  }
+  .code .outline {
+    display: grid;
+    gap: 5px;
+  }
+  .panel .race li > div {
+    grid-template-columns: minmax(0, 1fr) 5.2em;
+    gap: 2px 12px;
+    padding-top: 8px;
+  }
+  .race li > div > span {
+    grid-column: 1 / -1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel *,
+  .code * {
+    transition: none !important;
+  }
+}
