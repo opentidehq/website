@@ -1,6 +1,6 @@
 export const appName = 'opentide';
 export const appDescription =
-  'Agentic detection engineering, open source. Your coding agent writes, checks and deploys the detection rules, and you review them like any other code.';
+  'Agentic detection engineering at machine speed, open source. Your coding agent writes and checks the detection rules, you approve the merge, and your pipeline deploys them.';
 export const docsRoute = '/docs';
 export const docsImageRoute = '/og/docs';
 export const blogImageRoute = '/og/blog';
