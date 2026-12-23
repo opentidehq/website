@@ -1,6 +1,6 @@
 ---
 title: How we rewrote opentide in Rust in 18 days
-description: 816 pull requests, up to 41 of them open at once, most of them written by coding agents. Why we left Python, how we worked, what broke, and what we're still fixing.
+description: 816 pull requests, up to 41 of them open at once, most of them written by coding agents. Why we left Python, how we worked, what broke, and what got better.
 author: opentide
 date: 2026-12-22
 tags:
@@ -11,7 +11,7 @@ import { CiDays, CoinMiner, EighteenDays, Fleet, Gone, Judge, OneClock, Race, Tw
 
 When you run `opentide validate` today, all the work happens in Rust. On 7 November 2026, opentide was about 90,000 lines of Python. On 25 November we released 1.0.0, and the Python that did that work was gone. It took 816 pull requests, and 237 of them were fixes.
 
-Coding agents wrote most of it. This is why we moved, how we worked with that many agents, what broke, and what we're still fixing.
+Coding agents wrote most of it. This is why we moved, how we worked with that many agents, what broke, what got better, and what we're still fixing.
 
 ## Why we left Python
 
@@ -31,7 +31,9 @@ Nearly one fault in four got two different answers, or none. You could fix every
 
 **It couldn't go where our users are.** Our VS Code extension had to carry a whole Python with it: eight different downloads, over 50 MB each. In a browser, that half of opentide couldn't run at all.
 
-So we planned one core in Rust, with the command line, the editor, the browser and the SDKs all built from it.
+So we planned one core, with the command line, the editor, the browser and the SDKs all built from it.
+
+We chose Rust for its speed, and because of who writes our code. We think Rust is the best language you can give a coding agent today. The compiler refuses code that mixes up types, forgets a case or uses a value that might not be there, and it says where and why. An agent reads that, fixes it and tries again, long before a person looks at the change.
 
 ## One agent, one pull request
 
@@ -67,12 +69,12 @@ Half of the pull requests opened on 14 November were merged within half an hour.
 
 The best example is the query languages. We had 11 parsers to replace, so we wrote 11 issues, on the evening of 14 November. By the morning of the 17th, all 11 ran on new parsers and the old library was deleted.
 
-The single reviewer still earned its place. It found a valid, very long YARA-L rule that crashed the analyser, and an ES|QL query that would have taken 48 seconds to check. Both were fixed before they were merged.
+One reviewer was still enough to catch serious bugs. It found a valid, very long YARA-L rule that crashed the analyser, and an ES|QL query that would have taken 48 seconds to check. Both were fixed before they were merged.
 
 ### What running that many agents teaches you
 
 - **They fight over shared files.** Nearly every pull request added a line to the changelog, so each merge put the others in conflict. Now each change brings its own small file, and they're put together at release time.
-- **They need separate build folders.** When two agents shared one, Cargo could run one agent's tests against the other's code, and say nothing.
+- **They need separate build folders.** When two agents shared one, Cargo could run one agent's tests against the other's code without any warning.
 - **They stop.** Twice in four days, our usage limit made us stop everything. The first time is the block of long lines on the 15th, in the chart above. Because the plan, the open work and the next step were written down in an issue, the agents could pick up where they had stopped.
 
 ## Python as the safety net
@@ -89,7 +91,7 @@ Some differences took real thought. Here are four of them, and you're the review
   <Judge />
 </Figure>
 
-The last case taught us the most. A judge only knows what it knows. If Python was wrong and Rust copied it faithfully, everything matched.
+The last case is the one we remember. If Python was wrong and Rust copied it faithfully, everything matched.
 
 ## Eighteen days
 
@@ -99,7 +101,9 @@ Each dot is one pull request. Drag the slider to walk through the days, and poin
   <EighteenDays />
 </Figure>
 
-On 13 November, [one pull request](https://github.com/opentidehq/opentide/pull/1020) took the Python in the package from 93,630 lines to 1,987. Four days later we retired the judge as well, and [deleted its recordings](https://github.com/opentidehq/opentide/issues/1142): more than 800,000 lines. Rust now has its own tests, and nothing in opentide asks what Python would have done.
+On 13 November, [one pull request](https://github.com/opentidehq/opentide/pull/1020) took the Python in the package from 93,630 lines to 1,987. It also deleted nearly 4,800 Python tests, nine out of every ten we had. Many of them checked basic things: that a field was there, that a value had the right type, that a missing one was handled. The Rust compiler checks those everywhere, on every build. And with all those tests passing, the Python version had still broken in just those ways.
+
+So the tests we write in Rust are about what opentide does. There are more than 17,000 of them now. Four days after the Python code went, we retired the judge as well, and [deleted its recordings](https://github.com/opentidehq/opentide/issues/1142): more than 800,000 lines. Nothing in opentide asks what Python would have done any more.
 
 ## What went wrong
 
@@ -121,7 +125,7 @@ The rule became: use a good Rust library, and write down what changes. Even so, 
 
 Seven Python releases came out while we were replacing Python. They brought Graylog, Exabeam, Bitdefender and Google SecOps, so we had to catch up with ourselves.
 
-One of those merges quietly dropped two speed-ups, and `lint` became about three times slower. Every answer was still right, so no comparison could notice. [The benchmark did](https://github.com/opentidehq/opentide/pull/1173).
+One of those merges dropped two speed-ups, and `lint` became about three times slower. Every answer was still right, so no comparison could notice. [The benchmark did](https://github.com/opentidehq/opentide/pull/1173).
 
 ### Our own content looked like malware
 
@@ -143,6 +147,8 @@ With 41 pull requests open, a slow check is what everyone waits for. Ours broke 
 
 What we do now is simple. A pull request runs only what it can break. Anything that searches for unknown problems runs at night, and files an issue when it finds one.
 
+That took us back to about where we were with Python. Since 12 December, half the runs finish within 12 minutes. In Python it was 11, for a project less than a sixth of the size. We'd still like it shorter where we can, and ten minutes is the goal.
+
 We also tried things that didn't work. Cranelift, which can compile Rust faster, made [our tests run six times slower](https://github.com/opentidehq/opentide/issues/1141), and 113 of them failed.
 
 ## What you get
@@ -157,15 +163,23 @@ The same work, in a fraction of the time. Pick a command and watch both versions
 
 `validate` also needs about a third of the memory, 68 MiB instead of 189.
 
-### Bugs that can't come back
+Some of that comes from the libraries Rust has for this kind of work. Tokio lets us deploy to several tenants at once and stop cleanly halfway. Our query parsers are built on rowan, which rust-analyzer uses too, and YARA rules are read by VirusTotal's own parser. You can do most of this in Python, but for fast, low-level work we've found the Rust versions much more solid.
 
-We went back through the 120 bugs filed against opentide before the rewrite. At least 17 were Python itself giving way: a raw exception where you expected an answer, or a package missing underneath.
+### Fewer bugs, in a much bigger project
+
+In its Python days, opentide had 120 bugs filed against 89,000 lines of code. That's 13.5 for every 10,000 lines. Since 1.0 we've filed 272, against 589,000 lines, which is 4.6. So for the same amount of code we now find about a third of the bugs, while we add code ten times faster. If you count only the lines added in each period, it goes from 20 to 9.
+
+Lines aren't a perfect measure. Rust needs more of them to do the same job, which makes the number look better. On the other hand, we search for bugs much harder than we used to: 95 of the 272 came out of our own fuzzing. We think the drop comes from two things together, a compiler that turns away whole kinds of mistakes and coding agents that are now good enough to act on what it tells them.
+
+At least 17 of the 120 were Python itself giving way: a raw exception where you expected an answer, or a package missing underneath.
 
 <Figure caption="Shortened from the bug reports, and from the same situation on 1.4.1, which we ran for this post. Python's versions were fixed one by one at the time." wide>
   <Gone />
 </Figure>
 
-We had fixed each of them in Python. What changed is that these kinds of bug have nowhere to live. Nothing is loaded at the last moment, because opentide now installs no other package. And a value that might be missing has to be handled before the code compiles.
+We fixed those one by one at the time. Rust rules most of them out from the start: opentide now installs no other package, and a value that might be missing has to be handled before the code compiles.
+
+This matters more as opentide grows. With almost 600,000 lines of code, and as many again of tests, no person and no agent can hold all of it in mind, so we need ways to know it's sound that don't depend on anyone remembering. Rust is one of them, next to review, fuzzing and mutation testing. It also gave us Verus, which [proves that Rust code does what we say it does](https://github.com/opentidehq/opentide/blob/development/docs/internal/proofs.md) for every possible input, and not only the ones we tried. We've used it to prove, for example, that our code for splitting a Splunk query into words can't crash, whatever the query.
 
 ### One opentide, everywhere
 
@@ -173,11 +187,9 @@ Your terminal, your editor, your pipeline and your agent now get their answers f
 
 ## What is still hard
 
-**Our CI is over budget.** We want ten minutes for a pull request. On 22 December, half of them took more than 13.
-
 **The night is red.** On 22 December, the nightly run had failed ten nights in a row. It does its job, which is to find things before you do, but a run that is always red is easy to stop reading. We're working through the causes one by one.
 
-**Rust doesn't stop you from being wrong.** Since 1.0 we've filed 268 bugs and closed all but 12. Rust can still crash too: in 1.0.0, a query as short as `T | summarize a = arg_max()` was enough to [stop the KQL checks](https://github.com/opentidehq/opentide/issues/2272). We now throw broken queries at it every night, and 95 of the 268 bugs came out of that work.
+**Rust doesn't stop you from being wrong.** Of the 272 bugs since 1.0, 11 are still open. Code that compiles can still do the wrong thing, and it can still crash: in 1.0.0, a query as short as `T | summarize a = arg_max()` was enough to [stop the KQL checks](https://github.com/opentidehq/opentide/issues/2272). We now throw broken queries at it every night.
 
 **Agents write tests that prove nothing.** A test can run a line without noticing what it does. We change the code on purpose and see if a test fails, and by 8 December [771 such changes](https://github.com/opentidehq/opentide/blob/development/docs/internal/test-strength.md) had gone unnoticed. Now every one becomes an issue.
 
