@@ -26,7 +26,7 @@ The rule below looks for an account that copies an unusual number of files. It c
   <Runaway />
 </Figure>
 
-The slot being judged is part of its own average, so the threshold rises with it. With ten slots or fewer, no number of files is enough. We found this comparison in 29 rules of one public collection.
+The slot being judged is part of its own average, so the threshold rises with it. With ten slots or fewer, no number of files is enough. We found this comparison in 33 rules of one public collection.
 
 Nothing showed that those rules were wrong. The queries run, the fields exist, and a test with enough history passes. A rule that misses an attack looks exactly like a rule with nothing to report.
 
@@ -221,4 +221,4 @@ Contracts are part of opentide 2.0.0. They are optional, and a rule without one 
 opentide prove rules/my-rule.yaml
 ```
 
-Start with a rule that you trust, because those are the ones nobody looks at any more. The contract language, the MIR and the folds are specified in [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/). If opentide proves something that you think is wrong, [tell us](https://github.com/opentidehq/opentide/issues).
+Start with a rule that you trust, because those are the ones nobody looks at any more. The contract language has [its own specification](/docs/specifications/specs/contracts/), and [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/) explains the MIR and the folds. If opentide proves something that you think is wrong, [tell us](https://github.com/opentidehq/opentide/issues).
