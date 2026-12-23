@@ -138,7 +138,9 @@ Those 12 milliseconds deserve a fair reading. They are the same for short and lo
 
 Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
 
-Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, in a browser tab on an old laptop, or for a coding agent that checks its work after every edit.
+Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
+
+And you notice it with coding agents. An agent gets the same findings and the same fixes, from the same code, so it can correct a rule after every edit without waiting for anyone to point out the mistake. That is detection at machine speed. Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions, and that only works if the checks underneath are fast and right.
 
 ## Keeping it fast
 
