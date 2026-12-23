@@ -1,23 +1,20 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { SUN, useStage, type Stage } from '../python-to-rust/stage';
 import { TIMES } from './log';
 import { BUDGET, DAYS, HOUR, MINUTE, replay, within, type Replay } from './replay';
+import { Control, useShow } from './show';
 import styles from './post.module.css';
 
 const RED = '#ff6b5e';
-const TRIES = [3, 5, 8, 10, 15, 20, 30, 50];
-const WINDOWS: [label: string, seconds: number][] = [
-  ['15 min', 15 * MINUTE],
-  ['1 hour', HOUR],
-  ['6 hours', 6 * HOUR],
-];
-const EVERY: [label: string, seconds: number][] = [
-  ['5 min', 5 * MINUTE],
-  ['15 min', 15 * MINUTE],
-  ['1 hour', HOUR],
-];
+/** The rule as it is changed, one setting at a time. */
+const RULES = [
+  { atLeast: 3, every: 5 * MINUTE, tries: '3 attempts', runs: 'every 5 minutes' },
+  { atLeast: 10, every: 5 * MINUTE, tries: '10 attempts', runs: 'every 5 minutes' },
+  { atLeast: 10, every: HOUR, tries: '10 attempts', runs: 'every hour' },
+].map((rule) => ({ ...rule, result: replay(TIMES, { every: rule.every, window: HOUR, atLeast: rule.atLeast }) }));
+const HOLDS = [4500, 4500];
 const ADDRESSES = 902;
 const count = new Intl.NumberFormat('en');
 
@@ -30,28 +27,12 @@ function verdict(result: Replay) {
   return 'Within budget. This rule could be merged.';
 }
 
-function Pick({ name, options, value, onPick }: { name: string; options: [string, number][]; value: number; onPick(value: number): void }) {
-  return (
-    <div className={styles.control} role="group" aria-label={name}>
-      <span>{name}</span>
-      <div className={styles.toggle}>
-        {options.map(([label, option]) => (
-          <button key={option} type="button" aria-pressed={option === value} onClick={() => onPick(option)}>
-            {label}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Tune the rule, and the two weeks are replayed at once. */
+/** The rule is tuned in two changes, and the two weeks are replayed for each. */
 export function Tuner() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [tries, setTries] = useState(0);
-  const [window, setWindow] = useState(HOUR);
-  const [every, setEvery] = useState(5 * MINUTE);
-  const result = useMemo(() => replay(TIMES, { every, window, atLeast: TRIES[tries] }), [every, window, tries]);
+  const root = useRef<HTMLDivElement>(null);
+  const show = useShow(root, HOLDS);
+  const { result } = RULES[show.step];
   const shared = useRef<{ daily: number[]; stage: Stage | null }>({ daily: result.daily, stage: null });
   const good = within(result);
   const busiest = Math.max(...result.daily);
@@ -136,7 +117,7 @@ export function Tuner() {
   });
 
   return (
-    <div className={styles.panel}>
+    <div ref={root} className={styles.panel}>
       <div className={styles.head}>
         <p className={styles.big} data-over={!good || undefined}>
           {(result.total / DAYS).toFixed(1)}
@@ -163,25 +144,16 @@ export function Tuner() {
       <p className={styles.budget}>
         <i aria-hidden="true" /> The budget for one day: {BUDGET.peak} alerts
       </p>
-      <div className={styles.controls}>
-        <label className={styles.control}>
-          <span>
-            Alert at <b>{TRIES[tries]} attempts</b> from one address
-          </span>
-          <input
-            type="range"
-            className={styles.scrub}
-            min={0}
-            max={TRIES.length - 1}
-            step={1}
-            value={tries}
-            onChange={(event) => setTries(Number(event.target.value))}
-            aria-valuetext={`${TRIES[tries]} attempts`}
-          />
-        </label>
-        <Pick name="Within the last" options={WINDOWS} value={window} onPick={setWindow} />
-        <Pick name="Check every" options={EVERY} value={every} onPick={setEvery} />
-      </div>
+      <ol className={styles.steps}>
+        {RULES.map((rule, i) => (
+          <li key={i} data-on={i === show.step || undefined} data-later={i > show.step || undefined}>
+            <span data-new={i === 1 || undefined}>{rule.tries} in an hour</span>
+            <span data-new={i === 2 || undefined}>checked {rule.runs}</span>
+            <strong>{count.format(rule.result.total)} alerts</strong>
+          </li>
+        ))}
+      </ol>
+      <Control show={show} />
     </div>
   );
 }

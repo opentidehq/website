@@ -1,9 +1,10 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { SKY, SUN, useStage, type Stage } from '../python-to-rust/stage';
 import { ATTEMPTS } from './log';
 import { byAddress, DAY, HOUR, MINUTE, replay } from './replay';
+import { Control, useShow } from './show';
 import styles from './post.module.css';
 
 const SPAN = 4 * DAY;
@@ -20,11 +21,20 @@ const RULES = [
   { name: 'Fifteen addresses in one hour', found: SEEN, says: 'were active when it raised one', alerts: 36 },
 ] as const;
 
+/** The first rule while the addresses arrive, then the second. */
+const HOLDS = [8500];
+
 /** Four days, 771 addresses, and what each of the two rules sees of them. */
 export function Wave() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const [pick, setPick] = useState(0);
-  const shared = useRef<{ pick: number; stage: Stage | null }>({ pick: 0, stage: null });
+  const root = useRef<HTMLDivElement>(null);
+  const show = useShow(root, HOLDS);
+  const { step, playing, done, round } = show;
+  const shared = useRef<{ pick: number; moves: boolean; round: number; stage: Stage | null }>({ pick: 0, moves: false, round: 0, stage: null });
+  useEffect(() => {
+    Object.assign(shared.current, { pick: step, moves: playing || done, round });
+    shared.current.stage?.wake();
+  }, [step, playing, done, round]);
 
   useStage(canvas, (g, stage) => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,6 +44,7 @@ export function Wave() {
     let H = 0;
     let drawn = calm ? 1 : 0;
     let share = 0;
+    let turn = 0;
     return {
       resize(width, height) {
         W = width;
@@ -41,8 +52,13 @@ export function Wave() {
       },
       frame(seconds) {
         const goal = shared.current.pick;
-        drawn = Math.min(1, drawn + seconds / 5);
-        share = calm ? goal : share + Math.max(-seconds / 0.9, Math.min(seconds / 0.9, goal - share));
+        if (turn !== shared.current.round) {
+          turn = shared.current.round;
+          drawn = share = 0;
+        }
+        // While the reader has paused it, or reads elsewhere, the days wait.
+        if (shared.current.moves) drawn = Math.min(1, drawn + seconds / 5);
+        share = calm && !turn ? goal : share + Math.max(-seconds / 0.9, Math.min(seconds / 0.9, goal - share));
         const foot = 28;
         const tall = H - foot;
         const edge = share * 1.15;
@@ -76,7 +92,7 @@ export function Wave() {
           g.fillStyle = 'rgba(255,255,255,.78)';
           g.fillText(`${9 + day} Dec`, (day / 4) * W + (day ? 8 : 0), H - 7);
         }
-        return drawn >= 1 && share === goal;
+        return (drawn >= 1 || !shared.current.moves) && share === goal;
       },
       stop() {
         shared.current.stage = null;
@@ -84,32 +100,22 @@ export function Wave() {
     };
   });
 
-  const rule = RULES[pick];
   return (
-    <div className={styles.panel}>
-      <div className={styles.toggle} role="group" aria-label="Rule">
-        {RULES.map(({ name }, i) => (
-          <button
-            key={name}
-            type="button"
-            aria-pressed={i === pick}
-            onClick={() => {
-              setPick(i);
-              shared.current.pick = i;
-              shared.current.stage?.wake();
-            }}
-          >
-            {name}
-          </button>
+    <div ref={root} className={styles.panel}>
+      <div className={styles.rules}>
+        {RULES.map((rule, i) => (
+          <div key={rule.name} data-on={i === step || undefined} data-hidden={i > step || undefined}>
+            <p>{rule.name}</p>
+            <p className={styles.big}>{rule.found}</p>
+            <p>
+              <strong>
+                of {ROWS.size} addresses {rule.says}
+              </strong>
+              <br />
+              {rule.alerts} alerts in the four days
+            </p>
+          </div>
         ))}
-      </div>
-      <div className={styles.head}>
-        <p className={styles.big}>{rule.found}</p>
-        <p className={styles.verdict} aria-live="polite">
-          <strong>of {ROWS.size} addresses {rule.says}</strong>
-          <br />
-          {rule.alerts} alerts in the four days
-        </p>
       </div>
       <canvas
         ref={canvas}
@@ -117,6 +123,7 @@ export function Wave() {
         role="img"
         aria-label={`${ROWS.size} addresses arriving one after the other from the evening of 9 December to 12 December, most with three attempts each.`}
       />
+      <Control show={show} />
     </div>
   );
 }

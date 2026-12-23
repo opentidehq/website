@@ -8,7 +8,7 @@ tags:
   - detection engineering
 ---
 
-import { Push, Tuner, Twelve, Wave } from '@/components/blog/know-how-noisy-a-rule-is';
+import { Exception, Push, Tuner, Twelve, Wave, Window } from '@/components/blog/know-how-noisy-a-rule-is';
 
 A detection rule can be valid, well reviewed and still be a disaster. It parses, it deploys, and on Monday morning it has raised 900 alerts. And the usual way to find out is to deploy it.
 
@@ -26,39 +26,45 @@ The first rule anyone would write is to alert on each of those attempts. The bac
 
 It makes things worse. That rule raises **5,156 alerts, from 3,519 attempts**. It runs every five minutes and looks back one hour, so it finds the same three attempts again, up to twelve times.
 
-You can fix it here. The dashed line is the default budget in opentide: no more than 25 alerts on any day, and 5 a day on average.
+Two changes fix it. The rule waits for ten attempts, and then it runs once an hour, so that no two runs read the same attempts. The dashed line is the default budget in opentide: no more than 25 alerts on any day, and 5 a day on average.
 
-<Figure wide caption="The replay runs in your browser, on the real attempts, and counts the way Graylog does. We ran ten of these combinations through opentide 1.4.1 on a real Graylog server, and every day of every one matched.">
+<Figure wide caption="The alerts each version of the rule would have raised on Graylog, day by day. All three were measured with opentide 1.4.1 on a real Graylog server.">
   <Tuner />
 </Figure>
 
-## Why counting results isn't enough
+## The window that slides
 
-You could run the query over two weeks and count what comes back. But a query returns results, and an analyst gets alerts, and the platform decides how one becomes the other. It has a schedule, a window that overlaps the one before, a limit for each run, and its own idea of what counts as a repeat.
+A rule doesn't read two weeks of data. It reads the last hour, again and again. Every five minutes the window moves forward by five minutes, and the rule adds up what is in it. In 14 days that is 4,032 runs. To know what the rule would have done, you need the result of every one of them.
 
-Here is one address from the log, on 18 December. It tried twelve names in 24 seconds and never came back.
+Almost no platform will tell you. Elastic is the special case: it can preview a rule on past data, with the same code that runs it in production, and opentide uses that when it can. Google SecOps can test a rule on past data, and Datadog has a job for it. Everywhere else, opentide has to do the replay itself.
 
-<Figure wide caption="The rule needs ten attempts from one address within an hour, and runs every five minutes. Drag to move from one run to the next.">
+It could send the query 4,032 times, once for each run. That is slow, and most platforms would start refusing long before the end. But when a rule only filters and counts, two runs that follow each other read almost the same data. So opentide asks for the counts once, in slices as long as the time between two runs, and slides the window over them itself.
+
+<Figure wide caption="Top: each row is an address, on 22 December. The blue cells are its attempts, and each yellow cell is a run that raised an alert for it. Bottom: every run of the two weeks, one line for each day.">
+  <Window />
+</Figure>
+
+The address that stopped at nine attempts never raises an alert. The others raise one at every run, until the window has moved past them. That is up to twelve alerts for a single visit, and it is why this rule ends up at 426.
+
+On Graylog, the whole replay took 19 queries and about two seconds. Three of those queries are there as a check: opentide sends three of the runs one by one, and compares. If they disagree, it drops the shortcut and says so in the report.
+
+Some rules can't be cut into slices. The same rule on Splunk does its own counting inside the search, so opentide sends each run separately, with its own window and its own idea of what time it is. Above 200 runs it takes a sample, and reports an estimate with its margin. The report always names the method: `native`, `replayed` or `estimated`.
+
+None of this creates a rule or an alert on your tenant. Datadog's job is the one thing that has to be created there, so it only runs if you turn it on, and opentide deletes it afterwards.
+
+## From a match to an alert
+
+Knowing which runs match is half of the work. The platform still decides what becomes an alert, and each one has its own rules. Here is one address from the log, on 18 December. It tried twelve names in 24 seconds and never came back.
+
+<Figure wide caption="The rule needs ten attempts from one address within an hour, and runs every five minutes.">
   <Twelve />
 </Figure>
 
 Neither platform is wrong. Elastic leaves out attempts that it has already alerted on. Graylog evaluates every run on its own. Over the two weeks, the same rule on the same log raises **42 alerts on Elastic and 426 on Graylog**. One is within the budget, the other is six times over it. Run the rule once an hour instead, so that no two windows overlap, and both raise 35.
 
-Even the first rule, one alert for each attempt, doesn't give the same number everywhere. On 14 December one address tried 393 names within 15 minutes. By default, Elastic and Graylog keep at most 100 alerts from a single run. For that day the backtest counted 414 on Splunk, 357 on Elastic and 321 on Graylog. It also marked Elastic's number as a lower bound, because the limit had been reached.
+The others differ again. Microsoft Sentinel raises duplicates when windows overlap, as Graylog does. Splunk can hold back repeats for as long as you tell it to. Datadog keeps one signal open and adds to it. opentide has a model of each platform's behaviour, and applies it to the runs it has replayed.
 
-This is what the backtest reproduces, for each platform: when the rule runs, what each run reads, and what the platform does with the results.
-
-## How it replays two weeks
-
-A rule that runs every five minutes runs 4,032 times in 14 days. There are three ways to replay that, and opentide takes the most faithful one that the platform and the rule allow.
-
-**The platform does it.** Elastic can preview a rule on past data, with the same code that runs it in production. opentide asks for the preview, collects the alerts and counts them. Our 4,032 runs took 49 seconds.
-
-**One query stands in for many.** If a rule only filters and counts, there's no need to ask 4,032 times. opentide asks for the counts in five-minute slices, then works out which slices each run would have read. On Graylog that took 19 queries and about two seconds. To check itself, it also sends three of the runs one by one. If they disagree, it drops the shortcut and says so in the report.
-
-**Every run is sent.** Some queries can't be cut up like that. Then opentide sends each run separately, with its own window and its own idea of what time it is. Above 200 runs it takes a sample, and reports an estimate with its margin.
-
-The report always names the method: `native`, `replayed` or `estimated`. None of this creates a rule or an alert on your tenant. The one exception is Datadog's own replay, which has to create a temporary job, and only runs if you turn it on.
+Limits count too. On 14 December one address tried 393 names within 15 minutes, and by default Elastic and Graylog keep at most 100 alerts from a single run. For the first rule, one alert for each attempt, the backtest counted 414 alerts that day on Splunk, 357 on Elastic and 321 on Graylog. It also marked Elastic's number as a lower bound, because the limit had been reached.
 
 ## In the pull request
 
@@ -77,13 +83,25 @@ From then on, each pull request is measured. This is ours, on Elastic, with the 
   <Push />
 </Figure>
 
-The details are there to keep the check fair. If you only change a description, nothing is replayed. If a rule was already over budget, you can still edit it, as long as it doesn't get noisier. If a rule has to be loud for a while, you can give it an exception, with a reason, an owner and an end date. And a pull request can't raise its own budget: the limits are read from the branch it wants to merge into.
+The details are there to keep the check fair. If you only change a description, nothing is replayed. If a rule was already over budget, you can still edit it, as long as it doesn't get noisier. And a pull request can't raise its own budget: the limits are read from the branch it wants to merge into.
 
 This matters even more when an agent writes the rule. An agent can produce ten good-looking rules in the time it takes you to read one, and it has never sat in front of your alert queue. With the backtest, it gets a number. It can change the threshold, measure again and stop when the rule fits, before anyone is asked to review it. The same check is a tool in the [MCP server](/docs/mcp/tools/).
 
+## When a rule has to be loud
+
+Sometimes the noise is fine. Say a playbook blocks every address our rule finds on Graylog, and nobody reads those 426 alerts. Then the budget is wrong for this rule, and you add an exception.
+
+You don't have to work out the numbers. When a rule is over budget, the report prints the exception that would accept it, with the limits set to what was measured plus 20%. What it can't fill in is why, and who answers for it.
+
+<Figure wide caption="The exception that opentide printed for our rule on Graylog, how it could be filled in, and what the check says while it applies and after it has ended.">
+  <Exception />
+</Figure>
+
+The exception goes in a pull request of its own, before the rule, so the people who own the alert queue get to say yes or no. It covers this rule only, and it lasts 90 days at most unless you change that. When it ends, nothing breaks on that date. The rule goes back to the normal budget, and the next pull request that changes it has to fit.
+
 ## Within budget is not the same as good
 
-Go back to the first chart and set it to ten attempts within an hour. On 10 December it shows 12 alerts, and on 11 December none. Those were the two days with the most attempts.
+Look at the first chart again, at its last step. The rule raised one alert on 10 December and none on 11 December. Those were the two days with the most attempts.
 
 From the evening of 9 December, 771 addresses took turns. Half of them made three attempts or fewer, and 757 never reached ten. It looks like a single campaign, spread out so that no address stands out. Our tidy rule, well within budget on Elastic, caught two of them.
 

@@ -42,3 +42,12 @@ test('what the post says about the log', () => {
   assert.ok(within(replay(times, { every: HOUR, window: HOUR, atLeast: 10 })));
   assert.ok(!within(replay(times, { every: 5 * MINUTE, window: HOUR, atLeast: 10 })));
 });
+
+test('the two weeks in the sliding window figure', () => {
+  const { total, daily } = replay(times, { every: 5 * MINUTE, window: HOUR, atLeast: 10 });
+  assert.equal(total, 426);
+  assert.equal(daily.length * (DAY / (5 * MINUTE)), 4032);
+  // 22 December from 20:00: nine addresses, and one that stops at nine attempts.
+  const evening = byAddress(attempts.filter(({ at }) => at >= 13 * DAY + 20 * HOUR && at < 14 * DAY));
+  assert.deepEqual([...evening.values()].map((list) => list.length).sort((a, b) => a - b), [1, 1, 2, 2, 9, 12, 12, 12, 24]);
+});
