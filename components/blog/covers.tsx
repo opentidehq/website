@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { Cover as KnowHowNoisy } from './know-how-noisy-a-rule-is/cover';
 import { Cover as PythonToRust } from './python-to-rust/cover';
 import { StrokeCover } from './stroke-cover';
 
@@ -9,6 +10,7 @@ import { StrokeCover } from './stroke-cover';
  */
 export const covers: Record<string, ComponentType> = {
   'spec-driven-detection-engineering': () => <StrokeCover kind="line" />,
+  'know-how-noisy-a-rule-is': KnowHowNoisy,
   'python-to-rust': PythonToRust,
   'the-next-step-for-opentide': () => <StrokeCover kind="pack" />,
 };
