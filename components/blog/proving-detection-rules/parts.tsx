@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment } from 'react';
 import styles from './figures.module.css';
 
 /** Colours for the contract, the MIR, a proof and a little Rust, which no highlighter reads yet. */
