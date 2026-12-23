@@ -1,9 +1,25 @@
 /**
  * Console sign-ins to AWS without MFA: every kind of sign-in that the queries can tell apart, what the
- * contract asks for each, and what three versions of the query do. The kinds are few, so checking them
- * all in the page settles each question for every sign-in there can be.
+ * contract asks for each, and what a version of the query does. The kinds are few, so checking them all
+ * in the page settles each question for every sign-in there can be.
  */
-export type Try = 0 | 1 | 2;
+export interface Query {
+  /** Whether it asks if the sign-in worked. */
+  outcome: 'any' | 'success';
+  /** How it asks about MFA: of everyone, of IAM users, or of both kinds, without and with the brackets right. */
+  mfa: 'all' | 'iam' | 'loose' | 'strict';
+  /** Whom it leaves out: nobody, every ARN with "lab" in it, or the scanner. */
+  leave: 'nobody' | 'lab' | 'scanner';
+  /** The column that says who it was. */
+  show: 'name' | 'arn';
+}
+
+/** The agent's three tries. */
+export const TRIES: readonly [Query, Query, Query] = [
+  { outcome: 'any', mfa: 'all', leave: 'lab', show: 'name' },
+  { outcome: 'success', mfa: 'loose', leave: 'scanner', show: 'arn' },
+  { outcome: 'success', mfa: 'strict', leave: 'scanner', show: 'arn' },
+];
 
 export interface Who {
   name: string;
@@ -41,35 +57,61 @@ export function owed({ who, success, mfa }: SignIn): boolean {
   return success && !mfa && who.type !== 'AssumedRole' && who.name !== 'lab-scanner';
 }
 
-export function alertsOn(version: Try, { who, success, mfa }: SignIn): boolean {
-  if (version === 0) return !mfa && !who.arn.toLowerCase().includes('lab');
-  if (!success || who.arn.endsWith(':user/lab-scanner')) return false;
-  // `and` binds before `or`, so the second version asks a root user nothing about MFA.
-  if (version === 1) return who.type === 'Root' || (who.type === 'IAMUser' && !mfa);
+export function alertsOn(query: Query, { who, success, mfa }: SignIn): boolean {
+  if (query.outcome === 'success' && !success) return false;
+  if (query.leave === 'lab' && who.arn.toLowerCase().includes('lab')) return false;
+  if (query.leave === 'scanner' && who.arn.endsWith(':user/lab-scanner')) return false;
+  if (query.mfa === 'all') return !mfa;
+  if (query.mfa === 'iam') return who.type === 'IAMUser' && !mfa;
+  // `and` binds before `or`, so this one asks a root user nothing about MFA.
+  if (query.mfa === 'loose') return who.type === 'Root' || (who.type === 'IAMUser' && !mfa);
   return who.type !== 'AssumedRole' && !mfa;
 }
 
-/** Whether the alert says who it was: the first version shows the user name, the others the ARN. */
-export const names = (version: Try, { who }: SignIn) => (version === 0 ? who.userName : who.arn) !== '';
+/** Whether the alert says who it was. */
+export const names = (query: Query, { who }: SignIn) => (query.show === 'name' ? who.userName : who.arn) !== '';
 
 export type Outcome = 'caught' | 'nameless' | 'missed' | 'false' | 'silent';
 
-export function outcome(version: Try, event: SignIn): Outcome {
-  if (!alertsOn(version, event)) return owed(event) ? 'missed' : 'silent';
+export function outcome(query: Query, event: SignIn): Outcome {
+  if (!alertsOn(query, event)) return owed(event) ? 'missed' : 'silent';
   if (!owed(event)) return 'false';
-  return names(version, event) ? 'caught' : 'nameless';
+  return names(query, event) ? 'caught' : 'nameless';
 }
 
 export const KINDS: readonly SignIn[] = WHO.flatMap((who) => HOW.map(({ success, mfa }) => ({ who, success, mfa })));
 
 /** What the contract asks, and the kinds of sign-in that break it. */
-export function obligations(version: Try): { asks: string; broken: SignIn[] }[] {
-  const of = (o: Outcome) => KINDS.filter((k) => outcome(version, k) === o);
-  const hidden = of('missed').filter((k) => k.who.arn.includes('lab'));
+export function obligations(query: Query): { asks: string; broken: SignIn[] }[] {
+  const of = (o: Outcome) => KINDS.filter((k) => outcome(query, k) === o);
+  const hidden = of('missed').filter((k) => alertsOn({ ...query, leave: 'nobody' }, k));
   return [
     { asks: 'Misses no sign-in without MFA', broken: of('missed').filter((k) => !hidden.includes(k)) },
     { asks: 'Alerts on nothing else', broken: of('false') },
     { asks: 'The exclusion hides only the scanner', broken: hidden },
     { asks: 'Every alert says who it was', broken: of('nameless') },
   ];
+}
+
+/** Why the query does what it does with one sign-in, for the person who reads the report. */
+export function reason(query: Query, event: SignIn): string {
+  const { who, success, mfa } = event;
+  switch (outcome(query, event)) {
+    case 'false':
+      if (!success) return 'Nobody got in. The query never looks at whether the sign-in worked.';
+      if (mfa) return 'In KQL, “and” binds before “or”. The query reads as: any root user, or an IAM user without MFA.';
+      if (who.type === 'AssumedRole') return 'AWS can’t see MFA that was checked by the company’s own login, so it records No.';
+      return 'This is the known exception, and the query doesn’t leave it out.';
+    case 'missed':
+      if (who.type === 'Root') return 'The query asks about IAM users only, and the root user isn’t one.';
+      return 'The query leaves out every ARN with “lab” in it, and “collab” has it too.';
+    case 'nameless':
+      return 'AWS records no user name for the root user, and that is the only column the alert shows.';
+    case 'caught':
+      return query.show === 'name' ? 'The alert shows the user name.' : 'The alert shows the ARN, which every sign-in has.';
+    case 'silent':
+      if (!success) return 'Nobody got in.';
+      if (who.type === 'AssumedRole') return 'The company’s own login is in charge of MFA here.';
+      return who.name === 'lab-scanner' && !mfa ? 'This is the known exception.' : 'MFA was used.';
+  }
 }

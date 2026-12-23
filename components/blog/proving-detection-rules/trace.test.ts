@@ -31,8 +31,8 @@ test('each of the 441 cases says what a real trace of that shape does', () => {
     }
   }
   assert.equal(SIDE * SIDE, 441);
-  assert.equal(wrong('slots'), 190);
-  assert.equal(wrong('back'), 0);
+  assert.deepEqual(wrong('slots'), { missed: 190, false: 0 });
+  assert.deepEqual(wrong('back'), { missed: 0, false: 0 });
 });
 
 test('a question about two numbers has the same answer as the log made from them', () => {
@@ -47,5 +47,15 @@ test('a question about two numbers has the same answer as the log made from them
         assert.equal(does('slots', log), slots, `${start} ${a} ${b}`);
       }
     }
+  }
+});
+
+test('no other number saves the query with fixed slots', () => {
+  for (let limit = 1; limit <= ENOUGH; limit++) {
+    const n = wrong('slots', limit);
+    assert.ok(n.missed + n.false > 0, String(limit));
+    // Half of 20 is the most that one of two slots is sure to hold.
+    assert.equal(n.missed === 0, limit <= ENOUGH / 2, String(limit));
+    assert.equal(n.false === 0, limit === ENOUGH, String(limit));
   }
 });

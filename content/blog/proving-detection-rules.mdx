@@ -19,6 +19,7 @@ import { Pipeline } from '@/components/blog/proving-detection-rules/pipeline';
 import { Checker, Proof } from '@/components/blog/proving-detection-rules/proof';
 import { Reason } from '@/components/blog/proving-detection-rules/reason';
 import { Runaway } from '@/components/blog/proving-detection-rules/runaway';
+import { WriteIt } from '@/components/blog/proving-detection-rules/write-it';
 
 The rule below looks for an account that copies an unusual number of files. It counts them in five-minute slots, and alerts when a slot is three standard deviations above the account's average. However many files are copied, it never does.
 
@@ -91,6 +92,12 @@ There are infinitely many possible sign-ins. But a query can notice only a few t
 </Figure>
 
 The first try looks fine in review and has four different mistakes. The second has one, and it is the kind that is easiest to miss: in KQL `and` binds before `or`, so the question about MFA is asked of IAM users only. The third is right for all 20 kinds, which makes it right for every sign-in.
+
+Now it's your turn. The four choices below write the query, and every change is checked against all 20 kinds at once. Of the 48 queries you can make, one is proved.
+
+<Figure wide caption="Tap a sign-in to see its event and the reason. A real agent writes the query itself, but it gets the same kind of answer.">
+  <WriteIt />
+</Figure>
 
 ### When the rule counts
 

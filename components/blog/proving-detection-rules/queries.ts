@@ -125,6 +125,14 @@ export const QUERIES = {
     [['p', '|'], ['', ' '], ['k', 'where'], ['', ' '], ['c', 'UserIdentityArn'], ['', ' '], ['o', '!endswith'], ['', ' '], ['s', '":user/lab-scanner"']],
     [['p', '|'], ['', ' '], ['k', 'project'], ['', ' '], ['c', 'TimeGenerated'], ['', ', '], ['c', 'SourceIpAddress'], ['', ', '], ['c', 'UserIdentityArn']],
   ],
+  mfaIam: [
+    [['t', 'AWSCloudTrail']],
+    [['p', '|'], ['', ' '], ['k', 'where'], ['', ' '], ['c', 'EventName'], ['', ' '], ['o', '=='], ['', ' '], ['s', '"ConsoleLogin"']],
+    [['p', '|'], ['', ' '], ['k', 'extend'], ['', ' '], ['v', 'MFA'], ['', ' '], ['o', '='], ['', ' '], ['f', 'tostring'], ['', '('], ['f', 'parse_json'], ['', '('], ['c', 'AdditionalEventData'], ['', ').'], ['c', 'MFAUsed'], ['', ')']],
+    [['p', '|'], ['', ' '], ['k', 'where'], ['', ' '], ['c', 'UserIdentityType'], ['', ' '], ['o', '=='], ['', ' '], ['s', '"IAMUser"'], ['', ' '], ['k', 'and'], ['', ' '], ['v', 'MFA'], ['', ' '], ['o', '=='], ['', ' '], ['s', '"No"']],
+    [['p', '|'], ['', ' '], ['k', 'where'], ['', ' '], ['c', 'UserIdentityArn'], ['', ' '], ['o', '!contains'], ['', ' '], ['s', '"lab"']],
+    [['p', '|'], ['', ' '], ['k', 'project'], ['', ' '], ['c', 'TimeGenerated'], ['', ', '], ['c', 'SourceIpAddress'], ['', ', '], ['c', 'UserIdentityUserName']],
+  ],
   countKql: [
     [['t', 'imAuthentication']],
     [['p', '|'], ['', ' '], ['k', 'where'], ['', ' '], ['v', 'EventResult'], ['', ' '], ['o', '=='], ['', ' '], ['s', '"Failure"']],

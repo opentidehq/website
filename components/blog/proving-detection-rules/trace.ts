@@ -102,10 +102,16 @@ export const does = (how: Counting, events: readonly Event[]) =>
  */
 export const SIDE = ENOUGH + 1;
 export const mustAlert = (a: number, b: number) => a + b >= ENOUGH;
-export const alertsOn = (how: Counting, a: number, b: number) => (how === 'slots' ? a >= ENOUGH || b >= ENOUGH : a + b >= ENOUGH);
+/** `limit` is the number that the query with slots asks of one slot. */
+export const alertsOn = (how: Counting, a: number, b: number, limit = ENOUGH) => (how === 'slots' ? a >= limit || b >= limit : a + b >= ENOUGH);
 
-export function wrong(how: Counting): number {
-  let n = 0;
-  for (let a = 0; a < SIDE; a++) for (let b = 0; b < SIDE; b++) if (mustAlert(a, b) !== alertsOn(how, a, b)) n++;
+/** The cases in which the query is wrong: attacks that it misses, and alerts with no attack. */
+export function wrong(how: Counting, limit = ENOUGH): { missed: number; false: number } {
+  const n = { missed: 0, false: 0 };
+  for (let a = 0; a < SIDE; a++) {
+    for (let b = 0; b < SIDE; b++) {
+      if (mustAlert(a, b) !== alertsOn(how, a, b, limit)) n[mustAlert(a, b) ? 'missed' : 'false']++;
+    }
+  }
   return n;
 }

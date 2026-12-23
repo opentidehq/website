@@ -1073,6 +1073,139 @@
   margin-left: -2px;
   border-radius: 8px;
 }
+/* ---- a query of the reader's own ---- */
+.write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
+  gap: 24px;
+}
+.write .code {
+  min-height: 15.5em;
+}
+.choices {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+}
+.choices fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.choices legend {
+  padding: 0;
+  margin-bottom: 7px;
+  font-size: 15.5px;
+  font-weight: 640;
+}
+.choices div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.choices label {
+  position: relative;
+  cursor: pointer;
+}
+.choices input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.choices label span {
+  display: block;
+  padding: 8px 13px;
+  border: 1.5px solid #c3cdf0;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 560;
+  line-height: 1.3;
+}
+.choices label:hover span {
+  border-color: #001489;
+}
+.choices input:checked + span {
+  background: #001489;
+  border-color: #001489;
+  color: #fff;
+}
+.choices input:focus-visible + span {
+  outline: 2px solid #001489;
+  outline-offset: 2px;
+}
+.judged {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px 32px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid rgb(255 255 255 / 0.35);
+}
+.judged .answers {
+  gap: 8px;
+}
+.judged .answers ul {
+  grid-template-columns: repeat(2, max-content);
+  gap: 5px 32px;
+}
+.judged .answers .big {
+  display: flex;
+  align-items: center;
+  height: 53px;
+  color: var(--foe);
+}
+.judged .answers [data-c='sun'] .big {
+  color: #001489;
+}
+.judged > p {
+  font-size: 15.5px;
+  max-width: 11em;
+  line-height: 1.35;
+  text-align: right;
+}
+.judged > p b {
+  display: block;
+  font-size: 42px;
+  font-weight: 630;
+  letter-spacing: -0.05em;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+.grid button[data-o]:hover {
+  border-color: #fff;
+}
+/* ---- the number of the first query ---- */
+.folding canvas[data-open] {
+  cursor: pointer;
+}
+.number {
+  display: grid;
+  grid-template-columns: auto auto;
+  justify-content: space-between;
+  gap: 0 18px;
+  margin-top: 10px;
+  font-size: 16px;
+}
+.number b {
+  display: inline-block;
+  min-width: 1.3em;
+  font-size: 21px;
+  font-weight: 640;
+  font-variant-numeric: tabular-nums;
+}
+.number [data-c] {
+  color: var(--foe);
+  min-width: 0;
+}
+.number input {
+  grid-area: 2 / 1 / auto / -1;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+  accent-color: #ffcc00;
+  cursor: pointer;
+}
 /* ---- bugs from real rules ---- */
 .bugs {
   display: grid;
@@ -1330,6 +1463,7 @@
     border-top-color: transparent;
   }
   .record,
+  .write,
   .reasoned,
   .explain,
   .mir,
@@ -1416,6 +1550,42 @@
     position: static;
     display: flex;
     gap: 20px;
+  }
+  .judged {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .judged .answers ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .judged > p {
+    max-width: none;
+    text-align: left;
+  }
+  .judged > p b {
+    display: inline;
+    font-size: 21px;
+  }
+  /* The verdict comes right below the choices, so that a tap and its answer share the screen. */
+  .write {
+    display: contents;
+  }
+  .write > pre {
+    order: 1;
+  }
+  .every > .record p {
+    min-height: 4.5em;
+  }
+  .choices {
+    gap: 12px;
+  }
+  .choices label span {
+    padding: 7px 10px;
+  }
+  .number {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .number input {
+    grid-area: auto;
   }
   .pipeline > ol {
     grid-template-columns: repeat(4, minmax(0, 1fr));

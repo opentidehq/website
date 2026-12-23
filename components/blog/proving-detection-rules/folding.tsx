@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, type PointerEvent } from 'react';
 import { chance, clamp, COLORS, mix, smooth, stage, type Stage } from './stage';
 import { ACCOUNTS, alertsOn, before, does, edge, ENOUGH, left, mustAlert, RUNS, should, SIDE, trace, wrong, type Attack, type Counting } from './trace';
 import { Player, Turns, useMoments, useStory } from './story';
@@ -10,17 +10,21 @@ import styles from './figures.module.css';
  * Trace folding, as a sheet of paper that folds itself. Four runs across, five accounts down. The other
  * runs, then the other accounts, go behind the attack; the other events fall off; the failures become two
  * numbers, which are one square of a matrix. Then every other log there can be lands on its square, and
- * the query is checked on all of them: first the one with slots, then the corrected one.
+ * the query is checked on all of them: first the one with slots, then the corrected one. At the end the
+ * reader can try to save the first query with another number, and look into any square.
  */
 const COLUMNS = RUNS;
 const ROWS = ACCOUNTS.length;
 const AT: Attack = { account: 2, run: 2 };
 const EVENTS = trace(AT);
 const OWN: [number, number] = [before(AT), ENOUGH - before(AT)];
-/** The first beat with the matrix, the one that checks it, and the one that checks the corrected query. */
+/** The first beat with the matrix, the one that checks it, the one that checks the corrected query, and the reader's own. */
 const FILL = 5;
 const CHECK = 6;
 const RIGHT = 7;
+const TRY = 8;
+/** The numbers a reader can ask of one slot. */
+const LOWEST = 5;
 const EARLY = '#7f92e6';
 const BLANK = '#2c45b8';
 const clock = (minutes: number) => `${8 + Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}`;
@@ -68,6 +72,11 @@ const BEATS: readonly { title: string; text: string; seconds: number }[] = [
     text: 'It counts back from each failure, so it has no slots for an attack to hide between. All 441 squares are right, and every log folds onto one of them. So the query misses none of these attacks, in any log.',
     seconds: 12,
   },
+  {
+    title: 'Your turn: save the first query',
+    text: 'It asks for 20 failures in one slot. Lower that number, and tap any square to look into it. No number is right on all 441.',
+    seconds: 14,
+  },
 ];
 /** The squares that are looked at while the matrix is checked. */
 const LOOKS: Record<number, readonly (readonly [number, readonly [number, number]])[]> = {
@@ -83,6 +92,17 @@ const LOOKS: Record<number, readonly (readonly [number, readonly [number, number
   ],
 };
 
+/** The numbers that the last beat tries by itself, until the reader takes over. */
+const TRIALS: readonly (readonly [number, number])[] = [
+  [0, 20],
+  [2.5, 18],
+  [4, 16],
+  [5.5, 14],
+  [7, 12],
+  [8.5, 10],
+  [11.5, 13],
+];
+
 /** The square of cases: where it is on the stage, and how large one case is. */
 function board(width: number, height: number) {
   const size = Math.floor(Math.min(height - 46, width - 52) / SIDE);
@@ -94,14 +114,20 @@ export function Folding() {
   const scene = useRef<Stage>(null);
   const [box, story] = useStory<HTMLDivElement>(BEATS.length, CHECK);
   const { beat, turn, running } = story;
-  const cell = useMoments(story, LOOKS[beat]) ?? OWN;
-  const live = useRef({ aim: 0, now: 0, born: 0, going: false, cell: OWN as readonly [number, number] });
+  const look = useMoments(story, LOOKS[beat]) ?? OWN;
+  const trial = useMoments(story, beat === TRY ? TRIALS : undefined) ?? ENOUGH;
+  /** What the reader chose in the last beat, which is forgotten when the figure plays again. */
+  const [mine, setMine] = useState<{ turn: number; limit?: number; cell?: readonly [number, number] }>({ turn: -1 });
+  const own = beat === TRY && mine.turn === turn ? mine : undefined;
+  const limit = beat === TRY ? (own?.limit ?? trial) : ENOUGH;
+  const cell = own?.cell ?? (beat === TRY ? example(limit) : look);
+  const live = useRef({ aim: 0, now: 0, born: 0, going: false, cell: OWN as readonly [number, number], limit: ENOUGH });
 
   const how: Counting = beat === RIGHT ? 'back' : 'slots';
   const rest = left(EVENTS, AT, Math.min(beat, 3));
   const [a, b] = cell;
   const checked = beat >= CHECK;
-  const alert = checked ? alertsOn(how, a, b) : does(how, rest);
+  const alert = checked ? alertsOn(how, a, b, limit) : does(how, rest);
   const must = checked ? mustAlert(a, b) : should(rest);
 
   useEffect(() => {
@@ -109,9 +135,9 @@ export function Folding() {
     // Starting again, or going back, needs no film of everything in reverse.
     if (beat < s.aim) s.now = Math.max(0, beat - 1);
     if (beat === 0) Object.assign(s, { now: 0, born: 0 });
-    Object.assign(s, { aim: beat, cell });
+    Object.assign(s, { aim: beat, cell, limit });
     scene.current?.wake();
-  }, [beat, turn, cell]);
+  }, [beat, turn, cell, limit]);
   useEffect(() => {
     live.current.going = running;
     if (running) scene.current?.wake();
@@ -324,7 +350,7 @@ export function Folding() {
           if (t > from + 0.5 && t < to - 0.5 && (!small || near > 0.5 || t % 20 === 0)) label(clock(t), X(t), h - 14, run1 * paper);
         }
 
-        if (p > FILL - 1) matrix(g, w, h, p, s.cell, family);
+        if (p > FILL - 1) matrix(g, w, h, p, s.cell, s.limit, family);
         g.globalAlpha = 1;
       },
     });
@@ -332,23 +358,40 @@ export function Folding() {
     return () => current.destroy();
   }, []);
 
+  const choose = (to: { limit?: number; cell?: readonly [number, number] }) => {
+    story.hold(true);
+    setMine({ turn, limit, cell: own?.cell, ...to });
+  };
+  const tap = (e: PointerEvent<HTMLCanvasElement>) => {
+    if (beat !== TRY) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const { size, x, y } = board(rect.width, rect.height);
+    const i = Math.floor((e.clientX - rect.left - x) / size);
+    const j = SIDE - 1 - Math.floor((e.clientY - rect.top - y) / size);
+    if (i >= 0 && j >= 0 && i < SIDE && j < SIDE) choose({ cell: [i, j] });
+  };
+  const bad = wrong(how, limit);
+
   const state: [string, string, boolean][] = [
     ['Runs', beat >= 1 ? '1' : String(RUNS), beat >= 1],
     ['Accounts', beat >= 2 ? '1' : String(ACCOUNTS.length), beat >= 2],
     ['Events', beat >= 4 ? '2 numbers' : String(rest.length), beat >= 3],
-    ['Squares that are wrong', checked ? `${wrong(how)} of ${SIDE * SIDE}` : '?', checked],
+    ['Squares that are wrong', checked ? `${bad.missed + bad.false} of ${SIDE * SIDE}` : '?', checked],
   ];
-  const c = must ? (alert ? 'sun' : 'foe') : undefined;
+  const c = must !== alert ? 'foe' : alert ? 'sun' : undefined;
 
   return (
     <div ref={box} className={`${styles.panel} ${styles.folding}`}>
-      <Turns on={beat === RIGHT ? 1 : 0} className={styles.which}>
+      <Turns on={Math.max(0, beat - CHECK)} className={styles.which}>
         {[
           <p key="slots">
             <b>The query counts in fixed ten-minute slots.</b>
           </p>,
           <p key="back">
             <b>Corrected: the query counts back from each failure.</b>
+          </p>,
+          <p key="try">
+            <b>The query counts in fixed ten-minute slots, and you set the number.</b>
           </p>,
         ]}
       </Turns>
@@ -361,7 +404,7 @@ export function Folding() {
         ))}
       </dl>
       <div className={styles.sheet}>
-        <canvas ref={canvas} role="img" aria-label={`${BEATS[beat].title}. ${BEATS[beat].text}`} />
+        <canvas ref={canvas} data-open={beat === TRY || undefined} onPointerDown={tap} role="img" aria-label={`${BEATS[beat].title}. ${BEATS[beat].text}`} />
         <div className={styles.readout} data-c={checked ? c : undefined} data-on={beat >= FILL || undefined}>
           <p>
             <b>{named(a)}</b> before {LINE}
@@ -369,15 +412,26 @@ export function Folding() {
           <p>
             <b>{named(b)}</b> after it
           </p>
-          <p>{checked ? remark(how, a, b) : 'The attack on chen is this square.'}</p>
+          <p>{checked ? remark(how, a, b, limit) : 'The attack on chen is this square.'}</p>
         </div>
       </div>
       <div className={styles.told}>
         <Turns on={beat}>
-          {BEATS.map(({ title, text }) => (
+          {BEATS.map(({ title, text }, i) => (
             <div key={title}>
               <h4>{title}</h4>
               <p>{text}</p>
+              {i === TRY && (
+                <label className={styles.number}>
+                  <span>
+                    Alert at <b>{limit}</b> failures in one slot
+                  </span>
+                  <input type="range" min={LOWEST} max={ENOUGH} value={limit} onChange={(e) => choose({ limit: Number(e.target.value), cell: undefined })} />
+                  <span>
+                    <b data-c="foe">{bad.missed}</b> missed, <b data-c="foe">{bad.false}</b> false alerts
+                  </span>
+                </label>
+              )}
             </div>
           ))}
         </Turns>
@@ -399,11 +453,18 @@ export function Folding() {
 
 const named = (n: number) => (n >= ENOUGH ? '20 or more' : String(n));
 
-function remark(how: Counting, a: number, b: number): string {
-  if (!mustAlert(a, b)) return 'Fewer than 20 failures, so there is nothing to detect.';
+function remark(how: Counting, a: number, b: number, limit: number): string {
+  const alert = alertsOn(how, a, b, limit);
+  if (!mustAlert(a, b)) return alert ? `Only ${a + b} failures, but one slot holds ${limit} or more. That is a false alert.` : 'Fewer than 20 failures, so there is nothing to detect.';
   if (how === 'back') return 'At least 20 failures in ten minutes. The query counts all of them and alerts.';
-  return alertsOn(how, a, b) ? 'One slot holds 20 failures on its own, so the query alerts.' : `${a + b} failures in ten minutes, and neither slot holds 20. The query is silent.`;
+  return alert ? `One slot holds ${limit} failures or more, so the query alerts.` : `${a + b} failures in ten minutes, and neither slot holds ${limit}. The query is silent.`;
 }
+
+/** A square on which the query with slots is wrong: a missed attack if there is one. */
+function example(limit: number): readonly [number, number] {
+  return limit > ENOUGH / 2 ? OWN_HALF : [limit + 1, 2];
+}
+const OWN_HALF = [ENOUGH / 2, ENOUGH / 2] as const;
 
 /** Where a log comes from, and when it lands: the square of the example first, the others in no order. */
 const LOGS = Array.from({ length: SIDE * SIDE }, (_, n) => {
@@ -416,13 +477,15 @@ const FLIGHT = 0.26;
 
 /**
  * Every case there is. While it fills, each log arrives as a small sheet that folds up on its way to its
- * square. Then a wave from the corner checks the squares, and a second one checks the corrected query.
+ * square. Then a wave from the corner checks the squares, a second one checks the corrected query, and a
+ * third one the number that the reader sets.
  */
-function matrix(g: CanvasRenderingContext2D, w: number, h: number, p: number, cell: readonly [number, number], family: string) {
+function matrix(g: CanvasRenderingContext2D, w: number, h: number, p: number, cell: readonly [number, number], limit: number, family: string) {
   const { size, x, y } = board(w, h);
   const fill = clamp(p - (FILL - 1));
   const check = clamp(p - (CHECK - 1));
   const right = clamp(p - (RIGHT - 1));
+  const own = clamp(p - (TRY - 1));
   const ground = smooth(fill * 7);
   const X = (i: number) => x + (i + 0.5) * size - 1;
   const Y = (j: number) => y + (SIDE - 1 - j + 0.5) * size - 1;
@@ -439,14 +502,22 @@ function matrix(g: CanvasRenderingContext2D, w: number, h: number, p: number, ce
     if (!landed) continue;
     const seen = wave(check, i, j);
     const again = wave(right, i, j);
+    const third = wave(own, i, j);
     const must = mustAlert(i, j);
-    const color = !seen || !must ? BLANK : alertsOn('slots', i, j) || again > 0.4 ? COLORS.sun : COLORS.foe;
+    const alert = third > 0.4 ? alertsOn('slots', i, j, limit) : alertsOn(again > 0.4 ? 'back' : 'slots', i, j);
+    const color = !seen || !must ? BLANK : alert ? COLORS.sun : COLORS.foe;
     // A square jumps a little as the wave goes over it.
-    const jump = Math.sin(seen * Math.PI) + Math.sin(again * Math.PI);
+    const jump = Math.sin(seen * Math.PI) + Math.sin(again * Math.PI) + Math.sin(third * Math.PI);
     const inner = (size - 2) * landed + jump * size * 0.3;
     g.globalAlpha = 1;
     g.fillStyle = color;
     g.fillRect(X(i) - inner / 2, Y(j) - inner / 2, inner, inner);
+    // A false alert is a hollow square, as in the figure on sign-ins.
+    if (seen > 0.4 && alert && !must) {
+      g.strokeStyle = COLORS.foe;
+      g.lineWidth = 2;
+      g.strokeRect(X(i) - inner / 2 + 1, Y(j) - inner / 2 + 1, inner - 2, inner - 2);
+    }
   }
 
   if (fill < 1) {
@@ -518,13 +589,15 @@ function matrix(g: CanvasRenderingContext2D, w: number, h: number, p: number, ce
 
   const room = { x: x + size * SIDE + 48, w: 0 };
   room.w = w - room.x - 4;
-  if (room.w > 220) sample(g, room.x, h - 128, room.w, cell, right > 0.4, check > 0, clamp((fill - 0.86) * 9), family);
+  const back = right > 0.4 && own < 0.4;
+  const rings = alertsOn(back ? 'back' : 'slots', a, b, own < 0.4 ? ENOUGH : limit);
+  const tone = !check ? COLORS.white : rings === mustAlert(a, b) ? (rings ? COLORS.sun : COLORS.sky) : COLORS.foe;
+  if (room.w > 220) sample(g, room.x, h - 128, room.w, cell, back, tone, clamp((fill - 0.86) * 9), family);
 }
 
 /** The twenty minutes around the edge, for one square: its failures, and what the query counts. */
-function sample(g: CanvasRenderingContext2D, x: number, y: number, w: number, [a, b]: readonly [number, number], back: boolean, checked: boolean, ink: number, family: string) {
+function sample(g: CanvasRenderingContext2D, x: number, y: number, w: number, [a, b]: readonly [number, number], back: boolean, tone: string, ink: number, family: string) {
   const half = w / 2;
-  const tone = !checked ? COLORS.white : !mustAlert(a, b) ? COLORS.sky : alertsOn(back ? 'back' : 'slots', a, b) ? COLORS.sun : COLORS.foe;
   g.globalAlpha = ink * 0.1;
   g.fillStyle = COLORS.white;
   g.fillRect(x, y, w, 58);
