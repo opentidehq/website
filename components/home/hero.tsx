@@ -6,7 +6,7 @@ import { Live } from './live';
 export function Hero() {
   return (
     <Live part="hero" className="hero" id="top" data-hero>
-      <a className="onward" href="#why-now" aria-label="Go to the next part">
+      <a className="onward" href="#in-production" aria-label="Go to the next part">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M12 4v15M6 13l6 6 6-6" />
         </svg>
