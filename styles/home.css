@@ -2797,6 +2797,7 @@
     }
     .xr-say {
       display: flex;
+      pointer-events: auto;
       gap: 8px;
     }
     .xr-say button {
