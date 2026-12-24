@@ -13,6 +13,10 @@ export function DataModel() {
         </div>
       </div>
       <div className="river" data-river>
+        <picture className="still">
+          <source media="(max-width: 700px)" srcSet="/home/river-phone-0.webp" />
+          <img src="/home/river-wide-0.webp" alt="" loading="lazy" decoding="async" />
+        </picture>
         <canvas className="water" aria-hidden="true"></canvas>
         <canvas className="lines" aria-hidden="true"></canvas>
         <div className="tags7" aria-hidden="true"></div>

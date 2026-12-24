@@ -15,6 +15,7 @@
     "0046-rule-unit-tests",
     "0044-evasion-lints",
     "0039-environments-and-reconciled-releases",
+    "0037-rapid7-siem-leql",
     "---Accepted---",
     "0045-detection-mir",
     "0041-pull-request-staging",
