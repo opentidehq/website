@@ -1630,6 +1630,69 @@
     color: var(--code-mut);
     margin-left: 5px;
   }
+  /* the layer that is not there yet, and the queries that lie over it */
+  .pl.mir::before {
+    box-shadow: none;
+    border: 2px dashed var(--sun);
+  }
+  .pl.mir {
+    transition: none;
+  }
+  /* three layers are left, and the names of the upper two move beside them, off the layer below */
+  .low .pl.text > u,
+  .low .pl.tree > u {
+    left: calc(100% + 44px);
+    top: 0;
+    color: #fff;
+    animation: xr-name 0.6s 0.3s both;
+  }
+  @keyframes xr-name {
+    from {
+      opacity: 0;
+    }
+  }
+  .pl.mir > u {
+    color: #fff;
+    opacity: 1 !important;
+  }
+  .pl.mir > u i,
+  .xr-steps em {
+    font: 640 13px/1 var(--sans);
+    letter-spacing: 0;
+    background: var(--sun);
+    color: #0a0a0b;
+    border-radius: var(--s);
+    padding: 3px 7px;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .xr-steps a {
+    display: none;
+    margin: -2px 0 12px 30px;
+    width: fit-content;
+    color: #fff;
+    font-size: 15.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .xr-steps [aria-current] + a {
+    display: block;
+  }
+  .pl.mir .tk {
+    font: 500 13.5px/26px var(--mono) !important;
+    height: 26px;
+    color: var(--code-ink);
+    transition: background 0.15s;
+  }
+  .xl .pl.mir .tk {
+    font-size: 12px !important;
+  }
+  .pl.mir > em {
+    position: absolute;
+    font: 500 13px/24px var(--sans);
+    color: var(--sun);
+    white-space: nowrap;
+  }
   .tk.hot {
     background: var(--sun) !important;
     color: #0a0a0b !important;
@@ -2731,11 +2794,23 @@
     .xr-steps li {
       border: 0 !important;
     }
-    .xr-steps li:not(:has([aria-current])) {
-      display: none;
+    /* the steps lie on one another, so the page keeps its height when the longest one comes */
+    .xr-steps {
+      display: grid;
     }
-    .xr-steps [aria-current] p {
-      min-height: 6em;
+    .xr-steps li {
+      grid-area: 1 / 1;
+    }
+    .xr-steps li:not(:has([aria-current])) {
+      visibility: hidden;
+    }
+    .xr-steps p {
+      max-height: none !important;
+      margin-top: 5px;
+      transition: none;
+    }
+    .xr-steps a {
+      display: block;
     }
     .xr-flip {
       margin-top: 4px;
@@ -2746,6 +2821,7 @@
       margin-top: 14px;
       padding: 11px 15px;
       font-size: 14px;
+      min-height: 118px;
     }
   }
   @media (max-width: 620px) {
@@ -3429,12 +3505,14 @@
     .xr-ex {
       top: 22px;
     }
+    /* from the top, so the title stays where it is while the steps open and close */
     .xr-side {
-      padding-top: 150px;
+      justify-content: flex-start;
+      padding-top: 118px;
       width: min(31%, 390px);
     }
     .xr {
-      height: clamp(760px, calc(100svh - 68px), 980px);
+      height: clamp(820px, calc(100svh - 68px), 980px);
     }
   }
   .lab::after {
