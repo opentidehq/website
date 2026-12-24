@@ -116,11 +116,11 @@ One small function is easy to overlook and dangerous to get wrong: the one that 
 
 A rule is never alone. It refers to an objective, the objective to a threat, and an id may only be used once. Checking all of that again at every key would be correct, and far too slow. So opentide remembers what it found for each object, and works out what your edit can change.
 
-<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down, the times are measured.">
+<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down, the times are measured with 1.4.1.">
   <Repository />
 </Figure>
 
-Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files, and then everything is checked again. That takes about a third of a second with 5,000 objects. It's the slow case, and we would like it to be faster.
+Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files, and in 1.4.1 everything is then checked again. That takes about a third of a second with 5,000 objects. It's the slow case, and 1.5.0 fixes it. opentide now works out which files a new name can reach and checks only those. In our benchmark, that took a key in a rule's name from 579 milliseconds to 6.
 
 Then there is the question of who goes first. VS Code regularly asks for the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
 
@@ -178,23 +178,58 @@ Of 10,975 queries, 50 got two answers. We know those cases, and some are on purp
 
 This has limits. CrowdStrike doesn't publish a parser for its query language, so there we depend on the documentation, public rules and what people report to us. If opentide underlines something that works on your platform, [tell us](https://github.com/opentidehq/opentide/issues). It will be one more square.
 
-## What's next: one layer deeper
+## What's next: the layer beneath
 
-Everything above tells you whether a query is well formed. It doesn't tell you what the query *does*, and there the languages hide things from you:
+Everything so far tells you whether a query is well formed. It doesn't tell you what the query *does*. Those are different questions, and the second one is harder than it looks:
 
-<Figure wide caption="A preview of the MIR, simplified. It isn't in a release yet. What the four engines do with the event is from the vendors' documentation.">
+<Figure wide caption="Yellow events are kept. The MIR's lines follow its specification, and the answers are those of the specification's own test program, not of a live tenant. None of this is in a release yet.">
   <Meaning />
 </Figure>
 
-A rule that drops this logon has a hole in it, and no error will ever tell you. The same goes for upper and lower case, for which row a `dedup` keeps, and for the 1,000 rows ES|QL returns when a query doesn't name a limit.
+Nobody did anything wrong here. Each query is valid, and each engine does what its documentation says. But a rule that drops the logon without a user has a hole in it, and no error will ever tell you. It's the same with which row a `dedup` keeps, which side of midnight a burst of logons falls on, and the 1,000 rows ES|QL returns when a query doesn't name a limit.
 
-So we're building another layer under the syntax tree, a mid-level intermediate representation, or MIR. Compilers have had this for a long time. Rust's own is what lets it check that memory is used safely. The MIR is one small language beneath the query languages. It writes out what a query means, so one check can cover them all. Where a vendor doesn't say what its engine does, the MIR says that too, instead of guessing.
+So we're building one more layer under the syntax tree: a mid-level intermediate representation, or MIR. **The MIR is one small language beneath the query languages. It writes out what a query means, so one check can cover them all.** You never write it yourself. opentide will translate each query into it, the way a compiler does. Rust's compiler has a MIR as well, and it's where Rust checks that your program uses memory safely, because on that level there is nothing left to guess.
 
-Today, a check that understands KQL has to be written again for SPL. With the MIR we write it once. The first ones we want will look for the ways around a rule, such as an exclusion that an attacker can switch on by choosing the right user agent. After that, opentide could tell you whether a rule still detects the same thing once you've moved it from Splunk to Sentinel. You'd see all of it in your editor, from the same language server.
+This is the ES|QL query from the figure, as the specification writes it:
+
+```json
+{
+  "node": "filter",
+  "input": { "node": "source", "name": "events" },
+  "where": {
+    "test": { "field": "user" },
+    "op": "eq",
+    "values": [{ "const": "admin" }],
+    "negated": true,
+    "case": "exact",
+    "missing": "unknown"
+  }
+}
+```
+
+The last two lines weren't in the query. For KQL, `missing` would be `true`, and a translation that leaves it out is refused, so nobody can forget to ask. The rest of the language is made the same way. It has 22 kinds of steps, such as filtering, grouping, joining and following a sequence of events, and on top of them it describes when rows become alerts, with the schedule, the delays and the limits.
+
+It also has a way to say "we don't know". Where a vendor doesn't document what its engine does, the MIR lists the possible answers, and a check has to be right for all of them. Where a query calls something nobody can look into, such as a machine learning model, it says that too. And every part remembers where it came from, so that a finding can still underline the words you wrote.
+
+### What it makes possible
+
+**One check for many languages.** Today, a check that understands KQL has to be written again for SPL, and again for ES|QL. On the MIR we write it once. The first ones will look for ways around a rule. Take a rule for AWS that skips every caller whose user agent contains "Terraform", to avoid noise. The caller writes the user agent, so anyone who knows this can switch the rule off. An exclusion like that looks different in every language, and means the same in all of them.
+
+**Comparing two queries.** When you move a rule from Splunk to Sentinel, you want to know whether it still detects the same things. With both in the MIR, opentide can compare what they do instead of how they're written.
+
+**Trying a rule without a tenant.** Give a rule a handful of events, and opentide can work out which alerts to expect, on your laptop, before anything is deployed.
+
+**Proof.** Further out, a rule could state the behaviour it has to catch, and opentide could prove that the query catches it, on every possible log and not just on the ones you tested with.
+
+All of it would reach you the way everything in this post does, as an underline in your editor and an answer to your agent, from the same language server.
+
+### How far along it is
+
+The [specification](https://github.com/opentidehq/specifications/blob/main/specs/mir.md) is public and accepted. To test it, AI agents translated 42 public rules from its text alone, two for each rule and neither seeing the other's work. Wherever they disagreed, the text was corrected. By the last round, no rule needed a part that was missing. We're now writing the code, and proving it as we go, because every check on top will believe what this layer says. What we haven't done yet is compare it with the vendors' engines.
 
 A shared form for detection queries isn't a new idea. [Sigma](https://sigmahq.io/) is one by design, [Rosetta](https://github.com/JamesFromWork/Rosetta-SIEM-detection-rule-translator) translates rules through one, and in [ARuleCon](https://arxiv.org/abs/2604.06762) a language model writes one. Those are made for translating. We haven't found one that defines what a query means, down to a missing field, and that is made for checking.
 
-The [specification](https://github.com/opentidehq/specifications/blob/main/specs/mir.md) is public and accepted. The code is being written now and isn't in a release yet. It will cover the languages that search events. YARA stays outside, because it searches files.
+It will cover the languages that search events. YARA stays outside, because it searches files.
 
 ## Try it
 

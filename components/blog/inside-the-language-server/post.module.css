@@ -552,21 +552,31 @@
 }
 
 /* ---- the layer below ---- */
-.code .event {
-  opacity: 0;
-  transition: opacity 0.4s;
+.code .meaning {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.event[data-on] {
-  opacity: 1;
+.meaning > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11.5em minmax(0, 1.75fr);
+  gap: 10px 20px;
+  align-items: center;
+  padding: 12px 16px !important;
+  border-radius: 8px;
+  background: #17181c;
 }
-.event b {
-  margin-right: 0.6em;
+.meaning li::before {
+  content: none;
 }
-.event span {
-  margin-left: 0.4em;
-  color: var(--sun);
+.code .meaning > li > * {
+  margin: 0 !important;
 }
-.code .event code,
+.meaning p b {
+  display: block;
+}
 .code .meaning code {
   padding: 0;
   border: 0;
@@ -576,61 +586,108 @@
   font-variant-ligatures: none;
   overflow-wrap: anywhere;
 }
-.code .meaning {
+.meaning dl {
   display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 18px 0 0;
-  list-style: none;
-}
-.meaning li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.4em minmax(0, 1.5fr);
-  gap: 6px 20px;
-  align-items: center;
-  padding: 12px 16px !important;
-  border-radius: 8px;
-  background: #17181c;
-  transition: background 0.4s;
-}
-.meaning li::before {
-  content: none;
-}
-.meaning li[data-found] {
-  background: #4a1c20;
-}
-.code .meaning li > * {
-  margin-block: 0 !important;
-}
-.meaning p b {
-  display: block;
-}
-.meaning p:nth-child(n + 2) {
+  gap: 2px;
   opacity: 0;
-  transform: translateX(-10px);
+  transform: translateY(-8px);
   transition:
-    opacity 0.4s,
-    transform 0.4s;
+    opacity 0.5s,
+    transform 0.5s;
 }
-.meaning p[data-on]:nth-child(n + 2) {
+.meaning dl[data-on] {
   opacity: 1;
   transform: none;
 }
-.meaning p:nth-child(2) {
-  color: #ff9a8f;
-  font-weight: 620;
+.code .meaning dl > div {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 1fr);
+  margin: 0;
+  padding: 1px 8px;
+  border-radius: 4px;
+  transition: background 0.4s;
 }
-.meaning p[data-kept]:nth-child(2) {
-  color: #5ee08a;
+.meaning dl > div[data-found] {
+  background: #8c2a30;
+}
+.code .meaning dt,
+.code .meaning dd {
+  margin: 0;
+  padding: 0;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 400;
+}
+.code .meaning dt {
+  color: var(--sky);
+}
+.meaning ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  list-style: none;
+}
+.meaning ol li {
+  display: grid;
+  align-content: center;
+  min-height: 52px;
+  padding: 4px 2px !important;
+  border-radius: 4px;
+  background: #2a2c31;
+  color: #b9bec9;
+  font-size: 15px;
+  line-height: 1.25;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(-14px);
+  transition:
+    opacity 0.35s,
+    transform 0.35s,
+    background 0.2s;
+}
+.meaning ol li[data-on] {
+  opacity: 1;
+  transform: none;
+}
+.meaning ol li[data-kept] {
+  background: var(--sun);
+  color: #001489;
+}
+.meaning ol li[data-yours] {
+  box-shadow: 0 0 0 2px #0a0a0b, 0 0 0 4px var(--sky);
+}
+.meaning ol span {
+  overflow: hidden;
+  font-weight: 620;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .meaning small {
-  display: block;
-  color: var(--sky);
-  font-size: 14px;
-  font-weight: 620;
+  font-size: 13px;
 }
-.meaning em {
-  color: var(--sun);
+.yours {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.yours input {
+  width: 12em;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid var(--sky);
+  border-radius: 8px;
+  background: #17181c;
+  color: #fff;
+  font: 500 16px var(--mono);
+}
+.yours input::placeholder {
+  color: #b9bec9;
+}
+.yours input:focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: 2px;
 }
 
 /* ---- your own query ---- */
@@ -917,11 +974,20 @@
   .layers li {
     grid-template-columns: minmax(0, 1fr);
   }
-  .meaning li {
-    grid-template-columns: minmax(0, 1fr) auto;
+  .meaning > li {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12px !important;
   }
-  .meaning p:last-child {
-    grid-column: 1 / -1;
+  .code .meaning ol {
+    gap: 5px;
+    padding: 0;
+  }
+  .code .meaning ol li {
+    padding: 4px 0 !important;
+    font-size: 14px;
+  }
+  .yours {
+    justify-content: flex-start;
   }
   .panel .steps {
     grid-template-columns: minmax(0, 1fr);
