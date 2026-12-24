@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 /**
- * Runs "Start from the threat" on the built home page (`out/`) the way a phone does. An animation
- * that stops throws nothing, so only a browser can tell. It checks that the story:
+ * Runs "Start from the threat" and the end of "One query, taken apart" on the built home page
+ * (`out/`) the way a phone does. An animation that stops throws nothing, so only a browser can
+ * tell. It checks that the query is lowered into the MIR with its layers and the page's height
+ * unchanged, and that the story:
  *
  *   - goes on by itself after a thumb lands on a threat to scroll the page,
  *   - comes back after the phone took the graphics card away (the reader opened another app),
@@ -113,6 +115,38 @@ const checks = {
     await page.evaluate(() => document.querySelectorAll('#model [data-stops] button')[2].click());
     await until(page, 'The scene did not follow the button', ({ labels }) => labels[CLOUDTRAIL] && !labels[ALERT], 10);
   },
+
+  async 'the query is mended and lowered into the MIR without a jump'(page) {
+    const toStage = () => document.querySelector('#query .xr-stage').scrollIntoView({ block: 'center', behavior: 'instant' });
+    await page.waitForSelector('#query [data-xr-ex] button');
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(toStage);
+      await page.waitForTimeout(300);
+    }
+    // from the answer on, so the whole run is not waited for
+    await page.evaluate(() => {
+      [...document.querySelectorAll('#query .xr-steps button')].at(-2).click();
+      document.querySelector('#query [data-xr-play]').click();
+    });
+    const seen = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const section = document.querySelector('#query');
+          const layers = [...section.querySelectorAll('.pl')];
+          const words = () => [...section.querySelectorAll('.pl.mir > .tk')].map((word) => Number(word.style.opacity));
+          const heights = new Set();
+          const start = performance.now();
+          (function frame() {
+            heights.add(section.offsetHeight);
+            const step = section.querySelector('.xr-steps [aria-current] b').textContent;
+            const landed = step.startsWith('MIR') && words().every((opacity) => opacity === 1);
+            if (!landed && performance.now() - start < 45_000) return requestAnimationFrame(frame);
+            resolve({ step, landed, heights: [...heights], kept: layers.every((layer) => layer.isConnected) });
+          })();
+        }),
+    );
+    if (!seen.landed || !seen.kept || seen.heights.length > 1) throw new Error(`It jumped or stopped: ${JSON.stringify(seen)}`);
+  },
 };
 
 const site = process.argv[2] ? { address: process.argv[2], close() {} } : await serve();
@@ -147,4 +181,4 @@ for (const [name, check] of Object.entries(checks)) {
 await browser.close();
 site.close();
 if (failed) process.exit(1);
-console.log(`"Start from the threat" works on a phone (${engine})`);
+console.log(`The home page's animations work on a phone (${engine})`);

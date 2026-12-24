@@ -1558,18 +1558,25 @@
     box-shadow: none;
     border: 2px dashed var(--sun);
   }
-  .xr-mir .pl {
+  .pl.mir {
     transition: none;
   }
-  .xr-mir .say {
-    transition: opacity 0.35s;
+  /* three layers are left, and the names of the upper two move beside them, off the layer below */
+  .low .pl.text > u,
+  .low .pl.tree > u {
+    left: calc(100% + 44px);
+    top: 0;
+    color: #fff;
+    animation: xr-name 0.6s 0.3s both;
   }
-  .xr-mir .say > u {
-    top: -52px;
-    font-size: 18px;
+  @keyframes xr-name {
+    from {
+      opacity: 0;
+    }
   }
   .pl.mir > u {
-    font-size: 18px;
+    color: #fff;
+    opacity: 1 !important;
   }
   .pl.mir > u i,
   .xr-steps em {
@@ -1594,83 +1601,20 @@
   .xr-steps [aria-current] + a {
     display: block;
   }
-  .ml {
-    position: absolute;
-    left: 0;
-    right: 0;
-    white-space: pre;
-    font: 500 15px/24px var(--mono);
-    font-variant-ligatures: none;
+  .pl.mir .tk {
+    font: 500 13.5px/26px var(--mono) !important;
+    height: 26px;
     color: var(--code-ink);
-    padding: 4px 0;
+    transition: background 0.15s;
   }
-  .ml::before {
-    content: "";
+  .xl .pl.mir .tk {
+    font-size: 12px !important;
+  }
+  .pl.mir > em {
     position: absolute;
-    inset: 1px -14px;
-    border-radius: var(--s);
-  }
-  .ml.lit::before {
-    background: color-mix(in srgb, var(--k) 24%, transparent);
-  }
-  .ml > * {
-    position: relative;
-  }
-  /* where a thread starts or lands: at the first line, just outside the text */
-  .ml > i {
-    position: absolute;
-    left: -15px;
-    top: 15px;
-    width: 2px;
-    height: 2px;
-  }
-  .ml.r > i,
-  .ml.both > i:last-child {
-    left: auto;
-    right: -15px;
-  }
-  .ml.m > span {
-    position: absolute;
-    top: 4px;
-  }
-  .ml.m b {
-    color: var(--k);
-    font-weight: 700;
-  }
-  .ml em {
-    font: 500 14px/18px var(--sans);
-    color: var(--code-mut);
-  }
-  .ml.m > em {
-    position: absolute;
-    top: 7px;
-  }
-  .ml.m > span > em {
-    display: block;
-  }
-  .ml em.d {
+    font: 500 13px/24px var(--sans);
     color: var(--sun);
-  }
-  .ml.rest {
-    opacity: 0.6;
-  }
-  .ml.rest em {
-    margin-left: 20px;
-  }
-  .xr-mir.narrow[data-side="0"] .s1,
-  .xr-mir.narrow[data-side="1"] .s0 {
-    opacity: 0 !important;
-    pointer-events: none;
-  }
-  .xr-mir.narrow[data-side="0"] .n1,
-  .xr-mir.narrow[data-side="1"] .n0 {
-    display: none !important;
-  }
-  .xr-mir.narrow .ml em {
-    font-size: 16px;
-  }
-  .xr-card[data-mir] {
-    display: none;
+    white-space: nowrap;
   }
   .tk.hot {
     background: var(--sun) !important;
@@ -2776,11 +2720,23 @@
     .xr-steps li {
       border: 0 !important;
     }
-    .xr-steps li:not(:has([aria-current])) {
-      display: none;
+    /* the steps lie on one another, so the page keeps its height when the longest one comes */
+    .xr-steps {
+      display: grid;
     }
-    .xr-steps [aria-current] p {
-      min-height: 6em;
+    .xr-steps li {
+      grid-area: 1 / 1;
+    }
+    .xr-steps li:not(:has([aria-current])) {
+      visibility: hidden;
+    }
+    .xr-steps p {
+      max-height: none !important;
+      margin-top: 5px;
+      transition: none;
+    }
+    .xr-steps a {
+      display: block;
     }
     .xr-flip {
       margin-top: 4px;
@@ -2791,28 +2747,7 @@
       margin-top: 14px;
       padding: 11px 15px;
       font-size: 14px;
-    }
-    .xr-card[data-mir]:not([data-off]) {
-      display: block;
-      padding: 0;
-      background: none;
-    }
-    .xr-say {
-      display: flex;
-      pointer-events: auto;
-      gap: 8px;
-    }
-    .xr-say button {
-      flex: 1;
-      min-height: 44px;
-      border: 1px solid var(--code-line);
-      border-radius: var(--r);
-      color: #fff;
-      font-weight: 640;
-    }
-    .xr-say [aria-pressed="true"] {
-      background: #fff;
-      color: var(--blue);
+      min-height: 118px;
     }
   }
   @media (max-width: 620px) {
@@ -3484,8 +3419,10 @@
     .xr-ex {
       top: 22px;
     }
+    /* from the top, so the title stays where it is while the steps open and close */
     .xr-side {
-      padding-top: 150px;
+      justify-content: flex-start;
+      padding-top: 130px;
       width: min(31%, 390px);
     }
     .xr {
