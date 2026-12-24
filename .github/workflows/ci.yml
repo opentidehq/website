@@ -105,6 +105,14 @@ jobs:
       - name: Verify synced docs compiled as MDX
         run: pnpm verify:docs
 
+      - name: Run the home page's data model as a phone does (Chrome)
+        run: pnpm verify:motion
+        env:
+          CHANNEL: chrome
+
+      - name: Run it in WebKit, the engine of every browser on an iPhone
+        run: pnpm exec playwright-core install --with-deps webkit && BROWSER=webkit pnpm verify:motion
+
   upstream:
     # What the hourly "Sync docs and deploy" decides with: this change, with opentide's
     # `development` and the specifications' `main` at vendor/, through the same
