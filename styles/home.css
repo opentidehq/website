@@ -798,52 +798,55 @@
   .laws q {
     color: var(--ink);
   }
-  /* who runs it */
+  /* who runs it: white cards, so each logo keeps the ground it was drawn for */
   .users {
-    padding: clamp(40px, 4.6vw, 72px) 0;
-    border-bottom: 1px solid var(--line);
-  }
-  .users h2 {
-    font-size: 19px;
-    font-weight: 560;
-    letter-spacing: -0.02em;
-    color: var(--mut);
+    background: var(--wash);
   }
   .users ul {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2.4fr));
-    gap: 28px clamp(24px, 3vw, 48px);
-    margin-top: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 1fr;
+    gap: 16px;
+    margin-top: clamp(30px, 4vw, 60px);
   }
-  .users li > a {
-    display: block;
+  .users .card h3 {
+    font-size: 24px;
+    letter-spacing: -0.035em;
+  }
+  .users .card {
+    background: #fff;
+    gap: 6px;
+  }
+  .users .card > a {
     text-decoration: none;
   }
-  .users li > a:hover b {
+  .users .card > a:hover h3 {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
   }
   .u-logo {
     display: flex;
     align-items: center;
-    height: 72px;
+    height: clamp(112px, 10.5vw, 150px);
+    padding-bottom: 28px;
   }
   .u-logo img {
     display: block;
     max-width: 100%;
-    object-fit: contain;
-    object-position: left;
+    height: auto;
   }
-  .users b {
-    display: block;
-    margin-top: 16px;
-    font-size: 19px;
-    font-weight: 620;
-    letter-spacing: -0.025em;
+  @media (max-width: 700px) {
+    .users ul {
+      grid-template-columns: minmax(0, 1fr);
+      grid-auto-rows: auto;
+    }
+    .u-logo {
+      height: 104px;
+    }
   }
-  .users p {
-    margin-top: 4px;
+  .users .card p {
     max-width: 30em;
-    font-size: 16px;
+    font-size: 16.5px;
     line-height: 1.45;
     color: var(--mut);
   }
@@ -2560,7 +2563,6 @@
     .head,
     .get > div,
     .get ul,
-    .users ul,
     .start-g {
       grid-template-columns: minmax(0, 1fr);
     }

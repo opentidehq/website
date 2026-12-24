@@ -30,7 +30,6 @@ export default function HomePage() {
     <div className="home">
       <HoldAnchor />
       <Hero />
-      <Users />
       <WhyNow />
       <Loop />
       <Session />
@@ -39,6 +38,7 @@ export default function HomePage() {
       <Query />
       <Outcomes />
       <Platforms />
+      <Users />
       <Start />
     </div>
   );
