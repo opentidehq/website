@@ -34,6 +34,8 @@ opentide setup skills --claude-code --yes   # writes CLAUDE.md and the skills
 
 Other agents have flags of their own: `opentide setup mcp --help`.
 
+For the person's editor: `code --install-extension opentide.opentide-vscode` in VS Code, or `opentidehq.opentide` from Open VSX in Cursor, Windsurf, VSCodium and Kiro. A `.vsix` is on every [release](https://github.com/opentidehq/vscode-extension/releases/latest).
+
 ## Read more
 
 - [Quickstart](/docs/usage/quickstart.md)
