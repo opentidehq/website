@@ -106,9 +106,9 @@ Most of these are far from everyday use. In four of the six, production has to c
 
 Our tests had passed, because none of them tried these orders. A proof does not let you leave one out, so just designing it was enough to find the bugs.
 
-The fixes all follow one rule: when opentide cannot tell whose rule it is, the rule stays. From 1.5.0, opentide's own code is held to it as well. A delete can only be sent with a permission, and a single proved function hands those out. If a new feature forgets to ask, it does not compile.
+The fixes all follow one rule: when opentide cannot tell whose rule it is, the rule stays. They ship in 1.5.0, each with its test. What is proved so far is the model in the figure, for any number of runs. The next step, planned for 1.6.0, is to hold opentide's own code to the same promise. A delete will only be sent with a permission, and a single proved function will hand those out. If a new feature forgets to ask, it will not compile.
 
-So for what is proved, we are as certain as software gets: the code keeps its promise, for every input and in every order. What a proof cannot check is what it is told. If a platform says a rule is gone, or git shows an old branch, the proof takes it as given.
+For what is proved, we are as certain as software gets: with the fixes in, no order of runs makes the model lose production's rule. What a proof cannot check is what it is told. If a platform says a rule is gone, or git shows an old branch, the proof takes it as given.
 
 ## Every check has a check
 
