@@ -575,6 +575,21 @@
     inset: 0;
     pointer-events: none;
   }
+  /* what the river shows until its water is drawn, and all it shows where that cannot be */
+  .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  .river[data-live] .still {
+    display: none;
+  }
+  .river:not([data-live]) :is(canvas, .tags7) {
+    visibility: hidden;
+  }
   .river[data-near] {
     cursor: grab;
   }
@@ -2648,14 +2663,11 @@
     .leaf + .leaf {
       border-left: 0;
     }
-    .stops {
-      display: flex;
-      overflow-x: auto;
-      margin-inline: calc(var(--gut) * -1);
-      padding-inline: var(--gut);
+    .stops b {
+      font-size: clamp(17px, 2.3vw, 22px);
     }
-    .stops button {
-      flex: 0 0 190px;
+    .stops span {
+      font-size: 14px;
     }
     .trail-f {
       flex-direction: column;
@@ -2740,8 +2752,20 @@
     .river {
       height: 290px;
     }
+    .stops {
+      display: flex;
+      overflow-x: auto;
+      margin-inline: calc(var(--gut) * -1);
+      padding-inline: var(--gut);
+    }
     .stops button {
-      flex-basis: 158px;
+      flex: 0 0 158px;
+    }
+    .stops b {
+      font-size: 20px;
+    }
+    .stops span {
+      font-size: 15px;
     }
     .tags7 div {
       font-size: 12px;
