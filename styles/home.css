@@ -816,17 +816,32 @@
     margin-top: 22px;
   }
   .users li > a {
-    font-size: clamp(24px, 2vw, 30px);
-    line-height: 1.12;
-    font-weight: 600;
-    letter-spacing: -0.042em;
+    display: block;
     text-decoration: none;
   }
-  .users li > a:hover {
+  .users li > a:hover b {
     text-decoration: underline;
   }
+  .u-logo {
+    display: flex;
+    align-items: center;
+    height: 72px;
+  }
+  .u-logo img {
+    display: block;
+    max-width: 100%;
+    object-fit: contain;
+    object-position: left;
+  }
+  .users b {
+    display: block;
+    margin-top: 16px;
+    font-size: 19px;
+    font-weight: 620;
+    letter-spacing: -0.025em;
+  }
   .users p {
-    margin-top: 8px;
+    margin-top: 4px;
     max-width: 30em;
     font-size: 16px;
     line-height: 1.45;
