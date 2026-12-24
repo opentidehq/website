@@ -11,6 +11,7 @@ pnpm test
 pnpm types:check
 SKIP_SYNC=1 pnpm build      # or: pnpm exec next build && pnpm build:markdown
 pnpm verify:docs
+pnpm verify:motion          # after a change to lib/motion/ or the home page's data model
 ```
 
 CI (`.github/workflows/ci.yml`) runs the same on every pull request, plus `pnpm check:docs`.
