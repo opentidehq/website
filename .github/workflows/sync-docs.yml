@@ -112,7 +112,7 @@ jobs:
           fi
           echo "GIT_SSH_COMMAND=" >> "$GITHUB_ENV"
 
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
       - uses: actions/setup-node@v7
         with:
