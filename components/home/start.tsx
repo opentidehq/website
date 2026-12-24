@@ -29,6 +29,9 @@ export function Start() {
             <Link className="btn ghost" href="/docs/usage/quickstart/">
               Open the quickstart
             </Link>
+            <p>
+              Working in an editor? <a href="#editors">Get the VS Code extension</a>.
+            </p>
           </div>
         </div>
       </div>

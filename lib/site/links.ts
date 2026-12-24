@@ -17,6 +17,14 @@ export const library = {
   text: 'Threats, objectives and rules we have open sourced, written in opentide.',
 };
 
+/** Where the VS Code extension installs from. The two stores hold the same build under different ids. */
+export const extension = {
+  marketplace: 'https://marketplace.visualstudio.com/items?itemName=opentide.opentide-vscode',
+  openVsx: 'https://open-vsx.org/extension/opentidehq/opentide',
+  vsix: 'https://github.com/opentidehq/vscode-extension/releases/latest',
+};
+export const editorInstall = 'code --install-extension opentide.opentide-vscode';
+
 const under = (pathname: string, href: string) => `${pathname.replace(/\/+$/, '')}/`.startsWith(href);
 
 /** The tab a page belongs to: the longest one, because the specifications live under `/docs/`. */
@@ -32,6 +40,7 @@ export const footerColumns: readonly { title: string; links: readonly SiteLink[]
     title: 'Start',
     links: [
       { label: 'Quickstart', href: '/docs/usage/quickstart/' },
+      { label: 'VS Code extension', href: '/#editors' },
       { label: 'Tutorial', href: '/docs/usage/tutorial/' },
       { label: 'Why opentide', href: '/docs/usage/why-opentide/' },
     ],
