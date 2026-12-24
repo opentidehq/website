@@ -7,12 +7,12 @@ import styles from './post.module.css';
 
 /** Medians in ms, over 15 public Sentinel rules, 12 ES|QL rules and 50 YARA files. `times` is theirs over ours. */
 const PAIRS = [
-  { times: 20, by: 'Microsoft', other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, one keystroke', theirs: 12, ours: 0.58 },
-  { times: 23, by: 'Microsoft', other: 'Microsoft’s JavaScript library', what: 'KQL in a browser, one query', theirs: 23.3, ours: 1 },
-  { times: 56, by: 'Microsoft', other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, from a cold start', theirs: 620, ours: 11 },
-  { times: 2, by: 'Elastic', other: 'Elastic’s own parser', what: 'ES|QL in a browser, one query. Elastic’s only parses, opentide also checks', theirs: 0.15, ours: 0.076 },
-  { times: 1.8, by: 'Microsoft', other: 'Microsoft’s .NET library', what: 'KQL on a server, one query', theirs: 0.65, ours: 0.36 },
-  { times: 1.6, by: 'VirusTotal', other: 'VirusTotal’s language server', what: 'YARA in an editor, one keystroke', theirs: 2.25, ours: 1.41 },
+  { times: 13, by: 'Microsoft', other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, one keystroke', theirs: 17.2, ours: 1.29 },
+  { times: 27, by: 'Microsoft', other: 'Microsoft’s JavaScript library', what: 'KQL in a browser, one query', theirs: 32.8, ours: 1.23 },
+  { times: 63, by: 'Microsoft', other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, from a cold start', theirs: 971, ours: 15.3 },
+  { times: 2.2, by: 'Elastic', other: 'Elastic’s own parser', what: 'ES|QL in a browser, one query. Elastic’s only parses, opentide also checks', theirs: 0.183, ours: 0.082 },
+  { times: 1.5, by: 'Microsoft', other: 'Microsoft’s .NET library', what: 'KQL on a server, one query', theirs: 0.92, ours: 0.62 },
+  { times: 1.6, by: 'VirusTotal', other: 'VirusTotal’s language server', what: 'YARA in an editor, one keystroke', theirs: 2.84, ours: 1.82 },
 ];
 const EACH = 1.9;
 const ENDS = PAIRS.map((_, i) => 0.4 + EACH * (i + 1));

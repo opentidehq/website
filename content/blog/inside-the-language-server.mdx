@@ -1,6 +1,6 @@
 ---
 title: Five mistakes in one rule, found while you type
-description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It checks a query up to 23 times as fast as the vendors' own tools. This is how it's built.
+description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It checks a query up to 27 times as fast as the vendors' own tools. This is how it's built.
 author: opentide
 date: 2026-12-23
 tags:
@@ -44,19 +44,19 @@ It also has to agree with the pipeline. The findings in your editor come from th
 
 You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
 
-<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with opentide 1.4.1, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files. For these languages, 1.5.0 needs the same number of processor instructions, within 3 percent.">
+<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with the released opentide 1.5.0, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files.">
   <Race />
 </Figure>
 
-opentide was faster every time. When Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) has answered one keystroke, opentide has had time to answer 20. In a browser it checks 23 Sentinel queries while the JavaScript version of Microsoft's library checks one. And when you open the editor in the morning, the first findings are there after 11 milliseconds instead of 620.
+opentide was faster every time. When Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) has answered one keystroke, opentide has had time to answer 13. In a browser it checks 27 Sentinel queries while the JavaScript version of Microsoft's library checks one. And when you open the editor in the morning, the first findings are there after 15 milliseconds instead of almost a second.
 
-Those 12 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.8 times as fast as Microsoft's .NET library, in 23 MB of memory instead of 340.
+Those 17 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.5 times as fast as Microsoft's .NET library, in about 20 MB of memory instead of more than 200.
 
-Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
+Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes more than twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 80 MB instead of 17, because it carries every other language with it.
 
-How big the lead is depends on the machine, too. We repeated everything with a build of 1.5.0 on a day when the same kind of machine ran much slower. opentide won every row again, but it was 13 times as fast as Kusto Explorer instead of 20, because waiting takes the same time on any machine. In the browser it was 26 times instead of 23.
+How big the lead is depends on the machine, too. We ran the comparison on three occasions, and opentide won every row each time. On the fastest machine we got, it was 20 times as fast as Kusto Explorer and 23 times as fast as the JavaScript library. The figure shows the latest run, because it has the current version of opentide.
 
-Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
+Seventeen milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
 
 And you notice it with coding agents. An agent gets the same findings and the same fixes, from the same code, so it can correct a rule after every edit without waiting for anyone to point out the mistake. That is detection at machine speed. Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions, and that only works if the checks underneath are fast and right.
 
@@ -118,11 +118,11 @@ One small function is easy to overlook and dangerous to get wrong: the one that 
 
 A rule is never alone. It refers to an objective, the objective to a threat, and an id may only be used once. Checking all of that again at every key would be correct, and far too slow. So opentide remembers what it found for each object, and works out what your edit can change.
 
-<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down. The times are medians with 1.4.1 and a build of 1.5.0, taken in turns on one machine that was slower than the one in the comparison above.">
+<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down. The times are medians with the released 1.4.1 and 1.5.0, taken in turns on one machine.">
   <Repository />
 </Figure>
 
-Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files. Up to 1.4.1, opentide then checked everything again, and with 5,000 objects that took more than half a second for every key in a rule's name. In 1.5.0 it works out which files the name can reach, and checks only those. The same key now takes 23 milliseconds, 25 times less than before. Opening the folder got faster as well, because files that aren't open are now checked on every core at once.
+Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files. Up to 1.4.1, opentide then checked everything again, and with 5,000 objects that took more than half a second for every key in a rule's name. In 1.5.0 it works out which files the name can reach, and checks only those. The same key now takes 23 milliseconds, 22 times less than before. Opening the folder got faster as well, because files that aren't open are now checked on every core at once.
 
 Then there is the question of who goes first. VS Code regularly asks for the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
 

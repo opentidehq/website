@@ -7,7 +7,7 @@ import styles from './post.module.css';
 
 /** Before and after one change each, in ms, both measured on the same machine. */
 const GAINS = [
-  { what: 'A key in a rule’s name, with 5,000 objects', was: 571, now: 23, unit: 'ms' },
+  { what: 'A key in a rule’s name, with 5,000 objects', was: 523, now: 23, unit: 'ms' },
   { what: 'Hovering, with 1,000 objects open', was: 73, now: 1, unit: 'ms' },
   { what: 'Checking and colouring an SPL query', was: 9.6, now: 0.14, unit: 'ms' },
   { what: 'Suggestions, while the whole repository is checked', was: 408, now: 6, unit: 'ms' },
