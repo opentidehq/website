@@ -938,6 +938,54 @@
   margin: 0;
 }
 
+/* ---- the wrong deletes ---- */
+.deletes {
+  border-radius: var(--r);
+  overflow: hidden;
+  background: var(--blue);
+}
+.deletes .tally {
+  color: #fff;
+}
+.deletes canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 900 / 490;
+}
+.line {
+  display: block;
+}
+.stopped {
+  color: var(--code-mut);
+  text-decoration: line-through;
+}
+.edge .kept {
+  color: var(--sun);
+}
+.edge .no {
+  color: #ff6b5e;
+}
+.way {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 22px 24px 24px;
+}
+.way small {
+  font-size: 14px;
+  color: var(--mut);
+}
+.way b {
+  font-size: 25px;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  font-weight: 630;
+}
+.fig .way p {
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+
 /* ---- the checks and what checks them ---- */
 .checks {
   margin: 0;
@@ -963,6 +1011,11 @@
   font-weight: 620;
 }
 
+@media (max-width: 620px) {
+  .deletes canvas {
+    aspect-ratio: 350 / 740;
+  }
+}
 @media (max-width: 820px) {
   .bar {
     padding: 12px 16px;

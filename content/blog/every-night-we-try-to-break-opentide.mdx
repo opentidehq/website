@@ -15,6 +15,7 @@ import { LookbackWrap } from '@/components/blog/every-night-we-try-to-break-open
 import { OneNight } from '@/components/blog/every-night-we-try-to-break-opentide/one-night';
 import { PlantABug } from '@/components/blog/every-night-we-try-to-break-opentide/plant-a-bug';
 import { ProveIt } from '@/components/blog/every-night-we-try-to-break-opentide/prove-it';
+import { WrongDeletes } from '@/components/blog/every-night-we-try-to-break-opentide/wrong-deletes';
 import { RoughEdges } from '@/components/blog/every-night-we-try-to-break-opentide/rough-edges';
 
 Coding agents open most of our changes now. We want to hand them more: whole features, many at once, without a person reading every line. That only works if opentide itself is close to bulletproof.
@@ -90,6 +91,24 @@ The promises opentide keeps today are practical ones. It never sends a change a 
 In all, 4,190 functions and lemmas are proved. When a change touches one, or anything it rests on, the proof runs again, which takes about three minutes for all of them. The first round fixed 57 defects, and 42 of those were found only by the proofs. Even writing the promises down helped: that is how we noticed that a lookback of `-5m` would have gone out as `--5m@m`.
 
 It is also what makes this work with agents. A proof does not care who wrote the code, or how sure they sounded.
+
+## Six ways to delete the wrong rule
+
+A proof can also cover a whole chain of events. Take a promise that every team counts on: a pull request may change the rule that production runs, but it never deletes it. Many teams have one SIEM for both, so a pull request is tested right next to the rules that are on duty.
+
+To prove that, you have to go through every delete opentide can send, and say why it is safe. On 24 December, while we were designing that proof, we could not say it for five of them. The review of the fixes found a sixth.
+
+<Figure wide caption="Every dot is four runs in one order. They count the ways it can happen, not how often it does. This is a small model of how opentide deploys, and the last step is what Verus said about it.">
+  <WrongDeletes />
+</Figure>
+
+Most of these are far from everyday use. In four of the six, production has to create a rule and then fail to save its record of it, and a pull request has to pick up that same rule before anyone repairs the record. The two on Carbon Black Cloud need less: a tenant that pull requests share with production, and a rename or a switched-off rule. For each one we wrote a test that lost the rule, and then the fix that keeps it.
+
+Our tests had passed, because none of them tried these orders. A proof does not let you leave one out, so just designing it was enough to find the bugs.
+
+The fixes all follow one rule: when opentide cannot tell whose rule it is, the rule stays. From 1.5.0, opentide's own code is held to it as well. A delete can only be sent with a permission, and a single proved function hands those out. If a new feature forgets to ask, it does not compile.
+
+So for what is proved, we are as certain as software gets: the code keeps its promise, for every input and in every order. What a proof cannot check is what it is told. If a platform says a rule is gone, or git shows an old branch, the proof takes it as given.
 
 ## Every check has a check
 

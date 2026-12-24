@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import { CELLS, CHECKS, LIMIT, MISSING, MUTANTS, caseOf, caughtBy, changed, original } from './guardrail.ts';
 import { depthOf, generators, shrink } from './kql.ts';
 import { LONGEST, before, payload, today } from './lookback.ts';
+import { BUGS, ORDERS, PLATFORMS, next, safeFrom, survives, type World } from './deletes.ts';
 import { EDGES, edgeAt, offAt } from './edges.ts';
 import { MONTHS } from './growth.ts';
 import { UNITS, anyCount, edgeOf, keeps, placeOf, run, share } from './proof.ts';
@@ -101,4 +102,23 @@ test('rough edges: the surface follows the documented line except on the five ed
   }
   assert.equal(edgeAt(0.2), null);
   for (let x = 0; x < 1; x += 0.001) if (edgeAt(x) === null) assert.equal(offAt(x), 0);
+});
+
+test('wrong deletes: each of the six bugs loses a rule, and with all fixed no order of four runs does', () => {
+  const histories = PLATFORMS.flatMap((platform) => [true, false].map((saved) => safeFrom(platform, saved)));
+  for (let closed = 0; closed <= BUGS.length; closed++) assert.ok(histories.some((half) => half.includes(closed)));
+  for (const platform of PLATFORMS)
+    for (const saved of [true, false]) for (let order = 0; order < ORDERS; order += 7) assert.ok(survives(platform, saved, order, BUGS.length));
+});
+
+test('wrong deletes: four of the six need a pull request to use a rule whose record was not saved', () => {
+  const without = (bug: number, world: Partial<World>, run: Parameters<typeof next>[1]) =>
+    next({ platform: 'Sysdig', saved: false, holds: 'production’s', alive: true, ...world }, run, (other) => other !== bug).alive;
+  assert.equal(without(4748, { platform: 'Carbon Black Cloud', saved: true, holds: 'nothing' }, 'rename'), false);
+  assert.equal(without(4749, { platform: 'Carbon Black Cloud', saved: true, holds: 'nothing' }, 'disable'), false);
+  for (const [bug, platform, run] of [[4750, 'Bitdefender', 'close'], [4751, 'Sysdig', 'rename'], [4752, 'CrowdStrike', 'stop bound'], [4763, 'Bitdefender', 'remove']] as const) {
+    assert.equal(without(bug, { platform }, run), false);
+    assert.equal(without(bug, { platform, saved: true }, run), true);
+    assert.equal(without(bug, { platform, holds: 'own' }, run), true);
+  }
 });
