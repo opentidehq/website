@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "9e7970b3cecd5ffea44724d44e9952e23544e261";
+export const CRATES_SOURCE = "2d30b8066a2040279c1f838ba7d502aba4ad119d";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -39,6 +39,7 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-s1ql", description: "opentide engine component: I/O-free S1QL 2.0 engine (SentinelOne STAR rule bodies). Internal: depend on the opentide crate." },
   { name: "opentide-schema", description: "opentide engine component: the Tide model as Rust code (serde, garde, schemars). Internal: depend on the opentide facade." },
   { name: "opentide-schema-derive", description: "opentide engine component: #[derive(FromNode)], the structural conversion of opentide-schema's models from the YAML node tree. Internal: depend on the opentide facade." },
+  { name: "opentide-semantics", description: "opentide engine component: what a detection query means, as Verus specifications (the detection MIR, specs/mir.md); a normal build erases them. Internal: depend on the opentide crate." },
   { name: "opentide-sigma", description: "opentide engine component: I/O-free Sigma engine (detection, correlation and filter documents; the standard and HarfangLab dialects). Internal: depend on the opentide crate." },
   { name: "opentide-spec", description: "opentide engine component: the ghost specifications and lemmas opentide's Verus proofs share (UTF-8 and UTF-16 lengths, splices, sorted spans); a normal build erases them. Internal: depend on the opentide crate." },
   { name: "opentide-spl", description: "opentide engine component: I/O-free SPL engine (parse, catalog, diagnostics). Internal: depend on the opentide crate." },
