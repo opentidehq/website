@@ -926,6 +926,53 @@
     margin-top: 22px;
     max-width: 52em;
   }
+  .get {
+    margin-top: clamp(44px, 5.4vw, 80px);
+    padding-top: clamp(28px, 3.2vw, 46px);
+    border-top: 2px solid var(--blue);
+  }
+  .get > div {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 14px clamp(28px, 5vw, 84px);
+    align-items: end;
+  }
+  .get h3 {
+    font-size: clamp(30px, 3.2vw, 48px);
+    line-height: 1.04;
+    letter-spacing: -0.045em;
+  }
+  .get ul {
+    display: grid;
+    grid-template-columns: minmax(0, 5.2fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
+    gap: 32px clamp(24px, 3vw, 48px);
+    margin-top: clamp(28px, 3.2vw, 44px);
+  }
+  .get li {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+  .get h4 {
+    font-size: 19px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+  }
+  .get li .btn {
+    margin-top: auto;
+  }
+  .get .shell {
+    max-width: 100%;
+    font-size: 14.5px;
+    padding-left: 16px;
+    gap: 8px;
+  }
+  .get .shell code {
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 6px 0;
+  }
   .lsp {
     border-left: 1px solid var(--code-line);
     display: flex;
@@ -2462,6 +2509,8 @@
       height: 520px;
     }
     .head,
+    .get > div,
+    .get ul,
     .start-g {
       grid-template-columns: minmax(0, 1fr);
     }

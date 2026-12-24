@@ -85,7 +85,7 @@ This is a breaking revision. [rule-1.0](/docs/specifications/specs/objects/rule-
 
 ### What the rule implements
 
-A **requirement** is an entry of an objective: `requirements[]` on [`objective::2.0`](/docs/specifications/specs/objects/objective-2.0/), `signals[]` on `objective::1.x`. A rule names either in the same way, by UUID, so an objective's migration changes no rule. The alert a rule raises is its signal.
+A **requirement** is an entry of an objective: `requirements[]` on [`objective::2.0`](/docs/specifications/specs/objects/objective-2.0/), `signals[]` on `objective::1.x`. A rule names either in the same way, by UUID, so an objective's migration changes no rule. `objective::2.0` is a draft; this revision relies only on what that spec says stays: the name, the UUID, `reuse` and coverage. The alert a rule raises is its signal.
 
 | `rule.requirements` lists | Direct coverage |
 |---|---|
@@ -255,6 +255,7 @@ A block is the **envelope**, which this revision defines and every platform shar
 | `name` | string | no | `""` | Rule name on this platform. Empty: the rule's `name`. |
 | `schema` | string | no | null | The payload's schema, e.g. `platform::sentinel::1.0`. Omitted: the platform's default one ([versioning](/docs/specifications/specs/versioning/#platform-block-revisions)). |
 | `flags` | list[string] | no | null | Labels a [modifier](/docs/specifications/specs/modifiers/)'s `conditions.flags` matches |
+| `exclusions` | list[[entry](/docs/specifications/specs/exclusions/#the-entry)] | no | null | Matches that are expected, on every tenant or on some, until a date ([exclusions](/docs/specifications/specs/exclusions/)) |
 
 **Deployment fields.** `enabled`, `status` and `tenants` say whether and where the block is deployed. Their meaning is [deployment](/docs/specifications/specs/deployment/)'s, not this spec's, and nothing else in the rule reads them but the derived severity, sharing and documentation. A change to that model replaces fields of this group in place and moves no other key.
 
@@ -511,5 +512,6 @@ The rule's severity is `High`. The Sentinel rule and the Splunk search alert at 
 
 | Version | Date | Notes |
 |---------|------|-------|
+| 2.0 | 2026-12-23 | Amended before any release registers it: `exclusions` is a field of the [platform block](#platform-block) envelope, as on every block of `rule::1.x` ([exclusions](/docs/specifications/specs/exclusions/) 1.0, [RFC 0025](/docs/specifications/rfcs/0025-exclusions-on-every-platform/)). |
 | 2.0 | 2026-12-23 | Amended before any release registers it: `rule.signals` is `rule.requirements`, `rule_signal_duplicate` is `rule_requirement_duplicate`, and `signal_covered_by_objective` is `requirement_covered_by_objective`, with [`objective::2.0`](/docs/specifications/specs/objects/objective-2.0/) (accepted [RFC 0040](/docs/specifications/rfcs/0040-query-contracts/), [specifications#307](https://github.com/opentidehq/specifications/issues/307)). No meaning changes. |
 | 2.0 | 2026-12-23 | Initial spec from accepted [RFC 0012](/docs/specifications/rfcs/0012-rule-document-shape/) ([specifications#24](https://github.com/opentidehq/specifications/issues/24)). Breaking: the content moves into `rule`, platform blocks into `rule.detection`; `configurations` and `platforms` are refused. No opentide release registers it yet. |

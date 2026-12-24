@@ -60,7 +60,7 @@ deployed again: delete it in Splunk if the rule was renamed before then.
 - Only the canonical spelling is read. An uppercase, unhyphenated or `.JSON` file name, or a second file for the same rule, is `deployment_state_uuid_mismatch` and the rule is refused: a case-sensitive checkout would not find such a file, and deploy would create a second remote rule.
 - An empty `platforms` map, or an empty map for one platform, reads as no binding. Writers never leave one behind.
 - Ids are JSON strings. SentinelOne ids are canonical decimal integers (`12345`, no sign or leading zero). Exabeam ids are a lower-case canonical UUID (`016dbc1d-a727-43df-a143-9546dcc81a5a`): deploy lower-cases the id Exabeam returns, and a shard that holds another spelling is `deployment_state_shape`. CrowdStrike and Datadog ids, and the ids a platform plugin returns, are stored exactly as the platform returned them: no source documents the format of a Datadog rule id, so none is enforced.
-- A Sysdig binding is an object, not a bare id: `{"id": "20482", "name": "Terminal shell in container", "policies": [103]}`, the rule id (a canonical decimal integer), the name the rule was deployed under, and the ids of the runtime policies deploy put it in, ascending. Every deploy reconciles the rule's policies against that list: it joins the policies the block (or the tenant) wants, leaves the recorded ones no longer wanted, and records the wanted ones; a policy that holds the rule and is in neither list was joined by hand, is left alone and is named by [`sysdig_policy_unrecorded`](/docs/cli/diagnostics/#sysdig_policy_unrecorded). A disabled rule, and a tuning, record no policy. A tuning's binding also says it is one, `"tuning": true`, so a delete, or a `--prune` of a rule whose file is gone, leaves no policy (they hold the tuned rule, by the same name) without reading the rule; a rule that is no tuning has no `tuning` key. `deployment_state_shape` refuses a bare id string, an object with any other key, a blank name, a policy that is not an integer of at least 1 or is listed twice, `tuning` written as anything but `true`, a tuning with policies, and a `replaces` that names the binding's own id. `replaces` and `replaces_name` (with `replaces_tuning: true` when that rule is a tuning) record the rule a replacement is retiring and its name, while that replacement is pending: Sysdig keeps a rule's name on update, so a renamed rule is created anew and the old one retired, and the next deploy finishes a replacement a failure interrupted.
+- A Sysdig binding is an object, not a bare id: `{"id": "20482", "name": "Terminal shell in container", "policies": [103]}`, the rule id (a canonical decimal integer), the name the rule was deployed under, and the ids of the runtime policies deploy put it in, ascending. Every deploy reconciles the rule's policies against that list: it joins the policies the block (or the tenant) wants, leaves the recorded ones no longer wanted, and records the wanted ones; a policy that holds the rule and is in neither list was joined by hand, is left alone and is named by [`sysdig_policy_unrecorded`](/docs/cli/diagnostics/#sysdig_policy_unrecorded). A disabled rule, and a tuning, record no policy. A tuning's binding also says it is one, `"tuning": true`, so a delete, or a `--prune` of a rule whose file is gone, leaves no policy (they hold the tuned rule, by the same name) without reading the rule; a rule that is no tuning has no `tuning` key. `deployment_state_shape` refuses a bare id string, an object with any other key, a blank name, a policy that is not an integer of at least 1 or is listed twice, `tuning` written as anything but `true`, a tuning with policies, and a `replaces` that names the binding's own id. `replaces` and `replaces_name` (with `replaces_tuning: true` when that rule is a tuning) record the rule a replacement is retiring and its name, while that replacement is pending: Sysdig keeps a rule's name on update, so a renamed rule is created anew and the old one retired, and the next deploy finishes a replacement a failure interrupted. When the block has since changed from a tuning to a rule or back, so that finishing would retire the only one that still runs, the next deploy undoes the replacement instead: it deletes the rule the binding names, binds the old one again, and updates or replaces that.
 - A platform plugin's ids sit under its identifier (`platforms.acme`). Any platform identifier that is not a built-in platform's is accepted, whether or not the plugin is installed where the shard is read.
 - Keys are sorted, the indent is two spaces, and the file ends with one newline, so a deploy that touches one tenant changes one line in review.
 
@@ -115,7 +115,7 @@ For each rule and tenant, before any HTTP call:
 | no | absent | Create, then write the returned id into the shard. On a platform that adopts by marker, the rule is first looked up on the tenant by its marker: one rule found is adopted and its id written, as a create's would be ([Rules found by their marker](/docs/cli/deploy/#rules-found-by-their-marker)) |
 | no | absent, but git ignores the shard directory | `deployment_state_ignored`. Nothing is called |
 | no | absent, the run cannot keep the new id, and the platform is a platform plugin's, which does not adopt by marker (see below) | `deployment_state_unpersisted`. Nothing is called |
-| no | absent, status is a deletion or disablement | `external_id_missing` warning. Nothing is called (on a platform that adopts by marker, the rule is looked up first, and one rule found is disabled or deleted) |
+| no | absent, status is a deletion or disablement | `external_id_missing` warning. Nothing is called (on a platform that adopts by marker, the rule is looked up first, and one rule found is disabled or deleted; a deletion in a run that cannot persist state, on a tenant that accepts `RELEASE`, is not looked up and is skipped with `deployment_state_shard_kept`, since the lookup could find the rule the default branch deploys) |
 
 A delete removes the tenant entry, then the platform when it has no tenants
 left, then the file when it is empty.
@@ -139,7 +139,7 @@ Refusals are per rule: the run continues with other rules, and exits `1` if any 
 | `external_id_missing` | Warning. A deletion or disablement has no stored id for that tenant, so nothing is known to exist there and nothing is called. If a remote copy exists, remove it by hand |
 | `deployment_state_ignored` | `.gitignore` hides `.opentide/states/deployment/`, so deploy refuses to create a rule. Updates and deletes that find an existing shard still run, with a warning |
 | `deployment_state_unpersisted` | A CI run other than `--strategy RELEASE` on a push would create a platform plugin's rule, whose id nothing commits (a built-in platform records it in the inflight id record and finds the rule again). The create is refused before any vendor call. See [Creates outside the production job](#creates-outside-the-production-job) |
-| `deployment_state_write_failed` | The vendor created the rule but the shard could not be written. The message carries the id; add it to the shard by hand. The remote rule is not rolled back |
+| `deployment_state_write_failed` | The vendor created the rule but the shard could not be written. The message carries the id; add it to the shard by hand. The remote rule is not rolled back. A message that names the inflight id record asks for no edit of the shard: it says what the record still holds and what to do |
 | `deployment_state_uuid_mismatch` | The shard's file name is not the lowercase canonical uuid, its `object_uuid` is not exactly its file name, or another file names the same rule. No create runs for that rule |
 | `deployment_state_platform` | The shard names a built-in platform that does not store vendor ids, or a name that is not a platform identifier |
 | `deployment_state_shape` | The shard is not valid `deployment.state::1.0`, for example a tenant key with surrounding spaces |
@@ -189,11 +189,12 @@ built-in platform finds such a rule again on the next run:
   one. Such a platform creates, updates, disables and deletes from a pull
   request as the production job does after merge.
   [`opentide deploy retire-staging`](/docs/cli/deploy/#deploy-retire-staging)
-  deletes the copy once the change closes without merging, on each platform
-  whose connector can check that the copy is opentide's (its section lists
-  them).
+  deletes the copy once the change closes without merging, after reading it
+  and checking that it is opentide's.
 - **A platform that keeps no id** derives the rule's address from its UUID or
-  its title, so the next run finds it by that address.
+  its title, so the next run finds it by that address, and records the address
+  in the inflight id record: `opentide deploy retire-staging` deletes that copy
+  the same way.
 
 The generated staging job publishes the inflight records it wrote to the
 default branch ([Staging records](/docs/usage/workflows/ci-cd/#staging-records)),
@@ -206,8 +207,11 @@ shard entry, with `deployment_state_unpersisted` and before any vendor call,
 and exits `1`; the production job creates the rule after merge. Updates,
 disablements and deletions of a rule that already has a shard entry still run.
 Sysdig's [Falco definitions](#sysdig-falco-definitions-state) and Splunk's
-[search macros](#splunk-macros-state) are refused the same way until they are
-looked up by name.
+[search macros](#splunk-macros-state) are found again by name: a pull-request
+run records them in their own inflight records and creates them as a rule, and
+`opentide deploy retire-staging` deletes them once the change closes without
+merging. A Falco append has no name of its own, so only a run that records in
+the inflight record or commits state creates one.
 
 Every platform opentide ships must deploy to a staging tenant from a pull or
 merge request ([#4229](https://github.com/opentidehq/opentide/issues/4229)):
