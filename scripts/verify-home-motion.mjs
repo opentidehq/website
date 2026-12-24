@@ -7,7 +7,10 @@
  *
  *   - goes on by itself after a thumb lands on a threat to scroll the page,
  *   - comes back after the phone took the graphics card away (the reader opened another app),
- *   - follows the buttons when the reader asked for reduced motion.
+ *   - follows the buttons when the reader asked for reduced motion,
+ *   - starts, with its six steps on the screen, on a folding phone that is open,
+ *   - starts again when the browser dropped the frame it owed,
+ *   - shows a still picture of each step where there is no WebGL.
  *
  *   node scripts/verify-home-motion.mjs [address]
  *
@@ -27,6 +30,7 @@ const TYPES = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.wasm': 'application/wasm',
 };
 const engine = process.env.BROWSER ?? 'chromium';
@@ -77,7 +81,72 @@ async function until(page, what, test, seconds = 60) {
   throw new Error(`${what}. Last seen: ${JSON.stringify(seen)}`);
 }
 
+/** The still picture that stands in the river, once it has loaded: its address, or null when it is hidden. */
+const still = () => {
+  const image = document.querySelector('#model .still img');
+  return image.checkVisibility() && image.complete && image.naturalWidth > 0 ? image.currentSrc : null;
+};
+
+/** What to change in a page before its scripts run, by check. */
+const before = {
+  'a dropped frame does not end the animation': () => {
+    // the frame asked for when the river comes on the screen never comes
+    const ask = window.requestAnimationFrame.bind(window);
+    const Observer = window.IntersectionObserver;
+    let river = false;
+    window.IntersectionObserver = class extends Observer {
+      constructor(callback, options) {
+        super((entries, self) => {
+          river = entries.at(-1).isIntersecting && entries[0].target.matches('#model .river');
+          callback(entries, self);
+          river = false;
+        }, options);
+      }
+    };
+    window.requestAnimationFrame = (callback) => {
+      if (!river || window.dropped) return ask(callback);
+      window.dropped = true;
+      return 0;
+    };
+  },
+  'a still picture stands in without WebGL': () => {
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type === 'webgl2' ? null : context.call(this, type, ...rest);
+    };
+  },
+};
+
+/** An iPhone Duo open, one way and the other. */
+const OPEN = [
+  { width: 951, height: 585 },
+  { width: 669, height: 867 },
+];
+
 const checks = {
+  async 'it starts on an open folding phone'(page) {
+    for (const size of OPEN) {
+      await page.setViewportSize(size);
+      await page.evaluate(() => document.querySelector('#model .river').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await until(page, `The water is not drawn at ${size.width}`, ({ water, labels }) => water > 0.2 && labels[0]);
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll('#model [data-stops] button')].filter((b) => b.getBoundingClientRect().right > innerWidth || b.scrollWidth > b.clientWidth).length,
+      );
+      if (cut) throw new Error(`${cut} of the six steps do not fit at ${size.width}`);
+    }
+  },
+
+  async 'a dropped frame does not end the animation'(page) {
+    await page.waitForFunction(() => window.dropped, null, { timeout: 30000 });
+    await until(page, 'The animation never started', ({ water }) => water > 0.2, 30);
+  },
+
+  async 'a still picture stands in without WebGL'(page) {
+    await page.waitForFunction(still, null, { timeout: 10000 });
+    await page.evaluate(() => document.querySelectorAll('#model [data-stops] button')[4].click());
+    await page.waitForFunction(`(${still})()?.endsWith('-4.webp')`, null, { timeout: 10000 });
+  },
+
   async 'a thumb that scrolls past does not stop the story'(page) {
     await until(page, 'The water is not drawn', ({ water }) => water > 0.2);
     const grabbed = await page.evaluate(() => {
@@ -162,6 +231,7 @@ for (const [name, check] of Object.entries(checks)) {
     reducedMotion: name.includes('reduced motion') ? 'reduce' : 'no-preference',
   });
   const page = await context.newPage();
+  if (before[name]) await page.addInitScript(before[name]);
   try {
     await page.goto(site.address, { waitUntil: 'load' });
     await page.waitForSelector('#model [data-stops] button');

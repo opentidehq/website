@@ -575,6 +575,21 @@
     inset: 0;
     pointer-events: none;
   }
+  /* what the river shows until its water is drawn, and all it shows where that cannot be */
+  .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  .river[data-live] .still {
+    display: none;
+  }
+  .river:not([data-live]) :is(canvas, .tags7) {
+    visibility: hidden;
+  }
   .river[data-near] {
     cursor: grab;
   }
@@ -798,57 +813,119 @@
   .laws q {
     color: var(--ink);
   }
-  /* who runs it: white cards, so each logo keeps the ground it was drawn for */
+  /* who runs it: white tiles, so each logo keeps the ground it was drawn for */
   .users {
-    background: var(--wash);
+    background: var(--blue);
+    color: #fff;
+  }
+  .users > .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 44px clamp(32px, 5.4vw, 92px);
+    align-items: center;
+  }
+  .users-t {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(20px, 2vw, 30px);
+  }
+  .users h2 {
+    font-size: clamp(38px, 5vw, 76px);
   }
   .users ul {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-rows: 1fr;
-    gap: 16px;
-    margin-top: clamp(30px, 4vw, 60px);
+    gap: 10px;
   }
-  .users .card h3 {
-    font-size: 24px;
-    letter-spacing: -0.035em;
-  }
-  .users .card {
+  .users li > a {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    aspect-ratio: 1.16;
+    padding: clamp(16px, 1.6vw, 24px);
+    border-radius: var(--r);
     background: #fff;
-    gap: 6px;
-  }
-  .users .card > a {
+    color: var(--blue);
     text-decoration: none;
   }
-  .users .card > a:hover h3 {
-    text-decoration: underline;
-    text-decoration-thickness: 1px;
-  }
   .u-logo {
-    display: flex;
-    align-items: center;
-    height: clamp(112px, 10.5vw, 150px);
-    padding-bottom: 28px;
+    flex: 1;
+    display: grid;
+    place-items: center;
   }
   .u-logo img {
     display: block;
-    max-width: 100%;
+    max-width: 92%;
     height: auto;
   }
-  @media (max-width: 700px) {
-    .users ul {
-      grid-template-columns: minmax(0, 1fr);
-      grid-auto-rows: auto;
+  .u-name {
+    display: block;
+    padding: 14px 24px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--mut);
+  }
+  .u-name b {
+    display: block;
+    font-size: 17.5px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .users li svg {
+    position: absolute;
+    right: clamp(16px, 1.6vw, 24px);
+    bottom: clamp(18px, 1.8vw, 28px);
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s var(--out);
+  }
+  .users li > a:focus-visible {
+    outline-color: var(--sun);
+  }
+  @media (hover: hover) {
+    .users li > a:hover .u-name {
+      border-color: currentColor;
     }
-    .u-logo {
-      height: 104px;
+    .users li > a:hover svg {
+      transform: translate(3px, -3px);
     }
   }
-  .users .card p {
-    max-width: 30em;
-    font-size: 16.5px;
-    line-height: 1.45;
-    color: var(--mut);
+  @media (max-width: 980px) {
+    .users > .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .users li > a {
+      aspect-ratio: 1.5;
+    }
+  }
+  @media (max-width: 620px) {
+    .users ul {
+      gap: 8px;
+    }
+    .users li > a {
+      aspect-ratio: auto;
+      min-height: 190px;
+      padding: 14px;
+    }
+    .u-logo img {
+      max-height: 42px;
+      object-fit: contain;
+    }
+    .u-name {
+      min-height: 72px;
+      padding: 10px 0 0;
+      font-size: 13.5px;
+    }
+    .u-name b {
+      font-size: 15px;
+    }
+    .users li svg {
+      display: none;
+    }
   }
   /* language server */
   .ls {
@@ -2649,14 +2726,11 @@
     .leaf + .leaf {
       border-left: 0;
     }
-    .stops {
-      display: flex;
-      overflow-x: auto;
-      margin-inline: calc(var(--gut) * -1);
-      padding-inline: var(--gut);
+    .stops b {
+      font-size: clamp(17px, 2.3vw, 22px);
     }
-    .stops button {
-      flex: 0 0 190px;
+    .stops span {
+      font-size: 14px;
     }
     .trail-f {
       flex-direction: column;
@@ -2754,8 +2828,20 @@
     .river {
       height: 290px;
     }
+    .stops {
+      display: flex;
+      overflow-x: auto;
+      margin-inline: calc(var(--gut) * -1);
+      padding-inline: var(--gut);
+    }
     .stops button {
-      flex-basis: 158px;
+      flex: 0 0 158px;
+    }
+    .stops b {
+      font-size: 20px;
+    }
+    .stops span {
+      font-size: 15px;
     }
     .tags7 div {
       font-size: 12px;

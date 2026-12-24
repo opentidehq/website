@@ -199,6 +199,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
   font-size: 22px;
   text-decoration: none;
   min-height: 44px;
+  flex: none;
 }
 .brand svg {
   width: 31px;
@@ -214,6 +215,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
 .site-nav {
   display: flex;
   gap: 2px;
+  flex: none;
   font-size: 15.5px;
 }
 .site-nav a {
@@ -221,6 +223,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
   padding: 10px 12px;
   color: var(--mut);
   border-radius: var(--k);
+  white-space: nowrap;
 }
 .site-nav a:hover,
 .site-nav a[aria-current] {
@@ -234,6 +237,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
   display: flex;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 .find {
   display: flex;
@@ -529,13 +533,15 @@ body[data-machine] .bar {
   }
 }
 
-/* search and the ways out share one fixed width: a link opens, and search gives it the room */
+/* search and the ways out share one width: a link opens, and search gives it the room. The links of the
+   site never break, so on a narrow window search is what gets shorter */
 .seek {
   display: flex;
   align-items: center;
   gap: 6px;
   width: 418px;
-  flex: none;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 .ways {
   display: flex;
@@ -611,9 +617,18 @@ body[data-machine] .bar {
 body:has([data-hero]):not([data-past]):not([data-machine]) .ways a:hover {
   background: rgba(255, 255, 255, 0.16);
 }
+@media (min-width: 1161px) and (max-width: 1260px) {
+  .site-nav a {
+    padding-inline: 9px;
+  }
+  .find kbd {
+    display: none;
+  }
+}
 @media (max-width: 1160px) {
   .seek {
     width: auto;
+    flex: none;
   }
   .find {
     flex: none;
