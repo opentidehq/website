@@ -14,8 +14,6 @@
     "0047-visibility-check-and-sync",
     "0046-rule-unit-tests",
     "0044-evasion-lints",
-    "0043-harfanglab-rule-block-corrections",
-    "0042-harfanglab-sources-and-yara-ids",
     "0039-environments-and-reconciled-releases",
     "---Accepted---",
     "0045-detection-mir",
@@ -57,6 +55,8 @@
     "0003-per-key-vocabulary-versioning",
     "0001-authority-model",
     "---Superseded---",
+    "0043-harfanglab-rule-block-corrections",
+    "0042-harfanglab-sources-and-yara-ids",
     "0002-vocabulary-versioning",
     "---Template---",
     "0000-template"
