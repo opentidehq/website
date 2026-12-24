@@ -3422,11 +3422,11 @@
     /* from the top, so the title stays where it is while the steps open and close */
     .xr-side {
       justify-content: flex-start;
-      padding-top: 130px;
+      padding-top: 118px;
       width: min(31%, 390px);
     }
     .xr {
-      height: clamp(790px, calc(100svh - 68px), 980px);
+      height: clamp(820px, calc(100svh - 68px), 980px);
     }
   }
   .lab::after {
