@@ -4,13 +4,20 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
+    # Minor and patch updates come together. A major one is a pull request of its
+    # own: one that breaks must not hold back the others.
     groups:
       production:
         dependency-type: production
+        update-types: [minor, patch]
       development:
         dependency-type: development
+        update-types: [minor, patch]
 
   - package-ecosystem: github-actions
     directory: "/"
     schedule:
       interval: weekly
+    groups:
+      actions:
+        patterns: ["*"]
