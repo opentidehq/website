@@ -1,54 +1,7 @@
 {
-  "type": [
-    [0, "source DeviceEvents", ""],
-    [1, "filter ActionType = \"OpenProcessApiCall\"", "letter case has to match"],
-    [2, "filter FileName = \"lsass.exe\"", "any letter case"],
-    [3, "group Opens = count", ""],
-    [4, "  by DeviceName, InitiatingProcessFileName", "events with no device form a group too"],
-    [5, "filter Opens > 3", ""]
-  ],
-  "spl": [
-    [0, "box `cloudtrail`", "your own macro, opened when its definition is known"],
-    [0, "filter eventName = \"ConsoleLogin\" and errorCode = \"success\"", "any letter case; without the field, the event is dropped"],
-    [1, "map hour = format_time(_time, \"%H\")", "in the time zone of whoever runs it"],
-    [2, "group logins = count, addresses = distinct(src_ip) by user, hour", "an event with no user is dropped"],
-    [3, "map risk = \"high\" when addresses > 5, else \"low\"", ""],
-    [4, "filter logins > 20 and (risk = \"high\" or hour < 6)", "hour is text, compared here as a number"],
-    [5, "keep 10000 by logins, highest first", "10,000 rows is Splunk's own default"],
-    [6, "map user, hour, logins, addresses, risk", ""]
-  ],
-  "esql": [
-    [0, "source logs-okta.system-*", ""],
-    [1, "filter event.action = \"user.mfa.attempt_bypass\"", "letter case has to match"],
-    [2, "map day = bin(@timestamp, 1 day)", "a day starts at midnight UTC"],
-    [3, "group pushes = count, addresses = distinct(source.ip) by user.name, day", "events with no user form a group too; addresses is an estimate"],
-    [4, "filter pushes > 10 and addresses > 2", ""],
-    [5, "keep 100 by pushes, highest first", "on a tie, Elastic picks"]
-  ],
-  "cql": [
-    [0, "source events", ""],
-    [0, "filter #event_simpleName = \"ProcessRollup2\" and event_platform = \"Win\"", "letter case has to match"],
-    [1, "filter ImageFileName matches \\\\(powershell|pwsh)\\.exe$", "without the field, the event is dropped"],
-    [2, "filter CommandLine matches -enc|-e ", "found anywhere in the line"],
-    [3, "group runs = count by ComputerName, UserName, limit 1000", "past 1,000 groups, the result is incomplete"],
-    [4, "filter runs > 3", ""],
-    [5, "keep 200 by runs, highest first", "200 rows is CrowdStrike's own default"]
-  ],
-  "big": [
-    [0, "source SigninLogs", ""],
-    [1, "filter TimeGenerated > now - 1d", ""],
-    [2, "filter ResultType = \"0\"", ""],
-    [3, "filter AuthenticationProtocol = \"deviceCode\"", "letter case has to match"],
-    [4, "map Country = LocationDetails.countryOrRegion", ""],
-    [5, "group Signins = count, Apps = set(AppDisplayName), First = min(TimeGenerated)", ""],
-    [6, "  by UserPrincipalName, IPAddress, Country", "sign-ins with no country form a group too"],
-    [7, "join inner UserPrincipalName = UserId", "letter case has to match, so Ana@ and ana@ do not join"],
-    [8, "  source OfficeActivity", ""],
-    [9, "  filter TimeGenerated > now - 1d", ""],
-    [10, "  filter Operation = \"New-InboxRule\" or \"Set-InboxRule\"", "letter case has to match"],
-    [11, "  map UserId, RuleTime = TimeGenerated, Operation", ""],
-    [13, "filter RuleTime from First to First + 2h", "both ends count"],
-    [14, "map Delay = RuleTime - First", ""],
-    [15, "map UserPrincipalName, IPAddress, Country, Apps, Operation, Delay", ""]
-  ]
+  "type": {"rows": [["source device events", "", "a table", "an index"], ["filter ActionType = \"OpenProcessApiCall\"", "letter case has to match"], ["filter FileName = \"lsass.exe\"", "", "any letter case", "letter case has to match"], ["group Opens by DeviceName, InitiatingProcessFileName", "events with no device form a group too"], ["filter Opens > 3", ""], ["keep", "", "every row", "1,000 rows, a default nobody wrote"]], "say": [["KQL", "kql", [[0, "DeviceEvents"], [1, "| where ActionType == \"OpenProcessApiCall\""], [2, "| where FileName =~ \"lsass.exe\""], [3, "| summarize Opens = count()"], [3, "    by DeviceName, InitiatingProcessFileName"], [4, "| where Opens > 3"]]], ["ES|QL", "esql", [[0, "FROM device-events"], [1, "| WHERE ActionType == \"OpenProcessApiCall\""], [2, "| WHERE FileName == \"lsass.exe\""], [3, "| STATS Opens = COUNT(*)"], [3, "    BY DeviceName, InitiatingProcessFileName"], [4, "| WHERE Opens > 3"]]]]},
+  "spl": {"rows": [["source cloudtrail", "", "what your macro holds", "a table"], ["filter eventName = \"ConsoleLogin\", errorCode = \"success\"", "any letter case"], ["map hour", "", "in the time zone of whoever runs it", "in UTC"], ["group logins, addresses by user, hour", "", "events with no user are dropped", "events with no user form a group"], ["map risk = \"high\" when addresses > 5, else \"low\"", ""], ["filter logins > 20 and (risk = \"high\" or hour < 6)", "hour is text, compared as a number"], ["keep by logins, highest first", "", "10,000 rows, the default of sort", "every row"], ["map user, hour, logins, addresses, risk", ""]], "say": [["SPL", "spl", [[0, "`cloudtrail`"], [1, "    eventName=ConsoleLogin errorCode=success"], [2, "| eval hour = strftime(_time, \"%H\")"], [3, "| stats count as logins, dc(src_ip) as addresses"], [3, "    by user, hour"], [4, "| eval risk = if(addresses > 5, \"high\", \"low\")"], [5, "| where logins > 20"], [5, "    AND (risk = \"high\" OR hour < 6)"], [6, "| sort - logins"], [7, "| table user, hour, logins, addresses, risk"]]], ["KQL", "kql", [[0, "cloudtrail"], [1, "| where eventName =~ \"ConsoleLogin\""], [1, "    and errorCode =~ \"success\""], [2, "| extend hour = format_datetime(TimeGenerated, \"HH\")"], [3, "| summarize logins = count(), addresses = dcount(src_ip)"], [3, "    by user, hour"], [4, "| extend risk = iff(addresses > 5, \"high\", \"low\")"], [5, "| where logins > 20"], [5, "    and (risk == \"high\" or toint(hour) < 6)"], [6, "| sort by logins desc"], [7, "| project user, hour, logins, addresses, risk"]]]]},
+  "esql": {"rows": [["source Okta logs", "", "an index pattern", "a test on the index"], ["filter event.action = \"user.mfa.attempt_bypass\"", "", "letter case has to match", "any letter case"], ["map day", "", "starts at midnight UTC", "starts at midnight for whoever runs it"], ["group pushes, addresses by user.name, day", "", "events with no user form a group", "events with no user are dropped"], ["filter pushes > 10 and addresses > 2", ""], ["keep 100 by pushes, highest first", "on a tie, the platform picks"]], "say": [["ES|QL", "esql", [[0, "FROM logs-okta.system-*"], [1, "| WHERE event.action == \"user.mfa.attempt_bypass\""], [2, "| EVAL day = DATE_TRUNC(1 day, @timestamp)"], [3, "| STATS pushes = COUNT(*),"], [3, "    addresses = COUNT_DISTINCT(source.ip)"], [3, "    BY user.name, day"], [4, "| WHERE pushes > 10 AND addresses > 2"], [5, "| SORT pushes DESC"], [5, "| LIMIT 100"]]], ["SPL", "spl", [[0, "index=okta"], [1, "    event.action=\"user.mfa.attempt_bypass\""], [2, "| bin _time span=1d as day"], [3, "| stats count as pushes,"], [3, "    dc(source.ip) as addresses"], [3, "    by user.name, day"], [4, "| where pushes > 10 AND addresses > 2"], [5, "| sort 100 - pushes"]]]]},
+  "cql": {"rows": [["source process starts", "", "a tag on the event", "a table"], ["filter event_platform = \"Win\"", "letter case has to match"], ["filter ImageFileName matches \\\\(powershell|pwsh)\\.exe$", "any letter case"], ["filter CommandLine matches -enc|-e ", "found anywhere in the line"], ["group runs by ComputerName, UserName", "", "incomplete past 1,000 groups", "every group"], ["filter runs > 3", ""], ["keep by runs, highest first", "", "200 rows, the default of sort()", "every row"]], "say": [["CQL", "cql", [[0, "#event_simpleName=ProcessRollup2"], [1, "    event_platform=Win"], [2, "| ImageFileName=/\\\\(powershell|pwsh)\\.exe$/i"], [3, "| CommandLine=/-enc|-e /i"], [4, "| groupBy([ComputerName, UserName],"], [4, "    function=count(as=runs), limit=1000)"], [5, "| runs > 3"], [6, "| sort(runs, order=desc)"]]], ["KQL", "kql", [[0, "ProcessRollup2"], [1, "| where event_platform == \"Win\""], [2, "| where ImageFileName matches regex"], [2, "    @\"(?i)\\\\(powershell|pwsh)\\.exe$\""], [3, "| where CommandLine matches regex \"(?i)-enc|-e \""], [4, "| summarize runs = count()"], [4, "    by ComputerName, UserName"], [5, "| where runs > 3"], [6, "| sort by runs desc"]]]]},
+  "big": {"rows": [["source SigninLogs", ""], ["filter TimeGenerated > now - 1d", ""], ["filter ResultType = \"0\"", ""], ["filter AuthenticationProtocol = \"deviceCode\"", "letter case has to match"], ["map Country = LocationDetails.countryOrRegion", ""], ["group Signins, Apps, First by UserPrincipalName, IPAddress, Country", "sign-ins with no country form a group too"], ["join inner UserPrincipalName = UserId", "letter case has to match, so Ana@ and ana@ do not join"], ["  source OfficeActivity", ""], ["  filter TimeGenerated > now - 1d", ""], ["  filter Operation = \"New-InboxRule\" or \"Set-InboxRule\"", "letter case has to match"], ["  map UserId, RuleTime = TimeGenerated, Operation", ""], ["filter RuleTime from First to First + 2h", "both ends count"], ["map Delay = RuleTime - First", ""], ["map UserPrincipalName, IPAddress, Country, Apps, Operation, Delay", ""]], "say": [["KQL", "kql", [[0, "SigninLogs"], [1, "| where TimeGenerated > ago(1d)"], [2, "| where ResultType == \"0\""], [3, "| where AuthenticationProtocol == \"deviceCode\""], [4, "| extend Country = tostring(LocationDetails.countryOrRegion)"], [5, "| summarize Signins = count(), Apps = make_set(AppDisplayName), First = min(TimeGenerated)"], [5, "    by UserPrincipalName, IPAddress, Country"], [6, "| join kind=inner ("], [7, "    OfficeActivity"], [8, "    | where TimeGenerated > ago(1d)"], [9, "    | where Operation in (\"New-InboxRule\", \"Set-InboxRule\")"], [10, "    | project UserId, RuleTime = TimeGenerated, Operation"], [10, ") on $left.UserPrincipalName == $right.UserId"], [11, "| where RuleTime between (First .. First + 2h)"], [12, "| extend Delay = RuleTime - First"], [13, "| project UserPrincipalName, IPAddress, Country, Apps, Operation, Delay"], [-1, "| sort by Delay asc"]]]]}
 }

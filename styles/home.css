@@ -1550,13 +1550,23 @@
     color: var(--code-mut);
     margin-left: 5px;
   }
-  /* the layer that is not there yet */
+  /* the layer that is not there yet, and the queries that lie over it */
   .pl.mir::before {
     box-shadow: none;
     border: 2px dashed var(--sun);
   }
+  .xr-mir .pl {
+    transition: none;
+  }
+  .xr-mir .say {
+    transition: opacity 0.35s;
+  }
+  .xr-mir .say > u {
+    top: -52px;
+    font-size: 18px;
+  }
   .pl.mir > u {
-    color: #fff;
+    font-size: 18px;
   }
   .pl.mir > u i,
   .xr-steps em {
@@ -1569,23 +1579,95 @@
     margin-left: 6px;
     white-space: nowrap;
   }
-  .mr {
+  .xr-steps a {
+    display: none;
+    margin: -2px 0 12px 30px;
+    width: fit-content;
+    color: #fff;
+    font-size: 15.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .xr-steps [aria-current] + a {
+    display: block;
+  }
+  .ml {
     position: absolute;
     left: 0;
+    right: 0;
     white-space: pre;
-    font: 500 15px/30px var(--mono);
+    font: 500 15px/24px var(--mono);
     font-variant-ligatures: none;
     color: var(--code-ink);
+    padding: 4px 0;
   }
-  .mr b {
-    color: #79d0ff;
+  .ml::before {
+    content: "";
+    position: absolute;
+    inset: 1px -14px;
+    border-radius: var(--s);
+  }
+  .ml.lit::before {
+    background: color-mix(in srgb, var(--k) 24%, transparent);
+  }
+  .ml > * {
+    position: relative;
+  }
+  /* where a thread starts or lands: at the first line, just outside the text */
+  .ml > i {
+    position: absolute;
+    left: -15px;
+    top: 15px;
+    width: 2px;
+    height: 2px;
+  }
+  .ml.r > i,
+  .ml.both > i:last-child {
+    left: auto;
+    right: -15px;
+  }
+  .ml.m > span {
+    position: absolute;
+    top: 4px;
+  }
+  .ml.m b {
+    color: var(--k);
     font-weight: 700;
   }
-  .mr em {
+  .ml em {
+    font: 500 14px/18px var(--sans);
+    color: var(--code-mut);
+  }
+  .ml.m > em {
     position: absolute;
-    top: 24px;
-    font: 500 13px/16px var(--sans);
+    top: 7px;
+  }
+  .ml.m > span > em {
+    display: block;
+  }
+  .ml em.d {
     color: var(--sun);
+  }
+  .ml.rest {
+    opacity: 0.6;
+  }
+  .ml.rest em {
+    margin-left: 20px;
+  }
+  .xr-mir.narrow[data-side="0"] .s1,
+  .xr-mir.narrow[data-side="1"] .s0 {
+    opacity: 0 !important;
+    pointer-events: none;
+  }
+  .xr-mir.narrow[data-side="0"] .n1,
+  .xr-mir.narrow[data-side="1"] .n0 {
+    display: none !important;
+  }
+  .xr-mir.narrow .ml em {
+    font-size: 16px;
+  }
+  .xr-card[data-mir] {
+    display: none;
   }
   .tk.hot {
     background: var(--sun) !important;
@@ -1639,9 +1721,6 @@
   .xr-card p {
     color: var(--mut);
     margin-top: 3px;
-  }
-  .xr-card a {
-    color: var(--blue);
   }
   .xr-card .e {
     background: #ff6262;
@@ -2711,6 +2790,27 @@
       padding: 11px 15px;
       font-size: 14px;
     }
+    .xr-card[data-mir]:not([data-off]) {
+      display: block;
+      padding: 0;
+      background: none;
+    }
+    .xr-say {
+      display: flex;
+      gap: 8px;
+    }
+    .xr-say button {
+      flex: 1;
+      min-height: 44px;
+      border: 1px solid var(--code-line);
+      border-radius: var(--r);
+      color: #fff;
+      font-weight: 640;
+    }
+    .xr-say [aria-pressed="true"] {
+      background: #fff;
+      color: var(--blue);
+    }
   }
   @media (max-width: 620px) {
     .river {
@@ -3386,7 +3486,7 @@
       width: min(31%, 390px);
     }
     .xr {
-      height: clamp(760px, calc(100svh - 68px), 980px);
+      height: clamp(790px, calc(100svh - 68px), 980px);
     }
   }
   .lab::after {

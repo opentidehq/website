@@ -84,6 +84,22 @@ export const yaml = (text: string) =>
     );
   });
 
+const QUERY: Rules = [
+  [/@?"(?:[^"\\\n]|\\.)*"|(?<==)\/(?:[^/\\\n]|\\.)+\/[a-z]*/y, 's'],
+  [/`[^`\n]+`/y, 'a'],
+  [/\|/y, 'p'],
+  [/[A-Za-z_]\w*(?=\()/y, 'f'],
+  [
+    /(?:and|as|asc|between|bin|by|desc|eval|extend|from|in|inner|join|kind|limit|matches|on|or|project|regex|sort|span|stats|summarize|table|where)\b(?![.\w])/iy,
+    'k',
+  ],
+  [/\b\d+[a-z]?\b/y, 'n'],
+  [/[#$A-Za-z_][\w$]*(?:[.-][\w*]+)*|@timestamp\b/y, 'c'],
+  [/[=<>!~+-]+/y, 'o'],
+];
+/** A detection query in any of the languages the home page shows, for a sample the engine has not coloured. */
+export const detection = (text: string) => scan(text, QUERY);
+
 const tag = (name: string, html: string, bold = false) =>
   bold ? `<b class="t-${name}">${html}</b>` : `<span class="t-${name}">${html}</span>`;
 
