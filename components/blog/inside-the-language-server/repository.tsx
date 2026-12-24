@@ -9,11 +9,12 @@ import styles from './post.module.css';
 const COUNT = 5000;
 const KEYS = 5;
 const STEPS = [
-  { from: 0, title: 'Open the folder', time: '1.4 s', text: 'Every object is read and checked once.' },
-  { from: 4, title: 'Type in one query', time: '17 ms a key', text: 'One object is checked again.' },
-  { from: 10, title: 'Rename that rule', time: '0.37 s a key', text: 'Others may refer to it, so all are checked again.' },
+  { from: 0, title: 'Open the folder', time: '1.4 s', text: 'Every object is read and checked once. In 1.4.1 it took 2 s.' },
+  { from: 4, title: 'Type in one query', time: '15 ms a key', text: 'One object is checked again. In 1.4.1 it took 21 ms.' },
+  { from: 10, title: 'Rename that rule in 1.4.1', time: '571 ms a key', text: 'Others may refer to it, so all are checked again.' },
+  { from: 14, title: 'Rename it in 1.5.0', time: '23 ms a key', text: 'Only what the name can reach is checked. Here that is one rule.' },
 ];
-const ENDS = [3.9, 9.9, 13.5];
+const ENDS = [3.9, 9.9, 13.9, 19.5];
 
 /** 5,000 objects, one square each, and which of them opentide reads again. */
 export function Repository() {
@@ -32,7 +33,7 @@ export function Repository() {
     const mine = columns * Math.floor(COUNT / columns / 2.4) + Math.floor(columns * 0.62);
     const opened = between(at, 0.5, 3.2) * COUNT;
     const renamed = at >= 10.6 ? between(at, 10.6, 11.6) * COUNT : 0;
-    const settle = 1 - between(at, 12, 13);
+    const settle = 1 - between(at, 13.9, 14.4);
     const box = (i: number, grow = 0) => g.rect(left + (i % columns) * cell - grow, Math.floor(i / columns) * cell - grow, size + 2 * grow, size + 2 * grow);
     const fill = (colour: string, from: number, to: number) => {
       g.fillStyle = colour;
@@ -50,7 +51,7 @@ export function Repository() {
       g.globalAlpha = 1;
     }
     if (at < 4) return;
-    const key = (at - 4.6) / 1;
+    const key = at < 14 ? at - 4.6 : at - 14.4;
     const pulse = key >= 0 && key < KEYS ? 1 - (key % 1) : 0;
     g.fillStyle = SUN;
     g.beginPath();

@@ -7,11 +7,11 @@ import styles from './post.module.css';
 
 /** Before and after one change each, in ms, both measured on the same machine. */
 const GAINS = [
+  { what: 'A key in a rule’s name, with 5,000 objects', was: 571, now: 23, unit: 'ms' },
   { what: 'Hovering, with 1,000 objects open', was: 73, now: 1, unit: 'ms' },
   { what: 'Checking and colouring an SPL query', was: 9.6, now: 0.14, unit: 'ms' },
   { what: 'Suggestions, while the whole repository is checked', was: 408, now: 6, unit: 'ms' },
   { what: 'A one-line KQL query', was: 0.2915, now: 0.0092, unit: 'µs' },
-  { what: 'A short Falco condition', was: 0.2572, now: 0.013, unit: 'µs' },
   { what: 'A full Sentinel query', was: 0.9265, now: 0.27, unit: 'µs' },
 ];
 const EACH = 1.3;

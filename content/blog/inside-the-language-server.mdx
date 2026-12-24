@@ -44,7 +44,7 @@ It also has to agree with the pipeline. The findings in your editor come from th
 
 You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
 
-<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with opentide 1.4.1, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files.">
+<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with opentide 1.4.1, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files. For these languages, 1.5.0 needs the same number of processor instructions, within 3 percent.">
   <Race />
 </Figure>
 
@@ -53,6 +53,8 @@ opentide was faster every time. When Microsoft's new [Kusto Explorer extension](
 Those 12 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.8 times as fast as Microsoft's .NET library, in 23 MB of memory instead of 340.
 
 Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 78 MB instead of 18, because it carries every other language with it.
+
+How big the lead is depends on the machine, too. We repeated everything with a build of 1.5.0 on a day when the same kind of machine ran much slower. opentide won every row again, but it was 13 times as fast as Kusto Explorer instead of 20, because waiting takes the same time on any machine. In the browser it was 26 times instead of 23.
 
 Twelve milliseconds is fast enough for typing, and we don't want to pretend you'd feel all of this in one file. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
 
@@ -116,11 +118,11 @@ One small function is easy to overlook and dangerous to get wrong: the one that 
 
 A rule is never alone. It refers to an objective, the objective to a threat, and an id may only be used once. Checking all of that again at every key would be correct, and far too slow. So opentide remembers what it found for each object, and works out what your edit can change.
 
-<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down, the times are measured with 1.4.1.">
+<Figure wide caption="A repository with 5,000 objects. Each square is one of them, and yellow is what gets checked. The animation is slowed down. The times are medians with 1.4.1 and a build of 1.5.0, taken in turns on one machine that was slower than the one in the comparison above.">
   <Repository />
 </Figure>
 
-Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files, and in 1.4.1 everything is then checked again. That takes about a third of a second with 5,000 objects. It's the slow case, and 1.5.0 fixes it. opentide now works out which files a new name can reach and checks only those. In our benchmark, that took a key in a rule's name from 579 milliseconds to 6.
+Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files. Up to 1.4.1, opentide then checked everything again, and with 5,000 objects that took more than half a second for every key in a rule's name. In 1.5.0 it works out which files the name can reach, and checks only those. The same key now takes 23 milliseconds, 25 times less than before. Opening the folder got faster as well, because files that aren't open are now checked on every core at once.
 
 Then there is the question of who goes first. VS Code regularly asks for the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
 
@@ -154,13 +156,13 @@ A fast average isn't enough, though. rowan saves memory by storing equal words o
 
 Speed is easy to lose, a little at a time. A timer won't catch it, because the shared machines that run our tests vary more than the slowdowns we're looking for. So we count instead. When a pull request changes how queries are read, a tool counts the processor instructions it takes to check a fixed set of queries in each language. If a count rises by more than 1 percent, the check goes red.
 
-It goes red when a count drops, too. The new, lower count has to be recorded, or the next change could use up the gain without anyone noticing. We have updated those records 81 times since 25 November.
+It goes red when a count drops, too. The new, lower count has to be recorded, or the next change could use up the gain without anyone noticing. We have updated those records about 100 times since 25 November.
 
-<Figure wide caption="Processor instructions for one full check of the same public rules, compared with 25 November. One line for each of twelve languages.">
+<Figure wide caption="Processor instructions for one full check of the same public rules, compared with 25 November. One line for each of the twelve languages opentide has had since November.">
   <Counts />
 </Figure>
 
-Most of the lines are flat, and that is what we want to see. opentide learned a lot in those four weeks, and no language got more than 5 percent slower. Exabeam lost a third of its work in one step, when its checks moved to the single walk that the other languages already had.
+Most of the lines are flat, and that is what we want to see. opentide learned a lot in those four weeks, and none of these languages got more than about 5 percent slower. Exabeam lost a third of its work in one step, when its checks moved to the single walk that the other languages already had.
 
 Every night, a second set of measurements runs with real files and a real clock: the first findings, a keystroke with 500 and with 5,000 rules, and the longest wait for suggestions while the whole repository is being checked. On the night of 21 December that wait was 2 milliseconds.
 
