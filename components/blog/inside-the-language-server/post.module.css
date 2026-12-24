@@ -551,6 +551,88 @@
   color: #5ee08a;
 }
 
+/* ---- the layer below ---- */
+.code .event {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.event[data-on] {
+  opacity: 1;
+}
+.event b {
+  margin-right: 0.6em;
+}
+.event span {
+  margin-left: 0.4em;
+  color: var(--sun);
+}
+.code .event code,
+.code .meaning code {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e4e7ee;
+  font: 500 14.5px/1.6 var(--mono);
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+}
+.code .meaning {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 18px 0 0;
+  list-style: none;
+}
+.meaning li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 5.4em minmax(0, 1.5fr);
+  gap: 6px 20px;
+  align-items: center;
+  padding: 12px 16px !important;
+  border-radius: 8px;
+  background: #17181c;
+  transition: background 0.4s;
+}
+.meaning li::before {
+  content: none;
+}
+.meaning li[data-found] {
+  background: #4a1c20;
+}
+.code .meaning li > * {
+  margin-block: 0 !important;
+}
+.meaning p b {
+  display: block;
+}
+.meaning p:nth-child(n + 2) {
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 0.4s,
+    transform 0.4s;
+}
+.meaning p[data-on]:nth-child(n + 2) {
+  opacity: 1;
+  transform: none;
+}
+.meaning p:nth-child(2) {
+  color: #ff9a8f;
+  font-weight: 620;
+}
+.meaning p[data-kept]:nth-child(2) {
+  color: #5ee08a;
+}
+.meaning small {
+  display: block;
+  color: var(--sky);
+  font-size: 14px;
+  font-weight: 620;
+}
+.meaning em {
+  color: var(--sun);
+}
+
 /* ---- your own query ---- */
 .breaks {
   display: flex;
@@ -834,6 +916,12 @@
   }
   .layers li {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .meaning li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .meaning p:last-child {
+    grid-column: 1 / -1;
   }
   .panel .steps {
     grid-template-columns: minmax(0, 1fr);

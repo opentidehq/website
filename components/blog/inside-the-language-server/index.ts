@@ -1,6 +1,7 @@
 export { Counts } from './counts';
 export { Keystroke } from './keystroke';
 export { FiveMistakes } from './mistakes';
+export { Meaning } from './meaning';
 export { Peel } from './peel';
 export { Queue } from './queue';
 export { Race } from './race';

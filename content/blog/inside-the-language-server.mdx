@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Counts, FiveMistakes, Keystroke, Peel, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
+import { Counts, FiveMistakes, Keystroke, Meaning, Peel, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -177,6 +177,24 @@ A quick wrong answer is worse than none. If your editor underlines a query that 
 Of 10,975 queries, 50 got two answers. We know those cases, and some are on purpose. Lucene accepts a fuzzy search like `~0.7`, for example, but Elasticsearch refuses it, so opentide does too. A new difference fails the run, and so does an old one that has gone away without being taken off the list.
 
 This has limits. CrowdStrike doesn't publish a parser for its query language, so there we depend on the documentation, public rules and what people report to us. If opentide underlines something that works on your platform, [tell us](https://github.com/opentidehq/opentide/issues). It will be one more square.
+
+## What's next: one layer deeper
+
+Everything above tells you whether a query is well formed. It doesn't tell you what the query *does*, and there the languages hide things from you:
+
+<Figure wide caption="A preview of the MIR, simplified. It isn't in a release yet. What the four engines do with the event is from the vendors' documentation.">
+  <Meaning />
+</Figure>
+
+A rule that drops this logon has a hole in it, and no error will ever tell you. The same goes for upper and lower case, for which row a `dedup` keeps, and for the 1,000 rows ES|QL returns when a query doesn't name a limit.
+
+So we're building another layer under the syntax tree, a mid-level intermediate representation, or MIR. Compilers have had this for a long time. Rust's own is what lets it check that memory is used safely. The MIR is one small language beneath the query languages. It writes out what a query means, so one check can cover them all. Where a vendor doesn't say what its engine does, the MIR says that too, instead of guessing.
+
+Today, a check that understands KQL has to be written again for SPL. With the MIR we write it once. The first ones we want will look for the ways around a rule, such as an exclusion that an attacker can switch on by choosing the right user agent. After that, opentide could tell you whether a rule still detects the same thing once you've moved it from Splunk to Sentinel. You'd see all of it in your editor, from the same language server.
+
+A shared form for detection queries isn't a new idea. [Sigma](https://sigmahq.io/) is one by design, [Rosetta](https://github.com/JamesFromWork/Rosetta-SIEM-detection-rule-translator) translates rules through one, and in [ARuleCon](https://arxiv.org/abs/2604.06762) a language model writes one. Those are made for translating. We haven't found one that defines what a query means, down to a missing field, and that is made for checking.
+
+The [specification](https://github.com/opentidehq/specifications/blob/main/specs/mir.md) is public and accepted. The code is being written now and isn't in a release yet. It will cover the languages that search events. YARA stays outside, because it searches files.
 
 ## Try it
 
