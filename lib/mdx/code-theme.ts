@@ -34,6 +34,7 @@ export const codeTheme: ThemeRegistration = {
     { scope: ['constant.numeric', 'constant.character.escape'], settings: { foreground: '#ffb054' } },
     { scope: ['constant.language', 'support.constant'], settings: { foreground: '#ffb054', fontStyle: 'bold' } },
     { scope: ['keyword', 'storage', 'storage.type'], settings: { foreground: '#ff7ab8', fontStyle: 'bold' } },
+    { scope: ['constant.other.option'], settings: { foreground: '#d9a5ff' } },
     { scope: ['keyword.operator'], settings: { foreground: '#9fb1cc', fontStyle: '' } },
     { scope: ['keyword.operator.pipe'], settings: { foreground: '#ff9e64', fontStyle: 'bold' } },
     { scope: ['entity.name.function', 'support.function', 'meta.function-call'], settings: { foreground: '#7ab8ff' } },
