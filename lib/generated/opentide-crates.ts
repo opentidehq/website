@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "25efd8718854c4536b114f7189f489427a5872e7";
+export const CRATES_SOURCE = "56ce2b30f06205f4cb409d8983d98bff4b0a3c1e";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -32,6 +32,7 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-highlight", description: "opentide engine component: HighlightSpec loader, semantic tokens, and generated editor maps. Internal: depend on the opentide crate." },
   { name: "opentide-kql", description: "opentide engine component: I/O-free KQL engine (parse, HIR, catalog, profiles). Internal: depend on the opentide crate." },
   { name: "opentide-kuery", description: "opentide engine component: I/O-free Kibana Query Language (kuery) engine. Internal: depend on the opentide crate." },
+  { name: "opentide-lower", description: "opentide engine component: lowers detection queries to the detection MIR (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-lsp", description: "opentide engine component: the language server (stdio LSP, one message at a time, and the opentide-lsp binary). Internal: depend on the opentide facade (its `lsp` feature)." },
   { name: "opentide-lucene", description: "opentide engine component: I/O-free Lucene query syntax engine. Internal: depend on the opentide crate." },
   { name: "opentide-mir", description: "opentide engine component: the detection MIR, the one language every detection query lowers to, proved in full (I/O-free). Internal: depend on the opentide crate." },
