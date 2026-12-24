@@ -20,7 +20,8 @@
     "types:check": "next typegen && fumadocs-mdx && tsc --noEmit",
     "test": "node --test --experimental-strip-types --test-reporter spec scripts/lib/*.test.mjs lib/*.test.ts lib/mdx/*.test.mjs lib/mdx/*.test.ts lib/site/*.test.ts components/blog/*/*.test.ts",
     "postinstall": "fumadocs-mdx",
-    "verify:home": "node scripts/verify-home-objects.mjs"
+    "verify:home": "node scripts/verify-home-objects.mjs",
+    "verify:motion": "node scripts/verify-home-motion.mjs"
   },
   "dependencies": {
     "fumadocs-core": "16.10.5",
@@ -42,6 +43,7 @@
     "eslint": "^9.39.2",
     "eslint-config-next": "16.2.9",
     "happy-dom": "^20.14.6",
+    "playwright-core": "1.63.0",
     "serve": "^14.2.6",
     "typescript": "^6.0.3"
   },
