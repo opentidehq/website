@@ -32,5 +32,5 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
-  "exclude": ["node_modules", "vendor", "**/*.test.ts"]
+  "exclude": ["node_modules", "out", "vendor", "**/*.test.ts"]
 }

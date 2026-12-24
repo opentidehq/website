@@ -64,6 +64,7 @@ Environment overrides (first match wins):
 | `pnpm dev` | Sync docs + start dev server |
 | `pnpm fetch:pypi` | Snapshot the current PyPI version for local/dev first paint |
 | `pnpm fetch:engine` | Download the pinned `opentide-wasm-web` zip from opentide's release into `public/engine/` (gitignored), for the language server on the home page; bump `ENGINE_VERSION` and `ENGINE_SHA256` in `scripts/fetch-engine.mjs` together, with the VS Code extension's `pins.json` |
+| `pnpm fetch:blog-builds` | Download the two released builds the quality-testing post runs in the reader's browser into `public/blog-builds/` (gitignored); they stay at 1.0.0 and 1.4.1 for good |
 | `pnpm sync:content` | Copy opentide + specifications docs into `content/docs/` as `.mdx` |
 | `pnpm check:docs` | Fail if `content/docs` does not match the pinned vendor gitlinks |
 | `pnpm check:upstream` | Every check the site runs on the upstream trees in `vendor/` (sync, test, types, `next build`, docs freshness, built docs): what the hourly sync and the source repositories' PR guards run. See `AGENTS.md` |
