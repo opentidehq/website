@@ -13,6 +13,7 @@ const parts = {
   model: () => import('@/lib/motion/model').then(({ mountModel }): Mount => mountModel),
   editor: () => import('@/lib/motion/editor').then(({ mountEditor }): Mount => mountEditor),
   xray: () => import('@/lib/motion/xray').then(({ mountXray }): Mount => mountXray),
+  mir: () => import('@/lib/motion/mir').then(({ mountMir }): Mount => mountMir),
   outcomes: () => import('@/lib/motion/outcomes').then(({ mountOutcomes }): Mount => mountOutcomes),
   platforms: () => import('@/lib/motion/platforms').then(({ mountPlatforms }): Mount => mountPlatforms),
 };
