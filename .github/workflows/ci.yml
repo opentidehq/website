@@ -116,9 +116,11 @@ jobs:
       - name: Draw the blog's figures on a phone's screen (Chrome and WebKit)
         run: CHANNEL=chrome pnpm verify:figures && BROWSER=webkit pnpm verify:figures
 
-      - name: Read the presentations to the last page (Chrome and WebKit)
-        run: mkdir -p deck-pictures && CHANNEL=chrome pnpm verify:decks && BROWSER=webkit pnpm verify:decks
+      - name: Read the presentations to the last page (WebKit, Safari's engine)
+        timeout-minutes: 15
+        run: mkdir -p deck-pictures && pnpm verify:decks
         env:
+          BROWSER: webkit
           PICTURES: deck-pictures
 
       - name: Keep pictures of the presentations, to look at

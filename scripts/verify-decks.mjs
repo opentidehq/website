@@ -16,7 +16,7 @@ import { serve } from './lib/serve-out.mjs';
 const engine = process.env.BROWSER ?? 'chromium';
 const { decks } = JSON.parse(await readFile(new URL('../lib/generated/decks.json', import.meta.url), 'utf8'));
 const SCREENS = {
-  phone: { ...playwright.devices['iPhone 14 Pro'], deviceScaleFactor: 2 },
+  phone: { ...playwright.devices['iPhone 14 Pro'], deviceScaleFactor: 1 },
   desktop: { viewport: { width: 1440, height: 900 } },
 };
 
@@ -41,8 +41,13 @@ const look = (page) =>
     };
   });
 
+/** A picture is for people: a machine too slow to take one has not found a fault. */
+const picture = (page, name) =>
+  page.screenshot({ path: `${process.env.PICTURES}/${engine}-${name}.png` }).catch((error) => console.warn(`No picture of ${name}: ${error.message.split('\n')[0]}`));
+
 async function read(name, screen, { slug, pages }) {
-  const context = await browser.newContext(screen);
+  // Read through without motion, which a machine with no graphics card takes minutes to draw.
+  const context = await browser.newContext({ ...screen, reducedMotion: 'reduce' });
   const page = await context.newPage();
   const fault = (text) => faults.push(`${slug}, ${name}: ${text}`);
   page.on('pageerror', (error) => fault(error.message));
@@ -65,8 +70,8 @@ async function read(name, screen, { slug, pages }) {
         if (!now.fits) fault(`page ${now.at} is not inside the viewer`);
         if (now.wide) fault(`page ${now.at} makes the site scroll sideways`);
         if (process.env.PICTURES && now.at % 10 === 1) {
-          await page.waitForTimeout(1500);
-          await page.locator('.pr-view').screenshot({ path: `${process.env.PICTURES}/${engine}-${name}-${slug}-${now.at}.png` });
+          await page.waitForTimeout(500);
+          await picture(page, `${name}-${slug}-${now.at}`);
         }
       }
       if (now.last) break;
@@ -85,6 +90,7 @@ async function read(name, screen, { slug, pages }) {
 
     // A link to a page, then the ways to turn it.
     await page.goto('about:blank');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.goto(new URL(`presentations/${slug}/#3`, site.address).href, { waitUntil: 'load' });
     await ready();
     await reaches(3);
@@ -129,7 +135,7 @@ async function read(name, screen, { slug, pages }) {
       return width >= innerWidth - 1 && height >= innerHeight - 1;
     });
     if (!full || !(await look(page)).fits) fault('full screen does not fill the screen');
-    if (process.env.PICTURES) await page.screenshot({ path: `${process.env.PICTURES}/${engine}-${name}-${slug}-full.png` });
+    if (process.env.PICTURES) await picture(page, `${name}-${slug}-full`);
     // The buttons go away while nothing moves, and come back with the pointer or a finger.
     if (screen.hasTouch) await page.touchscreen.tap(20, 20);
     else await page.mouse.move(300, 300);
