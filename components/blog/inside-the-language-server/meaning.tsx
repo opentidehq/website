@@ -22,16 +22,12 @@ const SAYS = [
   'So does admin. All four drop it, as they should.',
   'Then ADMIN, in capitals. Splunk ignores the case of the letters, and the other two don’t.',
   'And a logon without a user. Two queries drop it. The same idea now has four different answers.',
-  'The MIR says why. The test is the same in all four, and what their text leaves out is written down.',
-  'So a check has something to read. Written once, it finds both queries that miss a logon without a user.',
 ];
-const ENDS = [3, 5.5, 8, 11, 15, 20, 24];
-const WHY = 5;
-const CHECK = 6;
+const ENDS = [3, 5.5, 8, 11, 15];
 
 const keeps = ({ exact, absent }: (typeof QUERIES)[number], user: string) => (user ? (exact ? user : user.toLowerCase()) !== 'admin' : absent);
 
-/** The same events through four queries that look alike, and the layer in which they don't. */
+/** The same events through four queries that look alike. */
 export function Meaning() {
   const root = useRef<HTMLDivElement>(null);
   const play = usePlay(root, ENDS);
@@ -47,16 +43,6 @@ export function Meaning() {
               <b>{query.language}</b>
               <code>{query.query}</code>
             </p>
-            <dl data-on={step >= WHY || undefined}>
-              <div>
-                <dt>Letter case</dt>
-                <dd>{query.exact ? 'matters' : 'ignored'}</dd>
-              </div>
-              <div data-found={(step >= CHECK && !query.absent) || undefined}>
-                <dt>No user</dt>
-                <dd>{query.absent ? 'kept' : 'dropped'}</dd>
-              </div>
-            </dl>
             <ol aria-label={`What ${query.language} does with each event`}>
               {[...EVENTS, user].map((event, i) => {
                 const kept = keeps(query, event);

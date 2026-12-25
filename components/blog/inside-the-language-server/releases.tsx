@@ -7,29 +7,36 @@ import { between, clamp, usePlay, useDrawing } from './play';
 import { ease } from './strokes';
 import styles from './post.module.css';
 
-/** Medians of 36 keys in ms, until the findings of the open rule are back, with 5,000 objects. All six in turns on one machine. */
+/**
+ * Medians in ms with 5,000 objects, all in turns on one machine: 120 keys until the findings of the open rule are
+ * back, and eight starts until the first findings of the folder are (five for 1.6, a development build).
+ */
 const RELEASES = [
-  { name: '1.0', date: '25 Nov', rename: 603, query: 105 },
-  { name: '1.1', date: '26 Nov', rename: 557, query: 112 },
-  { name: '1.2', date: '3 Dec', rename: 435, query: 16 },
-  { name: '1.3', date: '12 Dec', rename: 462, query: 17 },
-  { name: '1.4', date: '19 Dec', rename: 472, query: 15 },
-  { name: '1.5', date: '25 Dec', rename: 22, query: 15 },
+  { name: '1.0', date: '25 Nov', open: 1737, rename: 589, query: 115 },
+  { name: '1.1', date: '26 Nov', open: 1668, rename: 560, query: 114 },
+  { name: '1.2', date: '3 Dec', open: 1593, rename: 437, query: 17 },
+  { name: '1.3', date: '12 Dec', open: 1630, rename: 458, query: 15 },
+  { name: '1.4', date: '19 Dec', open: 1737, rename: 466, query: 16 },
+  { name: '1.5', date: '25 Dec', open: 1048, rename: 19, query: 13 },
+  { name: '1.6', date: 'next', open: 553, rename: 20, query: 14 },
 ];
-const KEYS = [
-  { what: 'A key in a rule’s name', of: 'rename' as const },
-  { what: 'A key in a query', of: 'query' as const },
+type What = 'open' | 'rename' | 'query';
+/** `per` is how many milliseconds a stroke stands for. */
+const KEYS: { what: string; of: What; per: number }[] = [
+  { what: 'Opening the folder, until the first findings', of: 'open', per: 3 },
+  { what: 'A key in a rule’s name', of: 'rename', per: 1 },
+  { what: 'A key in a query', of: 'query', per: 1 },
 ];
 const EACH = 1.1;
 const FROM = 0.3;
 const ENDS = RELEASES.map((_, i) => FROM + EACH * (i + 1) + (i === RELEASES.length - 1 ? 0.6 : 0));
 const ACROSS = 12;
-const MOST = 603;
+const MOST = 589;
 
-/** One stroke for each millisecond you wait, release by release. */
-function Tide({ of, at }: { of: 'rename' | 'query'; at: number }) {
+/** The time you wait as a heap of strokes, release by release. */
+function Tide({ of, per, at }: { of: What; per: number; at: number }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const most = Math.max(...RELEASES.map((release) => release[of]));
+  const most = Math.max(...RELEASES.map((release) => release[of] / per));
   useDrawing(canvas, (g, width, height) => {
     const column = width / RELEASES.length;
     const inner = column * 0.8;
@@ -42,7 +49,7 @@ function Tide({ of, at }: { of: 'rename' | 'query'; at: number }) {
       const start = FROM + i * EACH;
       g.strokeStyle = i === RELEASES.length - 1 ? SUN : SKY;
       g.beginPath();
-      for (let n = 0; n < release[of]; n++) {
+      for (let n = 0; n < release[of] / per; n++) {
         const row = Math.floor(n / ACROSS);
         const fall = ease(between(at, start + (n / MOST) * 0.6, start + (n / MOST) * 0.6 + 0.35));
         if (!fall) break;
@@ -57,24 +64,24 @@ function Tide({ of, at }: { of: 'rename' | 'query'; at: number }) {
   return <canvas ref={canvas} style={{ height: `calc(var(--tide) * ${most / MOST})` }} aria-hidden="true" />;
 }
 
-/** What two kinds of keys cost in six releases, one month from the first to the last. */
+/** What you wait for in six releases of one month, and in the next one. */
 export function Releases() {
   const root = useRef<HTMLDivElement>(null);
   const play = usePlay(root, ENDS);
   return (
     <div className={styles.panel} ref={root}>
-      {KEYS.map(({ what, of }) => (
+      {KEYS.map(({ what, of, per }) => (
         <div key={of} className={styles.tide}>
-          <p>{what}</p>
-          <Tide of={of} at={play.at} />
+          <p>
+            {what} <small>in ms</small>
+          </p>
+          <Tide of={of} per={per} at={play.at} />
           <ol>
             {RELEASES.map((release, i) => {
               const share = between(play.at, FROM + i * EACH, FROM + i * EACH + 0.8);
               return (
                 <li key={release.name} data-on={share > 0 || undefined}>
-                  <strong>
-                    {Math.round(clamp(share) * release[of])}&nbsp;<small>ms</small>
-                  </strong>
+                  <strong>{Math.round(clamp(share) * release[of])}</strong>
                 </li>
               );
             })}

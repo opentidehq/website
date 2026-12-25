@@ -9,10 +9,10 @@ import styles from './post.module.css';
 const COUNT = 5000;
 const KEYS = 5;
 const STEPS = [
-  { from: 0, title: 'Open the folder', time: '1.1 s', text: 'Every object is read and checked once. In 1.4.1 it took 1.6 s.' },
-  { from: 4, title: 'Type in one query', time: '15 ms a key', text: 'One object is checked again. That was the same in 1.4.1.' },
-  { from: 10, title: 'Rename that rule in 1.4.1', time: '472 ms a key', text: 'Others may refer to it, so all are checked again.' },
-  { from: 14, title: 'Rename it in 1.5.2', time: '22 ms a key', text: 'Only what the name can reach is checked. Here that is one rule.' },
+  { from: 0, title: 'Open the folder', time: '1.0 s', text: 'Every object is read and checked once. In 1.4.1 it took 1.7 s.' },
+  { from: 4, title: 'Type in one query', time: '13 ms a key', text: 'One object is checked again. In 1.4.1 it took 16 ms.' },
+  { from: 10, title: 'Rename that rule in 1.4.1', time: '466 ms a key', text: 'Others may refer to it, so all are checked again.' },
+  { from: 14, title: 'Rename it in 1.5.2', time: '19 ms a key', text: 'Only what the name can reach is checked. Here that is one rule.' },
 ];
 const ENDS = [3.9, 9.9, 13.9, 19.5];
 
