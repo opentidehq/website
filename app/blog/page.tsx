@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 export default function BlogPage() {
   return (
     <div className="wrap bl">
-      <h1>Blog</h1>
+      <h1>How opentide is built.</h1>
+      <p className="bl-say">And where detection engineering is going.</p>
       {getBlogPosts().map((post, at) => (
         <Link key={post.url} className={at === 0 ? 'bl-row first' : 'bl-row'} href={post.url}>
           <Cover slug={post.slugs[0]} />

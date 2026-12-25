@@ -42,6 +42,7 @@ type HeaderProps = {
 export function SiteHeader({ version, reader, onReader, onSearch, onMenu }: HeaderProps) {
   const pathname = usePathname();
   const tab = currentTab(pathname);
+  const section = siteTabs.find(({ href }) => href === tab);
   const [mac, setMac] = useState(false);
   const [latest, setLatest] = useState(version);
   const asked = useRef(false);
@@ -71,16 +72,26 @@ export function SiteHeader({ version, reader, onReader, onSearch, onMenu }: Head
   return (
     <header className="bar">
       <div className="wrap">
-        <Link className="brand" href="/" aria-label="opentide home">
-          <Mark />
-          opentide
-        </Link>
-        <nav className="site-nav" aria-label="Site">
-          {siteTabs.map(({ label, href }) => (
-            <Link key={href} href={href} aria-current={href === tab ? 'true' : undefined}>
-              {label}
+        <div className="brand">
+          <Link className="home" href="/" aria-label="opentide home">
+            <Mark />
+            <span>opentide</span>
+          </Link>
+          {section && (
+            <Link className="section" href={section.href} aria-current="true">
+              {section.label.toLowerCase()}
             </Link>
-          ))}
+          )}
+        </div>
+        <nav className="site-nav" aria-label="Site">
+          {/* The section that is open is named beside the logo, so its tab would say it twice. */}
+          {siteTabs
+            .filter(({ href }) => href !== tab)
+            .map(({ label, href }) => (
+              <Link key={href} href={href}>
+                {label}
+              </Link>
+            ))}
           <LibraryLink />
         </nav>
         <div className="tools">
@@ -124,6 +135,7 @@ export function SiteHeader({ version, reader, onReader, onSearch, onMenu }: Head
 
 /** The header's links on a small screen, with the page's own menu under them. */
 export function MenuSheet({ version, onClose }: { version: string | null; onClose: () => void }) {
+  const tab = currentTab(usePathname());
   const [sections, setSections] = useState('');
 
   useEffect(() => {
@@ -158,7 +170,7 @@ export function MenuSheet({ version, onClose }: { version: string | null; onClos
       </div>
       <h4>Site</h4>
       {siteTabs.map(({ label, href }) => (
-        <Link key={href} href={href}>
+        <Link key={href} href={href} aria-current={href === tab ? 'true' : undefined}>
           {label}
         </Link>
       ))}

@@ -5,11 +5,16 @@
     padding-bottom: clamp(80px, 10vw, 150px);
   }
   .bl h1 {
-    font-size: clamp(52px, 9vw, 136px);
-    line-height: 0.92;
-    letter-spacing: -0.06em;
-    font-weight: 640;
-    margin-bottom: clamp(30px, 4.4vw, 66px);
+    font-size: clamp(42px, 6.2vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.056em;
+    font-weight: 660;
+  }
+  .bl-say {
+    margin: clamp(14px, 1.6vw, 24px) 0 clamp(30px, 4.4vw, 66px);
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.5;
+    color: var(--mut);
   }
   .bl-row {
     display: grid;

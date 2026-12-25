@@ -44,6 +44,11 @@ There is no utility framework.
 
 ## Pages
 
+- **Where you are** is said beside the logo: `opentide docs`, `opentide specifications`, `opentide blog`,
+  `opentide changelog`, the name bold and the section regular. The section is a link to its first page,
+  and its tab leaves the header, so no name is there twice. Below 940px the section goes under the name.
+- **First pages** never repeat the section as their title: each says what the page is for ("What do you
+  want to do?", "What changed since your version?").
 - **Header:** Docs, Specifications, Blog, Changelog, Library (opens in a new window, with a note on
   hover), Human/Agent, search, then GitHub, PyPI and crates.io, which widen on hover to show the
   latest version. Below 760px the links are in the menu.

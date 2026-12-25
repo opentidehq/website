@@ -190,16 +190,31 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .disc {
 body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
   fill: var(--blue);
 }
+/* the logo, and the section that is open: one line of type, told apart by weight */
 .brand {
   display: flex;
   align-items: center;
+  gap: 0.27em;
+  font-size: 22px;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+  flex: none;
+}
+.brand a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.brand .home {
   gap: 10px;
   font-weight: 680;
-  letter-spacing: -0.035em;
-  font-size: 22px;
-  text-decoration: none;
-  min-height: 44px;
-  flex: none;
+}
+.brand .section {
+  color: var(--mut);
+}
+.brand .section:hover {
+  color: var(--ink);
 }
 .brand svg {
   width: 31px;
@@ -225,12 +240,8 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
   border-radius: var(--k);
   white-space: nowrap;
 }
-.site-nav a:hover,
-.site-nav a[aria-current] {
+.site-nav a:hover {
   color: var(--ink);
-}
-.site-nav a[aria-current] {
-  font-weight: 600;
 }
 .tools {
   margin-left: auto;
@@ -490,11 +501,43 @@ body[data-machine] .bar {
     display: grid;
   }
 }
+/* no room for both on one line: the section goes under the name, and the two still read as one logo */
+@media (max-width: 940px) {
+  .brand:has(.section) {
+    display: grid;
+    grid-template-rows: 22px 22px;
+    font-size: 19px;
+  }
+  .brand:has(.section) a {
+    min-height: 0;
+  }
+  .brand:has(.section) .home {
+    grid-area: 1 / 1 / 3 / 2;
+    align-items: start;
+  }
+  .brand:has(.section) .home svg {
+    align-self: center;
+  }
+  .brand .section {
+    grid-area: 2 / 1;
+    margin-left: 41px;
+    align-items: start;
+    font-size: 15px;
+    letter-spacing: -0.02em;
+    position: relative;
+  }
+  /* a finger needs more than the line of type */
+  .brand .section::after {
+    content: "";
+    position: absolute;
+    inset: 0 -8px -12px;
+  }
+}
 @media (max-width: 620px) {
   body {
     font-size: 16.5px;
   }
-  .brand {
+  .brand:not(:has(.section)) {
     font-size: 20px;
   }
   .find {
@@ -929,6 +972,9 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .ways a:hover {
   padding: 12px 0;
   text-decoration: none;
   border-bottom: 1px solid var(--line);
+}
+.sheet > a[aria-current] {
+  font-weight: 640;
 }
 .sheet h4 {
   font-size: 16px;

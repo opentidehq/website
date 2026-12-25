@@ -29,7 +29,7 @@ export function Changelog({ log }: { log: string }) {
       <section className="cl-hero" aria-label="Every release over time">
         <canvas className="cl-tide" aria-hidden="true" />
         <div className="wrap cl-top">
-          <h1>Changelog</h1>
+          <h1>What changed since your version?</h1>
           <form className="cl-run" data-cl-run>
             <label>
               <span>I run</span>
