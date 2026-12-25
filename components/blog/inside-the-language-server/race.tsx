@@ -35,10 +35,11 @@ function lines(row: number) {
 export function Race() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const { at } = play;
+  const shown = (at: number) => PAIRS.map((_, i) => at > i * EACH + 0.5);
+  const play = usePlay(root, ENDS, shown);
+  const on = shown(play.at);
 
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, at) => {
     const row = height / PAIRS.length;
     const front = clamp(at / (EACH * PAIRS.length)) * height;
     const gap = Math.min(14, (width - 58) / MOST);
@@ -80,7 +81,7 @@ export function Race() {
         </p>
         <ul>
           {PAIRS.map(({ times, other, what, theirs, ours }, i) => (
-            <li key={what} data-on={at > i * EACH + 0.5 || undefined}>
+            <li key={what} data-on={on[i] || undefined}>
               <strong>{times}×</strong>
               <div>
                 <b>faster than {other}</b>

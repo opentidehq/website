@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
 import { Controls } from '../figure';
-import { between, clamp, usePlay, useDrawing } from './play';
+import { between, clamp, usePlay, useDrawing, type Play } from './play';
 import { ease } from './strokes';
 import styles from './post.module.css';
 
@@ -34,10 +34,12 @@ const ACROSS = 12;
 const MOST = 589;
 
 /** The time you wait as a heap of strokes, release by release. */
-function Tide({ of, per, at }: { of: What; per: number; at: number }) {
+function Tide({ of, per, play }: { of: What; per: number; play: Play }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const most = Math.max(...RELEASES.map((release) => release[of] / per));
-  useDrawing(canvas, (g, width, height) => {
+  // How far each release's strokes are into their fall: the last one lands 0.6 s times its share after the first.
+  const falling = (at: number) => RELEASES.map((release, i) => clamp(at - FROM - i * EACH, 0, ((Math.ceil(release[of] / per) - 1) / MOST) * 0.6 + 0.35));
+  useDrawing(canvas, play, (g, width, height, at) => {
     const column = width / RELEASES.length;
     const inner = column * 0.8;
     const dx = inner / ACROSS;
@@ -60,14 +62,16 @@ function Tide({ of, per, at }: { of: What; per: number; at: number }) {
       }
       g.stroke();
     });
-  });
+  }, falling);
   return <canvas ref={canvas} style={{ height: `calc(var(--tide) * ${most / MOST})` }} aria-hidden="true" />;
 }
 
 /** What you wait for in six releases of one month, and in the next one. */
 export function Releases() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
+  const share = (at: number, i: number) => between(at, FROM + i * EACH, FROM + i * EACH + 0.8);
+  const counted = (at: number, of: What) => RELEASES.map((release, i) => [share(at, i) > 0, Math.round(clamp(share(at, i)) * release[of])] as const);
+  const play = usePlay(root, ENDS, (at) => KEYS.map(({ of }) => counted(at, of)));
   return (
     <div className={styles.panel} ref={root}>
       {KEYS.map(({ what, of, per }) => (
@@ -75,16 +79,13 @@ export function Releases() {
           <p>
             {what} <small>in ms</small>
           </p>
-          <Tide of={of} per={per} at={play.at} />
+          <Tide of={of} per={per} play={play} />
           <ol>
-            {RELEASES.map((release, i) => {
-              const share = between(play.at, FROM + i * EACH, FROM + i * EACH + 0.8);
-              return (
-                <li key={release.name} data-on={share > 0 || undefined}>
-                  <strong>{Math.round(clamp(share) * release[of])}</strong>
-                </li>
-              );
-            })}
+            {counted(play.at, of).map(([on, ms], i) => (
+              <li key={RELEASES[i].name} data-on={on || undefined}>
+                <strong>{ms}</strong>
+              </li>
+            ))}
           </ol>
         </div>
       ))}

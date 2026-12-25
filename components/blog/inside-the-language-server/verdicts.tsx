@@ -38,12 +38,14 @@ const ENDS = JUDGES.map(({ count }, i) => (i === JUDGES.length - 1 ? LENGTH : 0.
 export function Verdicts() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const judged = Math.round(between(play.at, 0.4, LENGTH - 1) * TOTAL);
+  const count = (at: number) => Math.round(between(at, 0.4, LENGTH - 1) * TOTAL);
+  const play = usePlay(root, ENDS, count);
+  const judged = count(play.at);
   const odd = ODD.filter((i) => i < judged).length;
   const now = play.done ? -1 : STARTS.findLastIndex((start) => start <= judged);
 
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const judged = count(at);
     let columns = 1;
     while ((width / columns) * Math.ceil(TOTAL / columns) > height) columns++;
     const cell = width / columns;
@@ -65,7 +67,7 @@ export function Verdicts() {
       g.rect((i % columns) * cell - grow, Math.floor(i / columns) * cell - grow, size + 2 * grow, size + 2 * grow);
     }
     g.fill();
-  });
+  }, count);
 
   return (
     <div className={styles.panel} ref={root}>

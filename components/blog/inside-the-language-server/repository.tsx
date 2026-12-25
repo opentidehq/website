@@ -20,10 +20,23 @@ const ENDS = [3.9, 9.9, 13.9, 19.5];
 export function Repository() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const { at } = play;
+  const later = (at: number) => STEPS.map(({ from }) => at < from);
+  const play = usePlay(root, ENDS, later);
+  const waits = later(play.at);
+  /** What the squares are drawn from: how far the first read and the check of all are, and the one rule. */
+  const read = (at: number) => {
+    const key = at < 14 ? at - 4.6 : at - 14.4;
+    return [
+      between(at, 0.5, 3.2) * COUNT,
+      at >= 10.6 ? between(at, 10.6, 11.6) * COUNT : 0,
+      1 - between(at, 13.9, 14.4),
+      at >= 4,
+      key >= 0 && key < KEYS ? 1 - (key % 1) : 0,
+    ] as const;
+  };
 
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const [opened, renamed, settle, typing, pulse] = read(at);
     const gap = width < 500 ? 1 : 2;
     let columns = 1;
     while ((width / columns) * Math.ceil(COUNT / columns) > height) columns++;
@@ -31,9 +44,6 @@ export function Repository() {
     const size = Math.max(1, cell - gap);
     const left = (width - columns * cell) / 2;
     const mine = columns * Math.floor(COUNT / columns / 2.4) + Math.floor(columns * 0.62);
-    const opened = between(at, 0.5, 3.2) * COUNT;
-    const renamed = at >= 10.6 ? between(at, 10.6, 11.6) * COUNT : 0;
-    const settle = 1 - between(at, 13.9, 14.4);
     const box = (i: number, grow = 0) => g.rect(left + (i % columns) * cell - grow, Math.floor(i / columns) * cell - grow, size + 2 * grow, size + 2 * grow);
     const fill = (colour: string, from: number, to: number) => {
       g.fillStyle = colour;
@@ -50,21 +60,19 @@ export function Repository() {
       fill(SUN, 0, renamed);
       g.globalAlpha = 1;
     }
-    if (at < 4) return;
-    const key = at < 14 ? at - 4.6 : at - 14.4;
-    const pulse = key >= 0 && key < KEYS ? 1 - (key % 1) : 0;
+    if (!typing) return;
     g.fillStyle = SUN;
     g.beginPath();
     box(mine, clamp(cell * 0.5, 3, 7) + pulse * 7);
     g.fill();
-  });
+  }, read);
 
   return (
     <div className={styles.panel} ref={root}>
       <canvas ref={canvas} className={styles.field} role="img" aria-label="5,000 squares, one for each object. Only the squares that are checked again light up." />
       <ol className={styles.steps}>
-        {STEPS.map(({ from, title, time, text }) => (
-          <li key={title} data-later={at < from || undefined}>
+        {STEPS.map(({ title, time, text }, i) => (
+          <li key={title} data-later={waits[i] || undefined}>
             <span>{title}</span>
             <strong>{time}</strong>
             <span>{text}</span>

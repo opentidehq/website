@@ -1,12 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import type { Playable } from '../figure';
 import { useCalm } from '../python-to-rust/stage';
 
 export interface Play extends Playable {
-  /** Seconds into the figure, up to its length. */
+  /** Seconds into the figure, up to its length, as of the last render. */
   at: number;
+  /** The same to the frame: what a canvas is drawn from. */
+  now(): number;
+  /** Calls `tick` whenever the time moves. Returns what ends that. */
+  listen(tick: () => void): () => void;
 }
 
 const NEAR = 0.02;
@@ -15,16 +19,21 @@ const NEAR = 0.02;
  * Plays a figure by itself, once, while a good part of `root` is on screen. `ends` are the seconds
  * at which each of its steps has been shown, the last one being the length of the figure.
  * The figure draws itself from `at` alone. With less motion asked for, it stands at its end.
+ * `shows` returns everything the figure renders from `at`: it renders again only when that changes,
+ * not on every frame. A canvas follows the time itself (`useDrawing`).
  */
-export function usePlay(root: RefObject<HTMLElement | null>, ends: number[]): Play {
+export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], shows: (at: number) => unknown): Play {
   const length = ends[ends.length - 1];
   const calm = useCalm();
   const [time, setTime] = useState(0);
+  const clock = useRef(0);
+  const ticks = useRef(new Set<() => void>());
   const [moved, setMoved] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stop, setStop] = useState(length);
   const [seen, setSeen] = useState<'no' | 'partly' | 'well'>('no');
-  const at = calm && !moved ? length : time;
+  const still = calm && !moved;
+  const at = still ? length : time;
   const done = at >= length;
   // Once the reader has used the controls, any part of the figure on screen will do.
   const playing = (moved ? seen !== 'no' : seen === 'well') && !paused && at < stop;
@@ -45,43 +54,71 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[]): Pl
     return () => watch.disconnect();
   }, [root]);
 
+  const stepAt = (t: number) => Math.max(0, ends.findIndex((end) => t <= end + NEAR));
+  const view = (t: number) => String([shows(t), stepAt(t), t >= stop, t >= length]);
+  const latest = useRef({ view, shown: '' });
+  useEffect(() => {
+    latest.current = { view, shown: view(time) };
+  });
+
   useEffect(() => {
     if (!playing) return;
     let last = 0;
     let frame = requestAnimationFrame(function tick(now) {
       const step = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
-      setTime((t) => Math.min(stop, t + step));
+      clock.current = Math.min(stop, clock.current + step);
+      ticks.current.forEach((call) => call());
+      if (latest.current.view(clock.current) !== latest.current.shown) setTime(clock.current);
       frame = requestAnimationFrame(tick);
     });
     return () => cancelAnimationFrame(frame);
   }, [playing, stop]);
 
-  const jump = (to: number) => {
+  const listen = useCallback((tick: () => void) => {
+    const all = ticks.current;
+    all.add(tick);
+    return () => void all.delete(tick);
+  }, []);
+
+  const move = (to: number) => {
+    clock.current = to;
     setTime(to);
+    ticks.current.forEach((call) => call());
+  };
+  const jump = (to: number) => {
+    move(to);
     setMoved(true);
     setPaused(true);
   };
+  /** Where the figure stands now, which the last render may be a few frames behind. */
+  const here = () => (still ? length : clock.current);
   return {
     at,
+    now: here,
+    listen,
     done,
     playing,
-    step: Math.max(0, ends.findIndex((end) => at <= end + NEAR)),
+    step: stepAt(at),
     steps: ends.length,
     toggle() {
       if (playing) return setPaused(true);
-      if (done) setTime(0);
+      if (done) move(0);
       setMoved(true);
       setStop(length);
       setPaused(false);
     },
-    previous: () => jump(ends.findLast((end) => end < at - NEAR) ?? 0),
+    previous: () => {
+      const from = here();
+      jump(ends.findLast((end) => end < from - NEAR) ?? 0);
+    },
     /** Finishes the step that is playing, or plays the next one and stops there. */
     next() {
-      const end = ends.find((e) => e > at + NEAR);
+      const from = here();
+      const end = ends.find((e) => e > from + NEAR);
       if (end === undefined) return;
       if (playing || calm) return jump(end);
-      setTime(at);
+      move(from);
       setMoved(true);
       setStop(end);
       setPaused(false);
@@ -94,14 +131,24 @@ export const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(hi
 /** How far `at` is between two moments, from 0 to 1. */
 export const between = (at: number, from: number, to: number) => clamp((at - from) / (to - from));
 
-/** Draws on a canvas each time `draw` changes or the canvas gets a new size. */
-export function useDrawing(canvas: RefObject<HTMLCanvasElement | null>, draw: (g: CanvasRenderingContext2D, width: number, height: number) => void) {
-  const latest = useRef(draw);
+/**
+ * Draws a figure's canvas. `from` returns what the picture is drawn from at a moment: the canvas is
+ * drawn again when that changes, or when it gets a new size, and not otherwise.
+ */
+export function useDrawing(
+  canvas: RefObject<HTMLCanvasElement | null>,
+  play: Play,
+  draw: (g: CanvasRenderingContext2D, width: number, height: number, at: number) => void,
+  from: (at: number) => unknown = (at) => at,
+) {
+  const latest = useRef({ draw, from, now: play.now });
   const paint = useRef(() => {});
   useEffect(() => {
-    latest.current = draw;
+    latest.current = { draw, from, now: play.now };
     paint.current();
   });
+  const { listen } = play;
+  useEffect(() => listen(() => paint.current()), [listen]);
   useEffect(() => {
     const element = canvas.current;
     const g = element?.getContext('2d');
@@ -109,10 +156,15 @@ export function useDrawing(canvas: RefObject<HTMLCanvasElement | null>, draw: (g
     let width = 0;
     let height = 0;
     let ratio = 0;
+    let drawn = '';
     // Every picture starts from an empty canvas at the screen's own scale, whatever the last one left behind.
     paint.current = () => {
       if (!width) return;
       const now = Math.min(devicePixelRatio || 1, 2);
+      const at = latest.current.now();
+      const next = String([latest.current.from(at), now]);
+      if (next === drawn) return;
+      drawn = next;
       if (now !== ratio || element.width !== Math.round(width * ratio) || element.height !== Math.round(height * ratio)) {
         ratio = now;
         element.width = Math.round(width * ratio);
@@ -122,11 +174,12 @@ export function useDrawing(canvas: RefObject<HTMLCanvasElement | null>, draw: (g
       g.clearRect(0, 0, element.width, element.height);
       g.save();
       g.scale(ratio, ratio);
-      latest.current(g, width, height);
+      latest.current.draw(g, width, height, at);
       g.restore();
     };
     const sizes = new ResizeObserver(() => {
       ({ width, height } = element.getBoundingClientRect());
+      drawn = '';
       paint.current();
     });
     sizes.observe(element);

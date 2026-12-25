@@ -33,12 +33,16 @@ VENDORS.reduce((start, { count, wrong }) => {
 export function Corpus() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const { at } = play;
-  const seconds = clamp(at - 0.8, 0, TOOK);
-  const swept = seconds / TOOK;
+  const view = (at: number) => {
+    const seconds = clamp(at - 0.8, 0, TOOK);
+    const met = (seconds / TOOK) * TOTAL;
+    return [Math.round(met), seconds.toFixed(1), CAUGHT.filter((i) => i < met).length, VENDORS.map((_, i) => met > STARTS[i])] as const;
+  };
+  const play = usePlay(root, ENDS, view);
+  const [read, took, caught, reached] = view(play.at);
 
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const swept = clamp(at - 0.8, 0, TOOK) / TOOK;
     // Column by column, so that the four vendors lie side by side along the current.
     const rows = Math.max(12, Math.round(Math.sqrt((TOTAL * height) / width) * 0.86));
     const columns = Math.ceil(TOTAL / rows);
@@ -91,15 +95,15 @@ export function Corpus() {
   return (
     <div className={styles.panel} ref={root}>
       <div className={styles.head}>
-        <p className={styles.big}>{Math.round(swept * TOTAL).toLocaleString('en')}</p>
+        <p className={styles.big}>{read.toLocaleString('en')}</p>
         <p className={styles.verdict}>
-          public queries checked in {seconds.toFixed(1)} seconds. <strong data-sun>{CAUGHT.filter((i) => i < swept * TOTAL).length} rules with a real mistake.</strong>
+          public queries checked in {took} seconds. <strong data-sun>{caught} rules with a real mistake.</strong>
         </p>
       </div>
       <canvas ref={canvas} className={styles.sea} role="img" aria-label={`${TOTAL} strokes, one for each query. ${WRONG} of them are caught.`} />
       <ul className={styles.vendors}>
         {VENDORS.map(({ name, count, wrong }, i) => (
-          <li key={name} data-on={swept * TOTAL > STARTS[i] || undefined}>
+          <li key={name} data-on={reached[i] || undefined}>
             <b>{name}</b>
             <span>{count.toLocaleString('en')} queries</span>
             <span>{wrong ? `${wrong} with a mistake` : 'none found'}</span>

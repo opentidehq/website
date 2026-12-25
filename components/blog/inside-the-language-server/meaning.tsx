@@ -30,7 +30,8 @@ const keeps = ({ exact, absent }: (typeof QUERIES)[number], user: string) => (us
 /** The same events through four queries that look alike. */
 export function Meaning() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
+  // Only the step changes what is shown.
+  const play = usePlay(root, ENDS, () => null);
   const [yours, setYours] = useState('Admin');
   const { step } = play;
   const user = yours.trim();
