@@ -331,9 +331,6 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .brand .waves {
 body:has([data-hero]):not([data-past]):not([data-machine]) .who {
   background: rgba(255, 255, 255, 0.16);
 }
-body:has([data-hero]):not([data-past]):not([data-machine]) .who button[aria-pressed="true"] {
-  color: var(--blue);
-}
 body[data-machine] .bar {
   background: var(--sun);
   --line: rgba(0, 20, 137, 0.3);
@@ -634,7 +631,7 @@ body[data-machine] .bar {
 }
 @media (hover: hover) {
   .ways a:hover {
-    background: color-mix(in srgb, var(--ink) 9%, transparent);
+    background: var(--over, color-mix(in srgb, var(--ink) 9%, transparent));
     color: var(--ink);
   }
   .ways a:hover span {
@@ -657,8 +654,16 @@ body[data-machine] .bar {
 .ways a:focus-visible i {
   transform: none;
 }
-body:has([data-hero]):not([data-past]):not([data-machine]) .ways a:hover {
-  background: rgba(255, 255, 255, 0.16);
+/* over a page's blue top a link lights up in white. What follows a `body:has()` here ends in a class, never in a
+   tag or an attribute: the browser would style every such element again after each change on the page */
+body:has([data-hero]):not([data-past]):not([data-machine]) .ways {
+  --over: rgba(255, 255, 255, 0.16);
+}
+/* a finger's tap counts as hovering only here */
+@media (hover: none) {
+  .ways a:hover {
+    background: var(--over);
+  }
 }
 @media (min-width: 1161px) and (max-width: 1310px) {
   .site-nav a {
