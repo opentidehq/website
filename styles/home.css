@@ -4090,6 +4090,25 @@
     width: 100%;
     height: clamp(540px, 43vw, 590px);
   }
+  /* the water has a canvas of its own right behind the words (lib/motion/grain.js) */
+  .loop-g {
+    position: relative;
+  }
+  .rush .rush-c canvas,
+  .loop canvas {
+    position: relative;
+  }
+  .rush .rush-c canvas.grains,
+  .loop canvas.grains {
+    position: absolute;
+    pointer-events: none;
+  }
+  .loop .bed {
+    position: absolute;
+    box-sizing: border-box;
+    border: 0 solid #0a24ac;
+    pointer-events: none;
+  }
   .loop .loop-b {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     margin: 34px 0 0;
