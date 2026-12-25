@@ -1,8 +1,14 @@
-# opentide Website
+[![opentide website: The source of opentide.org.](https://raw.githubusercontent.com/opentidehq/.github/main/assets/readme/website.svg)](https://opentide.org)
 
-Source for the opentide web presence — deployed on GitHub Pages at [opentide.org](https://opentide.org).
+# opentide website
 
-Built with [Next.js](https://nextjs.org/), with [Fumadocs](https://fumadocs.dev/) for the content (MDX, page tree, search data) and the site's own layout, exported as a static site for GitHub Pages.
+The source of [opentide.org](https://opentide.org): the home page, the docs, the specifications, the blog and the changelog. It is built with [Next.js](https://nextjs.org/) and [Fumadocs](https://fumadocs.dev/), exported as static files and served by GitHub Pages.
+
+[opentide.org](https://opentide.org) · [Design rules](DESIGN.md) · [Agent guide](AGENTS.md)
+
+- **To fix a docs page**, change it in [opentide's `docs/`](https://github.com/opentidehq/opentide/tree/development/docs). The site follows within the hour.
+- **To fix a specification**, change it in [specifications](https://github.com/opentidehq/specifications).
+- **To write a blog post or change the site**, you are in the right place.
 
 ## What's here
 
@@ -153,15 +159,17 @@ gh api repos/opentidehq/website/dispatches -f event_type=opentide-released
 
 That call needs a token with `repo` scope on this repository. If it is not wired, the hourly schedule still picks the change up.
 
-## Related repositories
+## The opentide project
 
-- **[opentide](https://github.com/opentidehq/opentide)** — The opentide engine: CLI, SDK and MCP server (PyPI)
-- **[specifications](https://github.com/opentidehq/specifications)** — Normative specs
-- **[library](https://github.com/opentidehq/library)** — Public detection objects
-- **[explorer](https://github.com/opentidehq/explorer)** — Browse published objects
-- **[vscode-extension](https://github.com/opentidehq/vscode-extension)** — The opentide workbench for VS Code and its forks (Visual Studio Marketplace, Open VSX)
-- **[skills](https://github.com/opentidehq/skills)** — Agent skills for detection engineering
+| Repository | What it is |
+| --- | --- |
+| [opentide](https://github.com/opentidehq/opentide) | The CLI, the MCP server, the language server and the SDKs |
+| [specifications](https://github.com/opentidehq/specifications) | What a threat, an objective, a rule and each platform's block mean |
+| [library](https://github.com/opentidehq/library) | Threats, objectives and rules anyone can reuse |
+| [explorer](https://github.com/opentidehq/explorer) | An app to read a detection library and see its gaps |
+| [vscode-extension](https://github.com/opentidehq/vscode-extension) | The workbench for VS Code, Cursor and other editors |
+| [skills](https://github.com/opentidehq/skills) | What a coding agent should know before it writes a detection |
 
-## License
+## Licence
 
-Licensed under the [European Union Public Licence v. 1.2](LICENSE) (EUPL-1.2).
+[EUPL-1.2](LICENSE).
