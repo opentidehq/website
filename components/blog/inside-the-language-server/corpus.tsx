@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { mountStrokes } from '@/lib/motion/strokes';
 import { SKY, SUN } from '../python-to-rust/stage';
 import { Controls } from '../figure';
 import { between, clamp, usePlay, useDrawing } from './play';
@@ -29,6 +30,9 @@ VENDORS.reduce((start, { count, wrong }) => {
   return start + count;
 }, 0);
 
+/** How far each stroke lies from the middle of its column. */
+const ASIDE = Float64Array.from({ length: TOTAL }, (_, i) => (part(i, 1) - 0.5) * 0.9);
+
 /** Every public query is a stroke in the current. The ones with a real mistake are pulled out of it. */
 export function Corpus() {
   const root = useRef<HTMLDivElement>(null);
@@ -40,8 +44,17 @@ export function Corpus() {
   };
   const play = usePlay(root, ENDS, view);
   const [read, took, caught, reached] = view(play.at);
+  // Eleven thousand strokes a frame are for the graphics card: it draws them behind the rest.
+  const field = useRef<{ card: ReturnType<typeof mountStrokes>; size: string; groups: number[][] } | null>(null);
+  const [cards, setCards] = useState(0);
+  useEffect(() => {
+    const gone = new AbortController();
+    const card = mountStrokes(canvas.current!, styles.strokes, gone.signal, () => setCards((n) => n + 1));
+    field.current = { card, size: '', groups: [[], [], []] };
+    return () => gone.abort();
+  }, []);
 
-  useDrawing(canvas, play, (g, width, height, at) => {
+  const draw = (g: CanvasRenderingContext2D, width: number, height: number, at: number) => {
     const swept = clamp(at - 0.8, 0, TOOK) / TOOK;
     // Column by column, so that the four vendors lie side by side along the current.
     const rows = Math.max(12, Math.round(Math.sqrt((TOTAL * height) / width) * 0.86));
@@ -50,31 +63,35 @@ export function Corpus() {
     const long = Math.max(3, dx * 0.95);
     const drift = at * 0.5;
     const spot = (i: number) => {
-      const x = (Math.floor(i / rows) + 0.5 + (part(i, 1) - 0.5) * 0.9) * dx;
+      const x = (Math.floor(i / rows) + 0.5 + ASIDE[i]) * dx;
       const v = (i % rows) / rows;
       const swell = Math.sin(x * 0.011 + v * 2.6 - drift) * 0.6 + Math.sin(x * 0.023 - v * 4 - drift * 1.4) * 0.4;
       return { x, y: height * 0.08 + ((i % rows) + 0.5) * dy * 0.84 + swell * height * 0.07, lean: (Math.cos(x * 0.011 + v * 2.6 - drift) * 0.6 * 0.011 + Math.cos(x * 0.023 - v * 4 - drift * 1.4) * 0.4 * 0.023) * height * 0.07 };
     };
-    g.lineCap = 'round';
-    g.lineWidth = Math.max(1, Math.min(1.7, dy * 0.4));
     const edge = swept * columns * dx;
-    const strokes = [new Path2D(), new Path2D(), new Path2D()];
+    const { card, groups } = field.current!;
+    const ratio = g.getTransform().a;
+    if (field.current!.size !== (field.current!.size = `${width} ${height} ${ratio}`)) card.size(width, height, ratio);
+    const ends = [0, 0, 0];
     let vendor = 0;
     for (let i = 0; i < TOTAL; i++) {
       if (i >= (STARTS[vendor + 1] ?? TOTAL)) vendor++;
       const { x, y, lean } = spot(i);
-      const path = strokes[x > edge ? 0 : 1 + (vendor % 2)];
-      path.moveTo(x - long / 2, y - (lean * long) / 2);
-      path.lineTo(x + long / 2, y + (lean * long) / 2);
+      const kind = x > edge ? 0 : 1 + (vendor % 2);
+      const points = groups[kind];
+      points[ends[kind]++] = x - long / 2;
+      points[ends[kind]++] = y - (lean * long) / 2;
+      points[ends[kind]++] = x + long / 2;
+      points[ends[kind]++] = y + (lean * long) / 2;
     }
     const out = ease(between(at, ENDS[0], ENDS[0] + 1.2));
-    ['rgba(174,188,255,.28)', SKY, '#7f96f5'].forEach((colour, n) => {
-      g.globalAlpha = n ? mix(1, 0.6, out) : 1;
-      g.strokeStyle = colour;
-      g.stroke(strokes[n]);
+    card.begin();
+    [SKY, SKY, '#7f96f5'].forEach((colour, kind) => {
+      groups[kind].length = ends[kind];
+      card.group(groups[kind], colour, kind ? mix(1, 0.6, out) : 0.28, Math.max(1, Math.min(1.7, dy * 0.4)));
     });
-    g.globalAlpha = 1;
     // A mistake is a stroke that turns: red when it is met, yellow once it is caught.
+    g.lineCap = 'round';
     CAUGHT.forEach((i, n) => {
       const { x, y } = spot(i);
       if (x > edge) return;
@@ -90,7 +107,8 @@ export function Corpus() {
       g.arc(x, y, r, at * 5 + n, at * 5 + n + mix(3.4, 2 * Math.PI, k));
       g.stroke();
     });
-  });
+  };
+  useDrawing(canvas, play, draw, (at) => [at, cards]);
 
   return (
     <div className={styles.panel} ref={root}>
@@ -100,7 +118,9 @@ export function Corpus() {
           public queries checked in {took} seconds. <strong data-sun>{caught} rules with a real mistake.</strong>
         </p>
       </div>
-      <canvas ref={canvas} className={styles.sea} role="img" aria-label={`${TOTAL} strokes, one for each query. ${WRONG} of them are caught.`} />
+      <div className={styles.sea}>
+        <canvas ref={canvas} role="img" aria-label={`${TOTAL} strokes, one for each query. ${WRONG} of them are caught.`} />
+      </div>
       <ul className={styles.vendors}>
         {VENDORS.map(({ name, count, wrong }, i) => (
           <li key={name} data-on={reached[i] || undefined}>
