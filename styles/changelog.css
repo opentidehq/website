@@ -42,7 +42,7 @@
     pointer-events: auto;
   }
   .cl-hero h1 {
-    font-size: clamp(42px, 5.8vw, 88px);
+    font-size: clamp(42px, 5.8vw, 84px);
     line-height: 0.98;
     letter-spacing: -0.055em;
     font-weight: 600;
