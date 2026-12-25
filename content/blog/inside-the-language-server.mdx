@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Corpus, Counts, FiveMistakes, Keystroke, Meaning, Peel, Queue, Race, Repository, Sight, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
+import { Corpus, FiveMistakes, Keystroke, Meaning, Peel, Queue, Race, Repository, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -32,11 +32,7 @@ Tools like this do exist for single languages. Microsoft has [one for Kusto](htt
 
 But most teams don't have one platform, and in detection as code the query isn't a file of its own. It is a few lines in the middle of a YAML file. To help there, a tool has to read the YAML, know which platform each block belongs to, check each query in its own language, and still put every underline in the right place in the file.
 
-<Figure wide caption="One rule for six platforms, 85 lines long. Every bar is a word of it. All nine findings are real, from opentide 1.5.2, and they come from one check of the file. The other tools are shown by what they are made to read.">
-  <Sight />
-</Figure>
-
-The tools for one language stop where their query stops. opentide goes on: it knows the columns and functions of each platform, the ATT&CK techniques, the objectives in your repository, and whether a rule looks back far enough for how often it runs. Every finding lands on its own line of the same file.
+So opentide knows the columns and functions of each platform, the ATT&CK techniques, the objectives in your repository, and whether a rule looks back far enough for how often it runs. Every finding lands on its own line of the same file.
 
 We looked for an earlier project that does this and found none. As far as we know, opentide has the first open source language server that works across vendors, on the queries inside detection-as-code YAML. Detection as code took git, reviews and pipelines from software engineering. This part had been missing from the start.
 
@@ -158,15 +154,7 @@ A fast average isn't enough, though. rowan saves memory by storing equal words o
 
 ## Keeping it fast
 
-Speed is easy to lose, a little at a time. A timer won't catch it, because the shared machines that run our tests vary more than the slowdowns we're looking for. So we count instead. When a pull request changes how queries are read, a tool counts the processor instructions it takes to check a fixed set of queries in each language. If a count rises by more than 1 percent, the check goes red.
-
-It goes red when a count drops, too. The new, lower count has to be recorded, or the next change could use up the gain without anyone noticing. We have updated those records about 100 times since 25 November.
-
-<Figure wide caption="Processor instructions for one full check of the same public rules, compared with 25 November. One line for each of the twelve languages opentide has had since November.">
-  <Counts />
-</Figure>
-
-Most of the lines are flat, and that is what we want to see. opentide learned a lot in those four weeks. The red line is Datadog, the one that is climbing. Two changes added checks to it in December and took it from 95 to 105 percent of its first count, about 11 percent more work than at its lowest. We're [finding out](https://github.com/opentidehq/opentide/issues/5198) how much of that the checks really need. Every other language ended the month less than 3 percent above where it began. Exabeam lost a third of its work in one step, when its checks moved to the single walk that the other languages already had.
+Speed is easy to lose, a little at a time, so every pull request that changes how queries are read is checked for extra work in every language before it can be merged.
 
 Every night, a second set of measurements runs with real files and a real clock: the first findings, a keystroke with 500 and with 5,000 rules, and the longest wait for suggestions while the whole repository is being checked. On the night of 21 December that wait was 2 milliseconds.
 

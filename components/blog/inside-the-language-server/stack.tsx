@@ -28,7 +28,7 @@ export function Stack() {
   const play = usePlay(root, ENDS);
   const { at } = play;
 
-  useDrawing(canvas, (g, width) => {
+  useDrawing(canvas, (g) => {
     const top = canvas.current!.getBoundingClientRect().top;
     const slots = [...list.current!.querySelectorAll('i')].map((slot) => slot.getBoundingClientRect());
     if (!slots.length) return;
@@ -63,7 +63,6 @@ export function Stack() {
       const under = place[i + 1];
       const falls = between(at, from + EACH * 0.62, from + EACH + 0.25);
       g.globalAlpha = 0.16 + 0.84 * land;
-      g.setTransform(g.getTransform().a, 0, 0, g.getTransform().d, 0, 0);
       g.save();
       g.transform(1, 0, -lean / deep, 1, lean, y);
       g.fillStyle = '#1c1e24';
@@ -93,8 +92,6 @@ export function Stack() {
         }
       });
     });
-    g.globalAlpha = 1;
-    void width;
   });
 
   return (
