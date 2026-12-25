@@ -5,7 +5,7 @@ import { Controls } from '../figure';
 import { usePlay } from './play';
 import styles from './post.module.css';
 
-/** One real rule file. `bad` is what opentide 1.4.1 underlines in it. */
+/** One real rule file. `bad` is what opentide 1.5.2 underlines in it. */
 const BLOCKS = [
   { platform: 'sentinel', language: 'KQL', field: 'query: |', code: ['DeviceProcessEvents', '| where FileName =~ "powershell.exe"', '| where ProcessCommandLne has "-enc"'], bad: 'ProcessCommandLne', fix: 'ProcessCommandLine' },
   { platform: 'splunk', language: 'SPL', field: 'query: |', code: ['index=windows CommandLine="*-enc*"', '| stats count by host', '| wehre count > 5'], bad: 'wehre', fix: 'where' },

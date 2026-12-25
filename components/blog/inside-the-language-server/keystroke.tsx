@@ -7,20 +7,20 @@ import styles from './post.module.css';
 
 /** One keystroke in the demo rule, from the server's own trace and the client's clock, in ms. */
 const STAGES = [
-  { name: 'The key reaches the server and your edit is applied', from: 0, to: 0.74 },
-  { name: 'Suggestions for the cursor are sent back', from: 0.74, to: 1.1, first: true },
-  { name: 'The query is parsed, walked and checked', from: 1.1, to: 1.5 },
-  { name: 'The rest of the rule is checked, against the repository too', from: 1.5, to: 2.54 },
-  { name: 'Each finding gets its place, and everything is sent', from: 2.54, to: 2.82 },
+  { name: 'The key reaches the server and your edit is applied', from: 0, to: 1.1 },
+  { name: 'Suggestions for the cursor are sent back', from: 1.1, to: 1.56, first: true },
+  { name: 'The query is parsed, walked and checked', from: 1.56, to: 2.06 },
+  { name: 'The rest of the rule is checked, against the repository too', from: 2.06, to: 3.37 },
+  { name: 'Each finding gets its place, and everything is sent', from: 3.37, to: 3.69 },
 ];
-const END = 2.82;
-const SPAN = 3;
+const END = 3.69;
+const SPAN = 4;
 const LENGTH = 9;
 const FRAME = 1000 / 60;
 /** Each stage, then the comparison with a frame. */
 const ENDS = [...STAGES.map(({ to }) => (to / END) * LENGTH), LENGTH + 2.4];
 
-/** One keystroke, about three thousand times slower than it happens. */
+/** One keystroke, about two thousand times slower than it happens. */
 export function Keystroke() {
   const root = useRef<HTMLDivElement>(null);
   const play = usePlay(root, ENDS);

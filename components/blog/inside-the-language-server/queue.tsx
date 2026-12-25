@@ -35,10 +35,10 @@ export function Queue() {
       </div>
       <div className={styles.lane}>
         <p>
-          <b>opentide 1.4.1</b> The big job steps aside, then carries on.
+          <b>opentide 1.5.2</b> The big job steps aside, then carries on.
         </p>
         <p className={styles.result} style={{ opacity: now > PRESS + NEW_GAP ? 1 : 0 }}>
-          2 to 7 ms
+          usually 2 to 5 ms
         </p>
         <div className={styles.rail}>
           <i style={{ left: 0, width: width(0, PRESS, now) }}>Whole</i>

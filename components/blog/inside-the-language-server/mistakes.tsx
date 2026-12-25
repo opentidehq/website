@@ -10,7 +10,7 @@ type Part = string | ['k' | 's' | 'f' | 'x', string];
 
 interface Line {
   parts: Part[];
-  /** What opentide 1.4.1 reports on this line, and the second it appears. */
+  /** What opentide 1.5.2 reports on this line, and the second it appears. */
   finding?: { text: string; fix?: string; at: number };
 }
 

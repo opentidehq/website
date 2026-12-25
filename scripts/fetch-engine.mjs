@@ -15,12 +15,12 @@ import { dirname, join, normalize, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-export const ENGINE_VERSION = '1.4.1';
-const ENGINE_SHA256 = '6da17d77d0401027049841551e525d56b254c9bd802ad2a5bea5c2fc42f2c7ef';
+export const ENGINE_VERSION = '1.5.2';
+const ENGINE_SHA256 = '30a42e1d65cadb819917de6cc11b50e91b6c0726b574241db3cb31bab38b1152';
 const ENGINE_URL = `https://github.com/opentidehq/opentide/releases/download/v${ENGINE_VERSION}/opentide-wasm-web-v${ENGINE_VERSION}.zip`;
 /** The licences of every crate the module links, an asset of the same release. */
 const LICENSES_URL = `https://github.com/opentidehq/opentide/releases/download/v${ENGINE_VERSION}/THIRD-PARTY-LICENSES.html`;
-const LICENSES_SHA256 = '4daa3e13e65982219365817fcd49f8d008cdf9e15de26189ac4c215db5909360';
+const LICENSES_SHA256 = '2e0ef2a68b3583041ea07afb88a8e0c3d2c572238b90351e808effdfc213fc0a';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'public', 'engine');
