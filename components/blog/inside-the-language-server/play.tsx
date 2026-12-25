@@ -149,7 +149,7 @@ export function useDrawing(
   canvas: RefObject<HTMLCanvasElement | null>,
   play: Play,
   draw: (g: CanvasRenderingContext2D, width: number, height: number, at: number) => void,
-  from: (at: number) => unknown = (at) => at,
+  from: (at: number, width: number, height: number) => unknown = (at) => at,
 ) {
   const latest = useRef({ draw, from, now: play.now });
   const paint = useRef(() => {});
@@ -172,7 +172,7 @@ export function useDrawing(
       if (!width) return;
       const now = Math.min(devicePixelRatio || 1, 2);
       const at = latest.current.now();
-      const next = String([latest.current.from(at), now]);
+      const next = String([latest.current.from(at, width, height), now]);
       if (next === drawn) return;
       drawn = next;
       if (now !== ratio || element.width !== Math.round(width * ratio) || element.height !== Math.round(height * ratio)) {

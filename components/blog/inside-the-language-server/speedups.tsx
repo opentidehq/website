@@ -66,8 +66,13 @@ function Sand({ stays, from, play }: { stays: number; from: number; play: Play }
     g.fill(lies);
     g.fillStyle = 'rgba(255,255,255,.35)';
     g.fillRect(0, floor - 1, COLUMNS * cell, 1);
-    // Nothing has moved before 0.05 s, and everything has come to rest long before 3 s.
-  }, (now) => clamp(now - from, 0.05, 3));
+  }, (now, width, height) => {
+    // Nothing moves before 0.05 s, or once the last grain has started and has then either fallen
+    // out of the picture or come to rest (0.4 s).
+    const cell = Math.min(width / COLUMNS, height / (ROWS + 3));
+    const falling = (Math.sqrt(30 * 30 + 3600 * (ROWS + 1) * cell) - 30) / 1800;
+    return clamp(now - from, 0.05, 0.05 + 0.75 + 0.12 + Math.max(0.4, falling));
+  });
   return <canvas ref={canvas} aria-hidden="true" />;
 }
 
