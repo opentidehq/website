@@ -9,7 +9,7 @@ export interface Play extends Playable {
   at: number;
   /** The same to the frame: what a canvas is drawn from. */
   now(): number;
-  /** Calls `tick` whenever the time moves. Returns what ends that. */
+  /** Calls `tick` after each frame in which the time moves. Returns what ends that. */
   listen(tick: () => void): () => void;
 }
 
@@ -28,6 +28,7 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], sho
   const [time, setTime] = useState(0);
   const clock = useRef(0);
   const ticks = useRef(new Set<() => void>());
+  const post = useRef(() => {});
   const [moved, setMoved] = useState(false);
   const [paused, setPaused] = useState(false);
   const [stop, setStop] = useState(length);
@@ -61,6 +62,15 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], sho
     latest.current = { view, shown: view(time) };
   });
 
+  // Canvases are drawn from a task of their own, not inside the frame callback, where the browser
+  // makes a large picture far more expensive.
+  useEffect(() => {
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => ticks.current.forEach((call) => call());
+    post.current = () => port2.postMessage(null);
+    return () => port1.close();
+  }, []);
+
   useEffect(() => {
     if (!playing) return;
     let last = 0;
@@ -68,7 +78,7 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], sho
       const step = last ? Math.min(0.1, (now - last) / 1000) : 0;
       last = now;
       clock.current = Math.min(stop, clock.current + step);
-      ticks.current.forEach((call) => call());
+      post.current();
       if (latest.current.view(clock.current) !== latest.current.shown) setTime(clock.current);
       frame = requestAnimationFrame(tick);
     });
@@ -84,7 +94,7 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], sho
   const move = (to: number) => {
     clock.current = to;
     setTime(to);
-    ticks.current.forEach((call) => call());
+    post.current();
   };
   const jump = (to: number) => {
     move(to);
