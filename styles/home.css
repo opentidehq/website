@@ -1999,6 +1999,9 @@
   .cov .tally span:first-child b {
     color: var(--sun);
   }
+  .cov .tally span:nth-child(2) b {
+    color: #ff6b5e;
+  }
   .ink {
     position: absolute;
     inset: 0;
@@ -2008,9 +2011,11 @@
   }
   .matrix {
     position: relative;
-    padding-bottom: 46px;
+    padding-bottom: 66px;
   }
   .cells {
+    position: relative;
+    z-index: 1;
     display: grid;
     grid-template-columns: repeat(15, minmax(0, 1fr));
     gap: 0 clamp(3px, 0.5vw, 7px);
