@@ -1999,6 +1999,9 @@
   .cov .tally span:first-child b {
     color: var(--sun);
   }
+  .cov .tally span:nth-child(2) b {
+    color: #ff6b5e;
+  }
   .ink {
     position: absolute;
     inset: 0;
@@ -2008,7 +2011,11 @@
   }
   .matrix {
     position: relative;
-    padding-bottom: 46px;
+    padding: 16px 0 74px;
+  }
+  /* room for the ring of a catch in the last column */
+  .matrix .ink {
+    width: calc(100% + 12px);
   }
   .cells {
     display: grid;
@@ -2019,37 +2026,33 @@
   .cells div {
     display: grid;
   }
+  /* a technique is marked on the left of its row; attacker steps fall on the right */
   .cells i {
     display: block;
     position: relative;
     height: clamp(7px, 0.63vw, 9px);
-    color: rgba(174, 188, 255, 0.5);
     cursor: pointer;
   }
-  .cells .no::after {
+  .cells i::after {
     content: "";
     position: absolute;
-    inset: 4px 0 auto;
-    height: 1px;
-    background: currentColor;
+    inset: 1px auto 1px 0;
+    width: 50%;
+  }
+  .cells .no::after {
+    background: linear-gradient(rgba(174, 188, 255, 0.5), rgba(174, 188, 255, 0.5)) center / 100% 1px no-repeat;
   }
   .cells .on {
-    background: var(--sun);
-    background-clip: content-box;
-    padding: 1px 0;
     cursor: default;
   }
-  .cells .gap {
-    background: none;
-    border: solid transparent;
-    border-width: 1px 0;
-    outline: 1px solid #fff;
-    outline-offset: -2px;
+  .cells .on::after {
+    background: var(--sun);
   }
-  .cells i:hover {
-    color: #fff;
+  .cells .gap::after {
+    box-shadow: inset 0 0 0 1px #fff;
+  }
+  .cells i:hover::after {
     outline: 2px solid #fff;
-    outline-offset: 0;
   }
   .key3 {
     display: flex;
