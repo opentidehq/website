@@ -5,6 +5,31 @@ import { SearchIcon } from '@/components/site/icons';
 
 const TONES = ['Added', 'Changed', 'Fixed', 'Breaking'];
 
+/** A drop-down; `lib/motion/picker.js` fills its list and opens it. */
+function Picker({ name, label, text }: { name: 'rp' | 'rv'; label: string; text: string }) {
+  return (
+    <>
+      <button
+        className="cl-pick"
+        type="button"
+        role="combobox"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded="false"
+        aria-controls={`cl-${name}`}
+        data-cl-rp={name === 'rp' ? '' : undefined}
+        data-cl-rv={name === 'rv' ? '' : undefined}
+      >
+        <span>{text}</span>
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <path d="m2 4 4 4 4-4" />
+        </svg>
+      </button>
+      <ul className="cl-list" id={`cl-${name}`} role="listbox" aria-label={label} popover="manual" />
+    </>
+  );
+}
+
 /**
  * The changelog's page. `log` is the list of every release, written with the page so it reads
  * without JavaScript; the script takes over from there, with the changes, the filters and the water.
@@ -29,17 +54,13 @@ export function Changelog({ log }: { log: string }) {
       <section className="cl-hero" aria-label="Every release over time">
         <canvas className="cl-tide" aria-hidden="true" />
         <div className="wrap cl-top">
-          <h1>Changelog</h1>
+          <h1>Catch up with the tide.</h1>
           <form className="cl-run" data-cl-run>
-            <label>
+            <div>
               <span>I run</span>
-              <select data-cl-rp aria-label="Project you run" />
-            </label>
-            <label>
-              <select data-cl-rv aria-label="Version you run">
-                <option value="">pick a version</option>
-              </select>
-            </label>
+              <Picker name="rp" label="Project you run" text="opentide" />
+            </div>
+            <Picker name="rv" label="Version you run" text="pick a version" />
           </form>
           <p className="cl-say" data-cl-say role="status">
             See what breaks, what to do, and everything new since.
