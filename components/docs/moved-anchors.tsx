@@ -6,8 +6,7 @@ import { useEffect } from 'react';
 export function MovedAnchors({ to }: { to: Record<string, string> }) {
   useEffect(() => {
     const follow = () => {
-      const { hash } = window.location;
-      const anchor = decodeURIComponent(hash.slice(1));
+      const anchor = window.location.hash.slice(1);
       if (Object.hasOwn(to, anchor)) window.location.replace(to[anchor]);
     };
     follow();
