@@ -17,17 +17,17 @@ export function WhyNow() {
           <div className="rush-c">
             <canvas
               role="img"
-              aria-label="Seven rows, each the same attack in four steps: it gets in, steals a login, spreads and takes the data. Time runs to the right, and every attack is over sooner than the one before. A rule written by hand is ready at the same moment each time: it stops the first two attacks and is too late for the rest. Then agents write the rules, the moment moves earlier in every row, and each attack is stopped after its second step."
+              aria-label="A red tide, the attackers, comes in from the left and rises faster and faster against a yellow wall. Every block of the wall is a rule. Written by hand, the rules come one at a time, the tide outgrows the wall and pours over it. Then agents write the rules, the wall rises faster than the tide, and nothing gets over it any more."
             ></canvas>
           </div>
           <div className="rush-b" role="group" aria-label="Play a part of the animation">
             <button type="button" data-rush-m aria-pressed="true">
               <b>Attackers speed up</b>
-              <span>The same attack is over sooner every time. A rule written by hand gets there after the end.</span>
+              <span>The tide comes in faster every time. Rules written by hand cannot rise with it, so it gets over.</span>
             </button>
             <button type="button" data-rush-m aria-pressed="false">
               <b>Detection answers</b>
-              <span>Agents write at that pace and opentide checks every rule as fast, so the rule can be there before the attack is over.</span>
+              <span>Agents write rules at that pace, and opentide checks each one as fast as they write it.</span>
             </button>
           </div>
         </div>
