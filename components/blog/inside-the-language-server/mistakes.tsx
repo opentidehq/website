@@ -41,23 +41,22 @@ const RULE: Line[] = [
   { parts: key('      ', 'frequency', 'PT1H') },
   {
     parts: key('      ', 'lookback', ['x', 'PT30M']),
-    finding: { text: 'Shorter than the frequency, so events get missed', at: 9.2 },
+    finding: { text: 'Shorter than the frequency. Sentinel refuses it', at: 9.2 },
   },
 ];
 
 const ENDS = [2.4, 4, 6.8, 8.4, 11];
 
-/** One real rule. First what a tool that reads the query can see, then the rest. */
+/** One real rule. Its mistakes appear in the query first, then in the rule around it. */
 export function FiveMistakes() {
   const root = useRef<HTMLDivElement>(null);
   const play = usePlay(root, ENDS);
   const found = RULE.filter(({ finding }) => finding && play.at >= finding.at).length;
-  const all = play.at >= 5.2;
   return (
     <div className={styles.code} ref={root}>
       <div className={styles.head}>
         <p className={styles.big}>{found}</p>
-        <p className={styles.verdict}>{all ? 'mistakes, reading the whole rule and the repository around it.' : 'mistakes, reading only the query.'}</p>
+        <p className={styles.verdict}>mistakes in one short rule.</p>
       </div>
       <pre className={styles.rule}>
         {RULE.map(({ parts, finding }, i) => {

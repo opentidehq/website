@@ -81,7 +81,7 @@ const LAYERS = [
   { name: 'Text', knows: '180 characters. To most tools, a query in a YAML file never becomes more than this.', mistake: null, says: 'Nothing to check yet' },
   { name: 'Words', knows: '27 words, and what kind each one is.', mistake: '"lsass.exe', says: 'a quote that never closes' },
   { name: 'Skeleton', knows: 'A tree. Pipes, commas and brackets have done their work and fall away. What holds what stays, whatever the words are.', mistake: 'where Opens >', says: 'nothing to compare with' },
-  { name: 'Names', knows: 'Flesh on the bones. Each name is looked up: a table, its columns, a function, and what they contain.', mistake: 'FileNme', says: 'did you mean FileName?' },
+  { name: 'Names', knows: 'Each name is looked up: a table, its columns, a function, and what they contain.', mistake: 'FileNme', says: 'did you mean FileName?' },
   { name: 'Columns', knows: 'What flows from one step to the next. 72 columns go into the summarize, and 3 come out.', mistake: 'where FileName', says: 'gone after the summarize' },
   { name: 'Types', knows: 'Opens is a number and "3" is text. Kusto would refuse this query. You know before you save it.', mistake: 'Opens > "3"', says: 'a number against a text' },
 ];
