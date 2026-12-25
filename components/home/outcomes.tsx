@@ -22,8 +22,8 @@ export function Outcomes() {
             <div className="card-t">
               <h3>Where are we blind?</h3>
               <p>
-                Every ATT&amp;CK technique, one column per tactic. Each falling point is an attacker step, simulated here. It turns
-                yellow if a rule catches it, and stays red if nothing does.
+                Every ATT&amp;CK technique, one column per tactic. Each falling point is an attacker step, simulated here. A rule for
+                its technique reaches out and catches it. With no rule, it falls through.
               </p>
             </div>
             <p className="tally" data-tally aria-hidden="true">
