@@ -1,8 +1,6 @@
 import Link from 'next/link';
 import { Live } from './live';
 
-const STAGES = ['Read', 'Write', 'Check', 'Merge', 'Deploy', 'Watch'];
-
 const WAYS = [
   ['In the loop', 'A person approves every step. Work moves when they get to it.'],
   ['opentide today', 'Agents write, CI checks and the pipeline deploys. Only the merge waits for you.'],
@@ -26,13 +24,8 @@ export function Loop() {
         <div className="loop-g">
           <canvas
             role="img"
-            aria-label="Detection changes flow from left to right through six steps: read, write, check, merge, deploy and watch. In the loop, a person stands between every two steps and changes pile up behind each of them. In opentide today, changes pile up only before the merge. Above the loop, nothing stops the flow, and the few exceptions rise to a person above it and come back down."
+            aria-label="A current of detection changes runs round a loop of six steps: read, write, check, merge, deploy and watch. In the loop, a person stands between every two steps, changes pile up behind each of them, and few rules get to run. In opentide today, agents, CI and the pipeline do the steps, and changes wait for a person only before the merge. Above the loop, the person has left the current and sets the limits from above it. The current runs fast, and only the few exceptions come up to them."
           ></canvas>
-          <ol className="loop-s" aria-hidden="true">
-            {STAGES.map((stage) => (
-              <li key={stage}>{stage}</li>
-            ))}
-          </ol>
           <div className="rush-b loop-b" role="group" aria-label="Where people stand">
             {WAYS.map(([name, text], at) => (
               <button type="button" data-loop-m aria-pressed={at === 0} key={name}>
