@@ -1,0 +1,945 @@
+{
+ "format": 1,
+ "player": "player-DGjtA35m.js",
+ "decks": [
+  {
+   "id": "opentide",
+   "slug": "agentic-detection-engineering",
+   "title": "Agentic detection engineering",
+   "description": "What opentide is, why detection needs it, where people stand at machine speed, and what comes next.",
+   "date": "2026-12",
+   "pages": [
+    {
+     "title": "The engine behind agentic detection engineering",
+     "text": "Spec-driven development for detection engineering: an ontology and a taxonomy, an engine you pin, and threat-aligned detections that ship fast."
+    },
+    {
+     "title": "",
+     "text": "opentide is spec-driven development for detection engineering: an ontology and a taxonomy that keep every detection threat-aligned, maintainable and fast to ship, with or without agents.\n\nStrict validation, a deployment pipeline, modern DevOps workflows and agent-native constructs, on an object graph that scales with you.\n\nWhy it matters\n\nThe gap, five failure modes, new economics\n\nWhat opentide is\n\nSpec, object graph, engine, platforms\n\nWhy we re-released it\n\nFrom submodule to CLI, built for agents\n\nAgentic detection engineering\n\nThe loop, a worked example, guardrails\n\nWhat comes next\n\nVelocity, roadmap, north star"
+    },
+    {
+     "title": "Why it matters",
+     "text": "Intelligence moves faster than detection engineering can. And agents just changed what is scarce."
+    },
+    {
+     "title": "Intelligence outruns detection engineering",
+     "text": "The bottleneck was never the strategy. It was the capacity to execute it: read, model, write, tune, deploy, repeat.\n\nIntel volume\n\nThe gap\n\nEngineering throughput\n\nTime (the shape, not measured values)\n\n1,000s\n\nintel items a month: advisories, CVEs, campaigns\n\nhours\n\nper TTP to read, model, write, tune and deploy\n\ntens\n\nproduction-ready detection rules a month"
+    },
+    {
+     "title": "Five ways detection engineering breaks at scale",
+     "text": "Content drift Two engineers describe the same rule two ways. Reviews catch style, not correctness.\n\nNo thread from threat to rule A rule exists, but why? Which threat, which objective, what breaks if it is deleted?\n\nMulti-platform sprawl One idea, re-implemented per SIEM and EDR. Cross-platform coverage is guesswork.\n\nCopy-paste reuse Submodules and forks couple repositories. Upgrades spread breaking changes silently.\n\nUnsafe automation Scripts and agents edit YAML with no schema and no quality gate."
+    },
+    {
+     "title": "Coverage is a graph, not a heatmap",
+     "text": "A technique heatmap flatters. A threat-informed graph says which threat, which signal, which rule, on which platform.\n\n“We cover 85% of ATT&CK.”\n\nFor which threats? With which signals? On which platforms? Deployed where?\n\n| ATT&CK heatmap | opentide graph\n\nGranularity | Technique | Atomic threat vector\n\nContext | Generic | Surface and terrain\n\nImpact | Implicit | Severity, impact, leverage, viability\n\nChaining | None | Threat to threat attack paths\n\nIntel link | Manual | Actors, sightings, references\n\nDetection | Separate | Objective to signals to rules"
+    },
+    {
+     "title": "Agents made the query cheap. Not threat-aligned.",
+     "text": "Writing a detection query\n\nBy hand\n\nWith agents seconds\n\nAligning and maintaining it\n\nBy hand\n\nWith agents still hours\n\nThreat alignment, coverage and maintenance did not get cheaper with the text. A spec has to carry that work. That is what opentide is.\n\nWhat becomes scarce\n\nA spec\n\nAn ontology and a taxonomy for what a detection is.\n\nThreat alignment\n\nEvery rule traces to an objective and a threat.\n\nQuality gates\n\nStrict validation in CI, for humans and agents alike.\n\nMaintainability\n\nOne model across fourteen platforms, versioned in git."
+    },
+    {
+     "title": "What opentide is",
+     "text": "Spec-driven development for detection engineering: an ontology, a taxonomy, and an engine you pin."
+    },
+    {
+     "title": "Spec-driven development for detection engineering",
+     "text": "specifications The spec, normative, EUPL-1.2 Ontology: threat::1.1, objective::1.1, rule::1.1\n\nTaxonomy: 33 versioned vocabularies, fixtures, RFCs\n\nThe spec becomes Rust models, and the models write the JSON Schema: generated, never edited\n\nopentide The engine you pin, EUPL-1.2 One Rust core: CLI, MCP server, language server, 14 platforms\n\nSDKs for Python, Node.js and Rust, all on the same models\n\nValidates, generates, deploys, documents\n\nYour detection repo The source of truth, yours, in git objects/ threats, objectives and rules as YAML\n\n.opentide/configurations, your CI, your reviews, your history\n\nThe spec does not ship detections. The package does not hold your YAML. Your repo stays the source of truth."
+    },
+    {
+     "title": "Three objects. Three questions.",
+     "text": "Threat threat::1.1 What do we defend against? Severity, impact, leverage, viability, terrain, surface, ATT&CK techniques, actors, chaining\n\nObjective objective::1.1 What are we trying to detect? Priority, type, composition, the threats it covers, and signals with their methodology, entities and data\n\nRule rule::1.1 How do we detect it, on which platform? Severity, techniques, the objective it implements, and one block per platform\n\nReferences point back rule.detection_model names the objective, objective.threats names the threat.\n\nCoverage flows forward Threats are covered by objectives, and objectives are implemented by rules."
+    },
+    {
+     "title": "One chain. Three files. Linked by UUID.",
+     "text": "threats/gunra-ransomware…\n\n```\nname: Gunra ransomware intrusion\ncriticality: High\nmetadata:\n  uuid: aa36f6de-4cc8-…\n  schema: threat::1.1\n  tlp: clear\nthreat:\n  severity: Significant incident\n  impact: [Data Breach]\n  viability: Likely\n  surface:\n    - OS::Windows::Server\n  mitre_attack: [T1190, T1003]\n  killchain: Exploitation\n```\n\nobjectives/credential-access…\n\n```\nname: Credential access via LSASS\nmetadata:\n  uuid: f8817f95-c43e-…\n  schema: objective::1.1\nobjective:\n  priority: High\n  type: Threat\n  threats:\n    - aa36f6de-4cc8-…\n  signals:\n    - name: LSASS process access\n      methodology: Behavioural\n      entities:\n        - Host::Process\n        - Host::Hostname\n```\n\nrules/lsass-memory-access.yaml\n\n```\nname: LSASS memory access\nmetadata:\n  uuid: c8f282eb-0286-…\n  schema: rule::1.1\ndetection_model: f8817f95-c43e-…\nconfigurations:\n  sentinel:\n    status: STAGING\n    query: |\n      DeviceEvents\n      | where FileName =~ \"lsass.exe\"\n  splunk:\n    status: STAGING\n    query: |\n      `sysmon` EventCode=10\n```\n\nThe objective names the threat, and the rule names the objective. Rename or move files freely: the links hold. These are excerpts."
+    },
+    {
+     "title": "The signal is the unit of coverage",
+     "text": "Objectives decompose into signals, rules implement them, and gaps are visible, not guessed.\n\nCredential access via LSASS Objective f8817f95-c43e-…\n\nLSASS process access\n\nMiniDump of LSASS written to disk\n\ncomsvcs.dll MiniDump via rundll32\n\nSentinel, KQL\n\nSplunk, SPL\n\nDefender, KQL\n\nGap: no rule implements this signal\n\nThe objective’s generated page says so: “1 of 3 signals has no implementing rule yet”."
+    },
+    {
+     "title": "Coverage is a walk of the graph",
+     "text": "The MCP tool, and the same question from the CLI\n\n```\ncoverage(technique=\"T1003\")\n\n{\n  \"technique\": \"T1003\",\n  \"covered\": true,\n  \"matched_techniques\": [\n    \"T1003\", \"T1003.001\"\n  ],\n  \"rules\": [\"6a1f3f4b-ac54-…\",\n            \"c8f282eb-0286-…\"]\n}\n\n$ opentide info coverage --technique T1003\n```\n\nWhat the graph makes visible\n\nDangling reference\n\nError\n\nDuplicate UUID\n\nError\n\nThreat chained to itself\n\nError\n\nSignal without a rule\n\nNamed in the docs\n\nThreat without an objective\n\nListed by graph()"
+    },
+    {
+     "title": "One pipeline: author, validate, backtest, deploy, watch",
+     "text": "Author Threats, objectives and rules as YAML, from generated templates. opentide\n\nnew\n\nValidate Schema, UUIDs, references, vocabularies and queries. Exit 1 blocks the merge. opentide validate\n\n--strict\n\nBacktest Replays a rule over past data and counts its alerts against a budget. opentide\n\nbacktest\n\nDeploy Staging first, production behind approval. Each write is read back. opentide\n\ndeploy\n\nWatch Compares every tenant with git and reports what changed by hand. opentide\n\ndrift\n\nopentide generate writes the schemas, the templates and a page for every object along the way."
+    },
+    {
+     "title": "The commands you run on a laptop are the commands CI runs",
+     "text": "Pull request\n\nvalidate --strict\n\nlint --strict\n\nvalidate query --live\n\nbacktest --changed\n\ndeploy --strategy PREVIEW\n\nMerge, then a protected environment\n\nDefault branch\n\ndeploy --strategy RELEASE\n\nEvery night\n\ndrift\n\n```\n$ opentide setup ci github --drift\n```\n\nOne command writes this pipeline for GitHub, GitLab or Azure, and pins the opentide version you run."
+    },
+    {
+     "title": "One model. Fourteen platforms. No rewrites.",
+     "text": "opentide deploys to all of them. Under each language: where its queries are checked.\n\nMicrosoft Sentinel sentinel KQL Offline and on the tenant\n\nMicrosoft Defender microsoft_defender KQL Offline and on the tenant\n\nSplunk ES splunk SPL Offline and on the tenant\n\nElastic Security elastic ES|QL, EQL, KQL, Lucene Offline and on the tenant\n\nGoogle SecOps google_secops YARA-L Offline and on the tenant\n\nDatadog Cloud SIEM datadog Datadog search Offline and on the tenant\n\nExabeam New-Scale exabeam Exabeam Query Language Offline and on the tenant\n\nGraylog graylog Lucene Offline and on the tenant\n\nCarbon Black Cloud carbon_black_cloud Lucene Offline and on the tenant\n\nSentinelOne sentinel_one S1QL On the tenant\n\nCrowdStrike Falcon crowdstrike CQL Offline\n\nSysdig Secure sysdig Falco Offline\n\nBitdefender bitdefender YARA Offline\n\nHarfangLab harfanglab YARA, Sigma Offline, for YARA"
+    },
+    {
+     "title": "Three doors, one engine",
+     "text": "The CLI, the SDKs and the MCP server share one object model, one validator, one deployer.\n\nCLI\n\nHumans and CI pipelines\n\n```\n$ opentide validate \\\n    --uuid c8f282eb-… --strict\n\n# exit 0 success\n# 1 error, 2 usage\n```\n\nSDK\n\nYour tools: Python, Node.js, Rust\n\n```\nfrom opentide import Workspace\n\nws = Workspace.open(\".\")\nresult = ws.validate(\n    uuids=[\"c8f282eb-…\"])\n```\n\nMCP\n\nAI agents in the editor\n\n```\nvalidation_report(\n    uuid=\"c8f282eb-…\"\n)\n\n# a structured issue list\n```\n\nopentide engine One Rust core for 14 platforms, and in your editor: opentide lsp start\n\nOne package: pip install opentide"
+    },
+    {
+     "title": "Each repository has one job",
+     "text": "library The content 246 threats, 11 objectives, 8 rules\n\nTLP:CLEAR, EUPL-1.2\n\nspecifications The contract Normative specs, 33 vocabularies, RFCs\n\nEUPL-1.2\n\nexplorer The UI Browse threats, objectives, signals, rules and chains\n\nskills The agent brain 36 agent skills for Claude Code, Cursor, Codex, Copilot and Kiro\n\nYour repository Your content Private objects, configurations and CI: the source of truth, in git\n\nopentide.org The docs Usage, CLI, MCP, SDK, specs, blog, playground\n\nopentide CLI, SDKs, MCP, editor\n\nlanguage-server Part of opentide since 1.0\n\nvscode-extension On the VS Code Marketplace\n\nvalidates\n\nimplements\n\nbuilds\n\ninstalls\n\nruns against\n\ndocuments"
+    },
+    {
+     "title": "Why we re-released it",
+     "text": "Years in production as a git submodule. Now a versioned CLI on PyPI, with the ergonomics humans and agents both need."
+    },
+    {
+     "title": "Battle-hardened before it was a package",
+     "text": "Years in production: CoreTide\n\n2023 TIDeMEC, homegrown at the EC Hack.lu. A detection engineering platform built inside the European Commission CSOC.\n\n2024 The first opentide project FIRST TC Amsterdam. CoreTIDE presented as the backbone of a family of tools.\n\nFeb 2025 CoreTide on GitHub, EUPL-1.2 Published after more than two years in production.\n\nMar 2026 AgenTide, at FIRST CTI 6 agent pull requests, 30+ objects, about 15 minutes each.\n\nThe re-release: opentide\n\n13 Apr 2026 Project TideKit, CoreTide#60 The plan: a versioned package with a CLI.\n\n16 Jun Harness over query, at CERT-EU Harness and intent are the differentiator.\n\n22 Jun opentide, phases 0 to 9 on day one By an agent fleet, merged the same day.\n\n9 Sep 0.1.0 on PyPI, six repos archived 26 releases in the first four weeks.\n\n25 Nov 1.0.0, on one Rust core 1.4.1, the 59th release, on 19 December."
+    },
+    {
+     "title": "Our own issue tracker made the case",
+     "text": "What hurt | What the issue says | Issue\n\nUpgrades not pinned | “Looks like commit 9ef7a58 introduced a new bug.” Client CI pulled the engine at run time. | CoreTide#3\n\nFragile CI glue | “Includes tide_remote.yml from CoreTide … which in turn includes some more files.” | InitTide#5\n\nDay-one onboarding | The sample rule does not pass, “but it can be (understandably) confusing for newcomers”. | InitTide#12\n\nScripts only ran in CI | “python Orchestration/validate.py fails outside CI.” | CoreTide#61\n\nSchema drift | “Triple-maintenance data framework”: YAML metaschemas, dataclasses, manual conversion. | CoreTide#65\n\nNo tests | “Zero unit tests: validation is entirely pipeline-driven.” | CoreTide#71\n\n“Consumed as a git submodule with sys.path.append() hacks, a 1,546-line monolith entry point.” CoreTide#60"
+    },
+    {
+     "title": "The engine lived inside your repo. That had to change.",
+     "text": "CoreTide inside your repo\n\nBefore: a submodule, or cloned at CI time\n\n```\nimport sys, git\nsys.path.append(str(git.Repo(\".\",\n  search_parent_directories=True).working_dir))\nfrom Engines.modules.tide import DataTide\nfrom Engines.modules.plugins import DeployTide\n\nrule = DataTide.Models.mdr[uuid]\nDeployTide.mdr[\"sentinel\"].deploy(...)\n```\n\n```\n$ git submodule update --init --recursive\n$ python Orchestration/validate.py\n```\n\nopentide as a package\n\nAfter: pinned by version\n\n```\nfrom opentide import Workspace\n\nws = Workspace.open(\".\")\nws.validate(uuids=[uuid])\nws.deploy_plan(uuids=[uuid],\n               platform=\"sentinel\",\n               strategies=[\"PREVIEW\"])\n```\n\n```\n$ pip install 'opentide==1.4.1'\n$ opentide validate --strict\n$ opentide deploy --platform sentinel --dry-run\n```"
+    },
+    {
+     "title": "Three pains, three fixes",
+     "text": "CI pulled the engine at run time. One upstream commit broke pipelines. Pin opentide==1.4.1\n\nSeven Orchestration scripts, no CLI, and they only ran in CI. One entry point: opentide\n\nCI glue through remote includes, broken by GitLab quirks. opentide setup ci generates it"
+    },
+    {
+     "title": "The plan, written down in April: Project TideKit",
+     "text": "“A versioned Python package on PyPI with a CLI, MCP server, and clean API surface.”\n\nNew repository, not a rewrite in place\n\nEvery pinned submodule and clone keeps working while instances migrate.\n\nA registry, not an orchestrator\n\nThe SDK holds the objects. The CLI owns CI context and exit codes.\n\nOne entry point for everything\n\n“Every operation … accessible from a single entry point.”\n\nPlatforms are repo config\n\nEnabled per repository by setup, not picked at install time.\n\nOnboarding is a command\n\nsetup replaces the template; CI is generated, not copied.\n\nFrom CoreTide by agent prompt\n\nA diff a human reviews. opentide migrate is for newer models.\n\nDesigned “to be executed by an autonomous agentic fleet”: phases 0 to 9 merged on 22 June, the day the repository was created."
+    },
+    {
+     "title": "One tool on your PATH, not scripts in your tree",
+     "text": "Why a CLI and not just a library: ergonomics is where adoption lives, for people and for agents.\n\n| Submodule era | opentide CLI\n\nInstall | Clone, init the submodule, patch sys.path | pip install opentide: no Python dependency\n\nUpgrade | CI pulled whatever the engine was today | Pin a version, read the CHANGELOG\n\nOnboard | Copy a template; the sample rule failed | opentide setup: wizard or scripted flags\n\nOperate | Seven scripts that only ran in CI | One command tree, starts in about 20 ms\n\nAutomate | Remote CI includes, GitLab quirks | setup ci for GitHub, GitLab, Azure\n\nRead results | Logs, plus a legacy exit code 19 | --json, exit codes 0, 1 and 2, file and line\n\nRun anywhere | Assumed a CI runner | Linux, macOS and Windows; PyPI, npm, crates.io\n\nWork with agents | Agents shell out and guess | MCP server and skills, wired by setup"
+    },
+    {
+     "title": "Six repositories archived. One coherent stack.",
+     "text": "History stays. Pinned submodule SHAs keep resolving. New work goes into the package.\n\nCoreTide Engine as a submodule\n\nopentide CLI, SDK and MCP on PyPI\n\nInitTide Template repository\n\nopentide setup Repo, CI, MCP, skills\n\nShareTide Shared public objects\n\nlibrary 246 threats, 11 objectives, 8 rules\n\nWikiTide Generated wiki dump\n\ngenerate docs + explorer Docs and an object UI\n\nAgentTide Agent skills\n\nskills 36 skills, multi-harness\n\nSyntaxTide LSP experiment\n\nopentide lsp start In the package, and in VS Code"
+    },
+    {
+     "title": "An agent is only as good as the spec it is held to",
+     "text": "A submodule gave agents scripts to run. A package gives them a spec to follow.\n\nWhat an agent needs Submodule era opentide 1.4\n\nA contract it can read JSON Schemas generated in-tree; no separate spec Normative specs, generated JSON Schema, 33 versioned vocabularies\n\nFeedback it can act on Scripts and logs to interpret --json findings with file, line and fix, and the next command to run\n\nTools it can call None: shell out to scripts Twelve MCP tools: search, coverage, validation, backtest, dry-run deploy\n\nKnowledge it can load One AGENTS.md in a separate repo 36 skills and AGENTS.md via opentide setup skills\n\nGates it cannot skip CI glue rewritten per instance setup ci: strict validate and lint, backtest, staging, then production"
+    },
+    {
+     "title": "The CLI is the agent’s API",
+     "text": "Every command answers the same way, so pipelines and agents act on results, not prose.\n\n```\n$ opentide --json validate\n{\n  \"ok\": false,\n  \"report\": { \"issues\": [{\n    \"code\": \"vocab_unknown\",\n    \"path\": \"objects/objectives/cred….yaml\",\n    \"line\": 26, \"column\": 11,\n    \"help\": \"did you mean \\\"Host::Process\\\"?\",\n    \"fix\": { \"edits\": [{ \"line\": 26, … }] }\n  }] },\n  \"failure\": { \"code\": \"issues_found\" },\n  \"exit_code\": 1\n}\n```\n\nOne JSON document on stdout\n\n\"ok\" true or false, a status, a message. Nothing else.\n\nDiagnostics on stderr\n\nLogs never prefix or corrupt the document.\n\nExit codes gate CI\n\n0 success, 1 error, 2 usage. No parsing needed.\n\nEvery finding can be acted on\n\nA code, a file, a line, and the edit that fixes it where there is one."
+    },
+    {
+     "title": "One setup wires the repo for humans, CI and agents",
+     "text": "What you run\n\n```\n$ pip install 'opentide==1.4.1'\n$ opentide setup --yes \\\n    --name \"SOC Detections\" \\\n    --platform sentinel \\\n    --ci github \\\n    --mcp claude-code \\\n    --skills claude-code\n$ opentide generate\n```\n\nWhat you get\n\n```\ndetection-repo/\n├── objects/\n│   └── threats/ objectives/ rules/\n├── .opentide/configurations/platforms/\n│   └── sentinel.toml\n├── .github/workflows/opentide.yml\n├── .mcp.json           # the MCP server\n├── CLAUDE.md           # the entry point\n└── .claude/skills/\n    ├── detection-engineering/\n    └── opentide-detection-rule/\n```\n\nGenerated pipelines install the exact version you ran setup with: opentide==1.4.1. Upgrades arrive as a reviewed diff."
+    },
+    {
+     "title": "What setup can wire",
+     "text": "CI\n\nGitHub, GitLab, Azure DevOps\n\nPlatforms\n\nFourteen, enabled per repository\n\nMCP hosts\n\nVS Code, Cursor, Claude Code, Claude Desktop\n\nSkills targets\n\nClaude Code, Cursor, Copilot, any AGENTS.md agent"
+    },
+    {
+     "title": "Agentic detection engineering",
+     "text": "Agents draft. The engine checks. Humans decide what reaches production."
+    },
+    {
+     "title": "The loop: agents draft, the engine checks, humans promote",
+     "text": "Agent zone. Safe for agents: nothing here deploys\n\nbrief Advisory or ask\n\nsearch() MCP: what exists\n\nget_chaining() MCP: threat to rule\n\ndraft YAML Skills and templates\n\nvalidation_report() MCP: each error, its fix\n\nIf it fails, edit again\n\nbacktest_rule() MCP: alerts it would raise\n\ndeploy_rule() MCP: dry_run=true\n\npull request The diff, for review\n\nHuman gates. Nothing reaches production without a human decision\n\nSTAGING CI, from the request\n\nHuman review Diff and preview\n\nMerge A maintainer\n\nApproval Protected env\n\nPRODUCTION Live detections"
+    },
+    {
+     "title": "Detection at machine speed. People above the loop.",
+     "text": "In the loop A person approves every step. Work moves when they get to it.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nToday opentide 1.4.1 Agents write, CI checks and the pipeline deploys. Only the merge waits for a person.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nAbove the loop The goal You set the limits, and only the exceptions come up to you. This is where opentide is going, end to end.\n\nYou set the limits\n\nOnly the exceptions come up\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch"
+    },
+    {
+     "title": "From a SOC Prime threat report to a linked chain",
+     "text": "Turn SOC Prime’s Threat of the Month, Gunra ransomware, into Sentinel and Splunk detections. Strict validation, staged deploy.\n\nAgent session opentide MCP and skills\n\n```\n> open socprime: Gunra                               → T1190, T1003\n> search(query=\"T1190\")                              → no threat yet\n+ write objects/threats/gunra-ransomware-intrusion.yaml\n> search(query=\"credential access\")                  → objective f8817f95-… exists\n> get_chaining(uuid=\"f8817f95-…\")                    → no rule implements it\n~ edit objects/objectives/credential-access-via-lsass.yaml\n+ write objects/rules/lsass-memory-access.yaml       → sentinel, splunk\n> validation_report()                                → ok: true, 2 queries checked\n> backtest_rule(uuid=\"c8f282eb-…\", plan=true)        → the plan: a 14-day window\n> deploy_rule(uuid=\"c8f282eb-…\", platform=\"sentinel\",\n              dry_run=true)                          → action: dry-run\n```"
+    },
+    {
+     "title": "One new threat, one updated objective, one new rule",
+     "text": "Threat New Gunra ransomware intrusion T1190, T1003\n\nOS::Windows::Server\n\nObjective Updated Credential access via LSASS One more threat\n\naa36f6de-…\n\nRule New LSASS memory access KQL and SPL, rule::1.1\n\nSTAGING"
+    },
+    {
+     "title": "Then it meets the same gates as any human change",
+     "text": "Illustrative\n\nPull request #142, into main\n\nDetect LSASS credential dumping in Gunra ransomware intrusions\n\nAgent-drafted from SOC Prime’s Gunra report: a new threat, the LSASS objective linked, a new rule for Sentinel and Splunk.\n\nfeat/lsass-credential-access into main\n\ndetection-content sentinel splunk\n\n3 files changed\n\n```\n+ threats/gunra-ransomware-intrusion.yaml\n~ objectives/credential-access-via-lsass.yaml\n+ rules/lsass-memory-access.yaml\n```\n\nSOC lead approved these changes\n\nThe gates did not change because an agent wrote the YAML."
+    },
+    {
+     "title": "The pull request reaches staging. Production waits.",
+     "text": "Illustrative\n\nThe pipeline comes from opentide setup ci.\n\nValidate opentide validate --strict, opentide lint --strict\n\nopentide validate query --live --changed, on Sentinel and Splunk Passed\n\nBacktest opentide backtest --changed: the alerts a day, on the pull request Passed\n\nDeploy Staging opentide deploy --strategy PREVIEW\n\nLSASS memory access, on the staging tenants Passed\n\nDeploy Production opentide deploy --strategy RELEASE --prune\n\nAfter the merge, from the protected production environment Waits for approval"
+    },
+    {
+     "title": "Twelve tools, and none touches a tenant unasked",
+     "text": "MCP tool | What it answers | What it touches\n\nsearch, get_chaining, coverage, graph | What exists, and the gaps | Your files\n\nvalidate_rule, validation_report | Each error, its line, its fix | Your files\n\nexplain, deployment_status | A code, a rule’s tenants | Your files\n\nvalidate_query | Whether the query is valid | Tenant if live: true\n\nbacktest_rule | The alerts it would raise | Tenant if live: true\n\nrun_query | Rows, read-only | Tenant if live: true\n\ndeploy_rule | The plan, tenant by tenant | Dry run by default"
+    },
+    {
+     "title": "Strict gates keep agent output threat-aligned and shippable",
+     "text": "September: validate_query passed garbage queries\n\n“Agents that trust the tool … will treat invalid KQL/SPL as valid.” Issue #245\n\nA stub said it found 0 rows\n\nAn agent reads that as “the query ran and matched nothing”. PR #275 made the stub say so.\n\nSince 0.19.0, the engine reads the query\n\nThe agent gets the line, the column and the word to write. run_query returns real rows.\n\nFound by a first-user simulation, fixed in days.\n\n```\nvalidate_query(\n  platform=\"sentinel\",\n  query=\"DeviceEvents | were FileName …\")\n\n{\n  \"mode\": \"offline\", \"language\": \"kql\",\n  \"valid\": false,\n  \"errors\": [{\n    \"code\": \"kql_unknown_operator\",\n    \"message\": \"unknown tabular\n                operator 'were'\",\n    \"line\": 1, \"column\": 16,\n    \"suggestion\": \"where\"\n  }]\n}\n```"
+    },
+    {
+     "title": "What agents may do, and what stays human",
+     "text": "Let agents\n\nSearch, read and summarise objects and coverage\n\nDraft objects from templates\n\nRun validation_report and surface concrete errors\n\nApply the fixes the validator returns, check each query\n\nPreview deploys with dry_run=true\n\nKeep a human in the loop\n\nReal (non-dry-run) deploys to production\n\nBulk promotion to PRODUCTION\n\nEditing credentials or deployment plans in.opentide/configurations/\n\nAny call with live: true: it uses real credentials\n\nRegenerating or hand-editing UUIDs"
+    },
+    {
+     "title": "Write the three guardrails into your AGENTS.md",
+     "text": "The agent reads them every time it starts.\n\nAGENTS.md\n\n```\n- Always run `validation_report` until it is clean before\n  proposing a rule as done.\n\n- Ask before `run_query` with `live: true`: it queries a tenant\n  with real credentials.\n\n- Deploys are `dry_run=true` unless a human explicitly approves\n  a real deploy.\n```"
+    },
+    {
+     "title": "We build opentide the way we want detections built",
+     "text": "Agents draft. The same gates check every author.\n\n1,452\n\nissues closed since 0.1.0\n\n163 of them in the first four weeks\n\n2,681\n\npull requests merged since 0.1.0\n\n150 of them in the first four weeks\n\n133\n\nof those first 150 drafted on cloud-agent branches\n\n3.11 to 3.15\n\nPython versions tested for a release\n\nInstalled on Linux, macOS and Windows\n\n85%\n\ncoverage gate on the Python package\n\nCodeQL on Python, Rust and the workflows\n\n20\n\nbugs from a first-user simulation\n\nOn 0.3.0, fixed in 0.4.0 two days later"
+    },
+    {
+     "title": "What comes next",
+     "text": "1.0 is out, and most of the October roadmap has shipped. Next: staging from every pull request, exclusions, and proofs."
+    },
+    {
+     "title": "59 releases from 9 September to 19 December",
+     "text": "Four weeks to stabilise the beta. Then the platforms, the Rust core and 1.0.\n\n0.1.0 first public beta\n\n0.11.0 the 26th release, after four weeks\n\n0.19.0 queries checked in the editor and in CI\n\n0.28.0 thirteen platforms\n\n1.0.0 one Rust core\n\n1.2.0 the fourteenth platform\n\n1.4.1 drift, backtest\n\n59\n\n9 Sep\n\n7 Oct\n\n4 Nov\n\n25 Nov\n\n19 Dec"
+    },
+    {
+     "title": "What shipped from the October roadmap",
+     "text": "Platforms and the editor\n\nElastic Security Deployed through the detection engine 0.15.0\n\nSysdig Secure and Falco Then Bitdefender, Graylog, Exabeam and Google SecOps 0.21.0\n\nNative language server In pip install opentide, no extra 0.19.0\n\nVS Code extension Live checks, coverage and deploy previews 0.22.0\n\nOne-click agent plugin Skills and MCP in one install 0.20.0\n\nThe model and 1.0\n\nDeployment state out of YAML Vendor rule ids live in state shards 0.15.0\n\nPortable rule validation A platform you do not use warns, not fails 0.16.0\n\nConfiguration files checked Every TOML file has a schema 0.18.0\n\nCoreTide shims removed Everything runs on one Rust core 1.0.0\n\nAnd beyond it: drift and backtest Neither was on the October list 1.4.0"
+    },
+    {
+     "title": "What is planned now",
+     "text": "Planned\n\n1.5.0 Next\n\nStaging from every pull request On all fourteen platforms, and the copy is removed when the request closes RFC 0041, accepted\n\nSigma and S1QL checked offline HarfangLab and SentinelOne queries, read like the others RFCs 0035, 0036, accepted\n\n1.6.0 After it\n\nExclusions on every platform One entry with a reason, an owner and an expiry, compiled for each platform RFC 0025, draft\n\n2.0.0 Later\n\nEnvironments Release management that works like code deployment RFC 0039, draft\n\nQuery contracts A rule states what its query must detect, and opentide proves it RFC 0040, draft"
+    },
+    {
+     "title": "The north star: intel to reviewed, deployed detection in under an hour",
+     "text": "Measured in March about 15 minutes per agent-authored pull request (AgenTide trials)\n\nIntel lands SOC Prime report\n\nAgent drafts The chain, in YAML\n\nEngine validates Schema, queries, backtest\n\nPull request opened Branch, diff, CI gates\n\nSTAGING From the pull request\n\nHuman review Approves the merge\n\nHuman approves Promotion, separately\n\nPRODUCTION Protected environment\n\nTarget sub-hour from intel to STAGING, a human approving every promotion\n\n“You choose how much runs with you — and how much runs on its own.”"
+    },
+    {
+     "title": "Start in five commands",
+     "text": "From an empty folder to a validated detection repo, with your agent wired in.\n\n```\n# pin the engine: the MCP server is in the package\n$ pip install 'opentide==1.4.1'\n\n# a detection repo, its CI, and your agent wired in\n$ opentide setup --yes --platform sentinel --ci github \\\n    --mcp claude-code --skills claude-code\n\n# schemas, templates, vocabularies, snippets\n$ opentide generate\n\n# your first object, from its template\n$ opentide new threat --name \"Gunra ransomware\"\n\n# the same strict gate your CI runs\n$ opentide validate --strict\n```\n\nDocs\n\nopentide.org/docs/usage\n\nSource\n\ngithub.com/opentidehq\n\nIn your editor\n\nopentide for VS Code"
+    },
+    {
+     "title": "Agents write the queries. The spec keeps them aligned.",
+     "text": "Ontology, taxonomy, engine and gates. Open source, EUPL-1.2, forever free.\n\n$ pip install opentide opentide.org github.com/opentidehq"
+    }
+   ]
+  },
+  {
+   "id": "opentide-workshop",
+   "slug": "workshop",
+   "title": "Workshop: detections with a coding agent",
+   "description": "From an empty folder to a threat, an objective and a rule in a pull request, with the prompts to type and four labs.",
+   "date": "2026-12",
+   "pages": [
+    {
+     "title": "Detection engineering with a coding agent",
+     "text": "Ninety minutes, hands on: from an empty folder to one threat-aligned, validated rule in a pull request."
+    },
+    {
+     "title": "What to bring. Check it now.",
+     "text": "Everything runs on your laptop. These four are required.\n\nPython 3.11 or later And the rights to install packages: a laptop where pip install is allowed.\n\ngit Enough familiarity to push a branch: branch, commit, pull request.\n\nAn editor that checks the YAML VS Code with the opentide extension, or any editor that reads JSON Schema.\n\nNetwork egress Test your proxy before the session: pypi.org, github.com, raw.githubusercontent.com, opentide.org."
+    },
+    {
+     "title": "Bring these if you want the full loop",
+     "text": "The agent is the fast path, not the requirement.\n\nAn agent: any harness, any model Claude Code, Cursor, Codex, Kiro, VS Code with Copilot, Continue with a local model. MCP support is what wires the opentide tools in.\n\nA git account To push a branch and watch CI run: GitHub or GitLab, SaaS or self-managed.\n\nPlatform or MISP credentials For a real deploy: your tenant, never ours. A dry run needs nothing.\n\nA threat report you care about Otherwise we hand you one.\n\nNo agent? It still works. Every prompt maps to a CLI command and the slides show both, so you can type what the agent would have typed. Or pair up with someone who brought one."
+    },
+    {
+     "title": "One detection, end to end, built by your agent",
+     "text": "What you leave with\n\nFive chapters\n\nA detection repo your agent scaffolded: Sentinel, Splunk, GitHub CI, hooks\n\nThe opentide MCP server and skills wired into your agent\n\nA threat, objective and rule chain that passes validate --strict\n\nA dry-run deploy plan and a pull request CI re-checks\n\nA prompt playbook you can reuse on Monday\n\nSet up\n\nOne prompt: repo, MCP, skills, house rules\n\nSpec first\n\nThreat, objective, rule, in that order\n\nClose the loop\n\nValidate, fix, coverage, dry run\n\nShip it\n\nPull request, CI gates, promotion\n\nYour playbook\n\nPrompts to keep, patterns, labs"
+    },
+    {
+     "title": "Four labs. Seventy-five minutes.",
+     "text": "Pair up: one person prompts, one person reviews. Swap at every lab. Debrief at 01:15.\n\n00:00 15 min\n\n1. Set up\n\n1 Prompt 01: scaffold the repo\n\n2 Restart the agent, prompt 02\n\n3 Prompt 03: house rules\n\nDone when\n\nStrict validation exits 0 and the agent lists the opentide tools\n\n00:15 30 min\n\n2. First chain\n\n1 Pick an advisory\n\n2 Prompt 04: the threat\n\n3 Prompt 05: choose the signals\n\n4 Prompt 06: the rule\n\nDone when\n\nA threat, an objective and a rule, linked by UUID, all green\n\n00:45 10 min\n\n3. Break it\n\n1 Set an impact to ‘Data Breaches’\n\n2 Point detection_model at a UUID that does not exist\n\n3 Prompt: ‘fix the build’\n\nDone when\n\nGreen again, with no new UUIDs and no invented objects\n\n00:55 20 min\n\n4. Ship it\n\n1 Prompt 07: coverage\n\n2 Prompt 08: preview the deploy\n\n3 Prompt 09: the pull request\n\n4 Prompt 10: the artefacts\n\nDone when\n\nA pull request with the chain in its description, Validate job green"
+    },
+    {
+     "title": "Three roles. Keep them separate.",
+     "text": "The workshop works because nobody does someone else’s job.\n\nYou\n\nIntent and judgment\n\nBring the intel and pick the platform\n\nChoose which signals are worth building\n\nReview the diff, approve promotion\n\nThe agent\n\nDrafts and runs\n\nSearches the catalogue before writing\n\nDrafts YAML from the templates\n\nRuns the CLI, fixes what the engine flags\n\nopentide\n\nThe spec and the gates\n\nOntology and taxonomy: schemas, vocabularies\n\nValidation, chaining, coverage\n\nDeploy plans, CI pipelines, docs\n\nNo agent? You take the first two columns: you draft the YAML and run the CLI yourself. The third column does not change, and neither does a single gate in it."
+    },
+    {
+     "title": "Set up",
+     "text": "One prompt turns an empty folder into a detection repo your agent understands."
+    },
+    {
+     "title": "Let the agent scaffold the repo",
+     "text": "Prompt 01, scaffold Lab 1\n\nInstall opentide==1.4.1 in a virtualenv.\n\nCreate an empty folder Hacklu2026_ws, do git init and, by using only opentide CLI in this empty folder:\n\n- set up an opentide detection repository called “SOC Detections” for Example Corp.\n\n- Configure Microsoft Sentinel and Splunk as platforms and GitHub Actions.\n\n- Wire the opentide MCP server for Claude Code and Generic agent.\n\n- Install the skills detection-engineering, opentide-threat, opentide-objective and opentide-detection-rule.\n\nAdd the pre-commit hook, run generate and validate --strict --allow-empty, then commit to main. Use non-interactive flags.\n\nThe interactive wizard needs a terminal\n\nAgents pass explicit flags and --yes\n\nWithout them opentide exits 2 and names the flags to pass"
+    },
+    {
+     "title": "What the agent runs, and what opentide prints",
+     "text": "Real output, trimmed to the outcome lines\n\n```\n$ pip install 'opentide==1.4.1'\n$ opentide setup --yes --name \"SOC Detections\" --org \"Example Corp\" \\\n    --platform sentinel --platform splunk --ci github --hooks \\\n    --mcp claude-code --mcp generic\n✓ Created SOC Detections here\n$ opentide setup skills --yes --claude-code --generic \\\n    --name \"SOC Detections\" --org \"Example Corp\" \\\n    --install detection-engineering --install opentide-threat \\\n    --install opentide-objective --install opentide-detection-rule\n✓ Wrote 10 files\n$ opentide generate\n✓ Generated 26 files in 0.3s · 6 phases\n$ opentide validate --strict --allow-empty\n✓ Validation passed, but no detection objects were found under ./\n```"
+    },
+    {
+     "title": "What the agent just built",
+     "text": "A repository the engine, the CI and the agent all read the same way.\n\nobjects/threats/\n\nWhat you defend against\n\nobjects/objectives/\n\nWhat you must see\n\nobjects/rules/\n\nHow a platform sees it\n\n.opentide/templates/ Object templates the agent drafts from\n\n.opentide/schemas/ JSON schemas your editor checks against\n\n.opentide/configurations/platforms/ sentinel.toml, splunk.toml: config and tenants\n\n.github/workflows/opentide.yml Validate, generate, deploy\n\n.pre-commit-config.yaml validate --strict on every commit\n\n.mcp.json, opentide.mcp.json The MCP server, for Claude Code and any other host\n\nCLAUDE.md, AGENTS.md,.claude/skills/ House rules and opentide skills"
+    },
+    {
+     "title": "Restart the agent. Check its tools.",
+     "text": "Prompt 02, sanity check Lab 1\n\nList the opentide MCP tools and skills you can use, and say which ones you would use to add a detection.\n\nStart it from the shell where the virtualenv is active, or it will not find opentide. If the agent cannot name its tools, fix the wiring now, not in lab 2.\n\n.mcp.json written by setup\n\n```\n{\n  \"mcpServers\": {\n    \"opentide\": {\n      \"command\": \"opentide\",\n      \"args\": [\n        \"mcp\",\n        \"start\"\n      ],\n      \"env\": {\n        \"OPENTIDE_REPO_ROOT\": \"${CLAUDE_PROJECT_DIR}\"\n      }\n    }\n  }\n}\n```"
+    },
+    {
+     "title": "The twelve opentide tools your agent gets",
+     "text": "Read your files, no tenant needed\n\nCan reach a tenant: the agent asks\n\nsearch() Objects by text, technique, actor\n\nget_chaining() Threat to objective to rule links\n\ncoverage() Rules per ATT&CK technique\n\ngraph() What has no rule yet\n\nvalidation_report() Every issue, with its line and fix\n\nvalidate_rule() One rule, by UUID\n\nexplain() What an error code means\n\ndeployment_status() Where a rule is deployed\n\nvalidate_query() Offline, or on the tenant with live: true\n\nrun_query() Read-only query, rows back\n\nbacktest_rule() Alerts a rule would have raised\n\ndeploy_rule() Deploy plan: dry_run is the default\n\nSkills come next to the tools. Two by default, more with setup skills --install."
+    },
+    {
+     "title": "Add Prime Architect too",
+     "text": "A second MCP server next to opentide. I hand out accounts; you make your own token.\n\n.mcp.json add next to opentide\n\n```\n{\n  \"mcpServers\": {\n    \"soc-prime-architect\": {\n      \"type\": \"http\",\n      \"url\": \"https://pubmcps.socprime.com/mcp\",\n      \"headers\": {\n        \"Authorization\": \"Bearer ${SOC_PRIME_MCP_TOKEN}\"\n      }\n    }\n  }\n}\n```\n\nSign in tdm.socprime.com\n\nToken Platform Settings, then MCP Tokens\n\nAuth Bearer token only\n\nLimit 10 requests a minute"
+    },
+    {
+     "title": "What the agent gains from Prime Architect",
+     "text": "deep_threat_research A report becomes a summary, a flow, rules, a simulation\n\ngenerate_attack_flow ATT&CK techniques and a diagram\n\ngenerate_behavior_rule Sigma rules from the report\n\ntranslate Between platforms, including opentide-mdr\n\noptimize_query Recommendations for one SIEM\n\ngenerate_decision_tree How a rule’s logic runs, step by step\n\nsearch_skills, get_skill The agentic skills catalogue\n\nrun_architect Run one skill, by id\n\nThe gate does not move. Prime Architect drafts: a translated rule still has to pass validate --strict."
+    },
+    {
+     "title": "Write the house rules once, not in every prompt",
+     "text": "Prompt 03, house rules Lab 1\n\nAdd a “Detection workflow” section to the relevant file: AGENTS.md or CLAUDE.md. Threats, then objectives, then rules. Never invent vocabulary values or UUIDs. Nothing is done until validate --strict passes. Rules start in STAGING, deploys are dry-run only, and you never touch credentials or promote to PRODUCTION.\n\nsetup skills also writes CLAUDE.md. Pass --name and --org, or the header falls back to the folder name.\n\nCLAUDE.md, read at the start of every session\n\n```\n## Detection workflow\n- Order: threat → objective → rule,\n  linked by UUID.\n- Vocabulary values come from\n  .opentide/schemas, never from memory.\n- New UUIDs come from `opentide new`.\n  Never edit existing ones.\n- Done means validation_report is clean and\n  `opentide validate --strict` exits 0.\n- New rules start in STAGING.\n- Deploys are dry_run=true. A human promotes.\n- Never edit .opentide/configurations/\n  credentials.\n```"
+    },
+    {
+     "title": "Spec first",
+     "text": "Threat, then objective, then rule. The agent drafts each one; the ontology and the taxonomy keep them aligned."
+    },
+    {
+     "title": "Three objects. Three questions. Ask in this order.",
+     "text": "A rule without an objective is a query with no reason to exist. Make the agent earn each step.\n\nThreat threat::1.1 What are we defending against? Severity, impact, leverage, surface, mitre_attack, actors (vocabulary ids)\n\nPrompt 04\n\nObjective objective::1.1 What must we be able to see? Priority, threats[uuid], signals, methodology, entities, data requirements\n\nPrompt 05\n\ncovers\n\nby UUID\n\nRule rule::1.1 How does a platform see it? Severity, techniques, detection_model[uuid], sentinel: status, query\n\nPrompt 06\n\nimplements\n\nby UUID\n\nEach prompt starts from the UUID the previous one produced."
+    },
+    {
+     "title": "From intel to a threat object",
+     "text": "Prompt 04, threat Lab 2\n\nHere is the advisory: [paste the text or the URL]. Using the opentide-threat skill, create one threat object under objects/threats/. Map the ATT&CK techniques the text supports, and take impact, leverage, surface and actors from the opentide vocabularies only. Validate it and fix anything the engine reports.\n\nWatch for techniques the advisory never mentions. Ask the agent to quote the sentence behind each one.\n\nIt searches first, so it does not duplicate a threat you already have search(query=\"LSASS\")\n\nIt scaffolds the file: fresh UUID, date, author, organisation opentide new threat --name \"…\"\n\nIt replaces each placeholder with a value the vocabulary has.opentide/schemas/threat.1.1.schema.json\n\nIt validates and loops until the report is clean validation_report(file=…)"
+    },
+    {
+     "title": "Ask for the plan before the YAML",
+     "text": "Prompt 05, objective Lab 2\n\nDesign a detection objective for that threat. Before writing any file, propose the signals: for each one the methodology, the entities, the data it needs, and whether Sentinel has that data. Wait for my OK, then write it under objects/objectives/ and link the threat by UUID.\n\nThe signals decide what gets built. This is where your judgment matters most, so make the agent stop and ask.\n\nWhat comes back first\n\nSignal | Method | Entities | Data\n\nLSASS process access | Behavioural | Host::Process, Host::Hostname | Have it\n\nDump file written | Behavioural | Host::File, Host::Hostname | Have it\n\nWeb shell spawn | Behavioural | Host::Process, Network::URL | No data\n\nYou: keep the first two, log the third as a data gap."
+    },
+    {
+     "title": "Then the rule, in STAGING",
+     "text": "Prompt 06, rule Lab 2\n\nImplement the “LSASS process access” signal as a Sentinel rule under objects/rules/, schema rule::1.1, its Sentinel block enabled and in STAGING. Set detection_model to the objective’s UUID and take techniques from the threat. Schedule it hourly with a two-hour lookback. Validate, then show me the dry-run deploy plan.\n\nThe engine checks that the KQL parses, offline. What it returns in your tenant is yours to check, with opentide query or opentide backtest.\n\nlsass-process-access.yaml trimmed\n\n```\nname: LSASS process access\nmetadata:\n  uuid: c8f282eb-0286-…\n  schema: rule::1.1\nseverity: High\ntechniques: [T1003.001]\ndetection_model: f8817f95-c43e-…\nconfigurations:\n  sentinel:\n    enabled: true\n    status: STAGING\n    query: |\n      DeviceEvents\n      | where ActionType == \"OpenProcessApiCall\"\n      | where FileName =~ \"lsass.exe\"\n    scheduling:\n      frequency: 1h\n      lookback: 2h\n```"
+    },
+    {
+     "title": "Close the loop",
+     "text": "The agent is done when the engine says so, not when the YAML exists."
+    },
+    {
+     "title": "The loop: the agent drafts, the engine checks, you promote",
+     "text": "Agent zone. MCP tools, skills, CLI: nothing here deploys\n\nyour prompt Intel or ask\n\nsearch() MCP: what exists\n\nget_chaining() MCP: threat to rule\n\ndraft YAML Skills, opentide new\n\nvalidation_report() MCP: concrete errors\n\nIf it fails, edit again\n\nvalidate --strict CLI: the CI gate\n\ndeploy_rule() MCP: dry_run=true\n\npull request The diff, for review\n\nYour gates. Every real deploy follows a human decision\n\nYour review Reads the diff\n\nSTAGING CI, on the PR\n\nMerge A maintainer\n\nApproval Protected env\n\nPRODUCTION Live detections"
+    },
+    {
+     "title": "Detection at machine speed. People above the loop.",
+     "text": "In the loop A person approves every step. Work moves when they get to it.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nToday opentide 1.4.1 Agents write, CI checks and the pipeline deploys. Only the merge waits for a person.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nAbove the loop The goal You set the limits, and only the exceptions come up to you. This is where opentide is going, end to end.\n\nYou set the limits\n\nOnly the exceptions come up\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch"
+    },
+    {
+     "title": "When validation fails, the agent gets a fix list",
+     "text": "Two mistakes an agent makes real output, trimmed\n\n```\n$ opentide validate\nerror[invalid_ref]: Unknown objective or signal reference \"00000000-0000-4000-8002-deadbeef0000\"\n   ╭─▶ objects/rules/lsass-process-access.yaml:20:18\n20 │ detection_model: 00000000-0000-4000-8002-deadbeef0000\n   │                  ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ no object has this id\n   ╰─ help: opentide info objectives lists the ones that exist\n\nerror[vocab_unknown]: \"Data Breaches\" is not an impact value\n   ╭─▶ objects/threats/ransomware-crew-dumping-lsass.yaml:20:7\n20 │     - Data Breaches\n   │       ━━━━━━━━━━━━━ not in impact::1.0\n   ╰─ help: did you mean \"Data Breach\"?\n\n✗ 2 errors in 2 files · 3 objects checked · 1 query · 0.1s\n```\n\nA reference to an objective that does not exist\n\nA detection_model that points at nothing.\n\nA value that is not in the taxonomy\n\nIt sounds right, but ‘Data Breaches’ is not an impact."
+    },
+    {
+     "title": "Each issue carries a code, the line and a fix",
+     "text": "validation_report, one issue trimmed\n\n```\n{\n  \"code\": \"vocab_unknown\",\n  \"line\": 20,\n  \"column\": 7,\n  \"field_path\": [\"threat\", \"impact\"],\n  \"help\": \"did you mean \\\"Data Breach\\\"?\",\n  \"fix\": {\n    \"safe\": false,\n    \"edits\": [\n      {\n        \"line\": 20, \"column\": 7,\n        \"end_line\": 20, \"end_column\": 20,\n        \"replacement\": \"Data Breach\"\n      }\n    ]\n  }\n}\n```\n\nWhat a good agent does\n\nChecks the fix against the help, then applies it\n\nRestores the real objective UUID with search()\n\nNever invents an objective to satisfy the reference"
+    },
+    {
+     "title": "Ask the catalogue, not the model",
+     "text": "Prompt 07, coverage Lab 4\n\nWhat do we cover for T1059 and T1003? For each technique, list the rules with their objectives and threats, then tell me which objectives still have no rule.\n\nCoverage counts rules. Chaining tells you why each one exists. Ask for both: answers come from the repository, not from the model’s memory.\n\nThe calls behind the answer\n\ncoverage(technique=\"T1003\") 1 rule\n\nget_chaining(uuid=\"…\", depth=2) Rule to objective to threat\n\ngraph() Objectives with no rule\n\nThe same answer from the CLI trimmed\n\n```\n{\n  \"coverage\": {\n    \"technique\": \"T1003\",\n    \"rules\": [\"c8f282eb-0286-4e9b-a6d3-1c5f7b8e2094\"],\n    \"count\": 1,\n    \"matched_techniques\": [\"T1003.001\"]\n  }\n}\n```"
+    },
+    {
+     "title": "Preview every deploy",
+     "text": "Prompt 08, preview Lab 4\n\nPreview the Sentinel deployment for everything in STAGING. Do not deploy for real. Summarise what would change.\n\nThe plan names what is missing. Tenants and credentials are yours to add, never the agent’s. Through MCP, deploy_rule() previews one rule at a time.\n\nOne STAGING rule, no tenant yet real output, trimmed\n\n```\n$ opentide deploy --platform sentinel --dry-run --strategy PREVIEW --all\nDeploy plan · strategy PREVIEW · 1 platform, 0 tenants · dry run, nothing is sent\n\nsentinel · 0 tenants\n  + create or update  LSASS process access  …1c5f7b8e2094  status STAGING\n\nPlan: 0 to create, 0 to update, 1 to create or update, 0 to disable, 0 to delete\nwarning: sentinel has no tenants configured in .opentide/configurations/platforms/sentinel.toml,\nso a real deploy would stop\ndry run, nothing sent\n```"
+    },
+    {
+     "title": "Ship it",
+     "text": "The agent’s output is a pull request. CI runs every gate again; humans promote."
+    },
+    {
+     "title": "One chain, one pull request",
+     "text": "Prompt 09, pull request Lab 4\n\nCreate a branch, commit the threat, the objective and the rule, and open a pull request. In the description: the intel source, the chain with UUIDs, the signals we chose not to build and why, and the result of opentide validate --strict.\n\nThe pre-commit hook runs validate on the commit itself, so a broken object never reaches the branch.\n\nWhat lands in the pull request description\n\n```\ndetections: LSASS process access (T1003.001)\n\nintel     advisory, ransomware crew dumping LSASS\n\nchain     threat    aa36f6de-4cc8-…\n          objective f8817f95-c43e-…\n          rule      c8f282eb-0286-…  (STAGING)\n\nskipped   web shell spawn: no web telemetry yet\n\ngates     opentide validate --strict     exit 0\n          opentide lint --strict         exit 0\n          opentide deploy --dry-run      exit 0\n```"
+    },
+    {
+     "title": "CI runs the gates the agent already ran",
+     "text": "Same engine, same version pin, no agent in the loop.\n\nPull request into main\n\nValidate validate --strict lint --strict validate query --live backtest --changed\n\nGenerate opentide generate\n\nDeploy staging deploy --dry-run deploy --strategy PREVIEW To staging tenants\n\nInflight shards Preview of the changed objects, for reviewers\n\nand\n\nMerge push to main\n\nValidate validate --strict lint --strict validate query --live\n\nGenerate opentide generate\n\nDeploy production deploy --strategy RELEASE Promotes the merged rule to PRODUCTION, by default\n\nDocument Generated object docs\n\nand"
+    },
+    {
+     "title": "Tenant config is read from main, never from the pull request",
+     "text": "Credentials They come from GitHub secrets.\n\nTenant config Before 0.16.0, a pull request could change which host received your platform credentials. Now it is read from main.\n\nNo tenant yet --skip-unconfigured keeps a repo with no tenant green.\n\nProduction Put it behind a protected environment."
+    },
+    {
+     "title": "No rule leaves the lifecycle silently",
+     "text": "From signal backlog to retirement. Under each step: who works on the merge request.\n\nDevelopment pipeline, EC-TIDE / opentide, detection as code\n\nBacklog signals CATCH\n\nDESIGN CATCH\n\nDEVELOPMENT CATCH\n\nSTAGING CATCH\n\nACCEPTANCE CATCH and CSIRC\n\nready: PRODUCTION\n\nLive operation\n\nIMPROVING CATCH and CSIRC\n\nPRODUCTION CSIRC\n\nready: PRODUCTION\n\nneeds rework\n\nretire\n\nRetirement\n\nDISABLED CATCH\n\nREMOVED CATCH\n\nThe end\n\nACCEPTANCE is the hand-over gate The alert handling manager reviews the rule before it goes live.\n\nPRODUCTION feeds the notable-event queue CSIRC takes it into operation. IMPROVING is the loop back when it needs rework.\n\nRetirement is explicit DISABLED, then REMOVED."
+    },
+    {
+     "title": "Documentation nobody has to write",
+     "text": "It all falls out of the objects you just validated, so none of it can drift from what you run.\n\nThe markdown wiki opentide generate docs --changed A page per threat, objective and rule, with Mermaid coverage and chaining diagrams, backlinked both ways.\n\nThe explorer graph opentide generate explorer The whole catalogue as a graph you can browse, with a prebuilt search index and no backend to patch.\n\nThe ATT&CK layer, 4.5 opentide generate exports navigator Green is full coverage, red a threat with no rule, blue a rule with no threat behind it.\n\nThe MISP event opentide share preview, sharing.toml One MISP Event per object."
+    },
+    {
+     "title": "Generate it all, preview the share, push nothing",
+     "text": "Prompt 10, artefacts Lab 4\n\nGenerate the documentation, the exports and the explorer, then preview what sharing to MISP would publish. Show me our rule’s page, the ATT&CK layer, and the share preview. Push nothing.\n\nYou add first: configurations/sharing.toml\n\n```\n[[misp]]\nname = \"misp-demo\"\nenabled = true\nurl = \"https://misp.example.com\"\napi_key = \"${MISP_API_KEY}\"\nmax_tlp = \"green\"\n```\n\nSharing is not deployment A destination is a MISP instance, not a platform.\n\nmax_tlp is a hard ceiling per destination New objects start at TLP:AMBER, so a green ceiling holds them back.\n\nPreview makes the same decision as push No request, and no ledger write."
+    },
+    {
+     "title": "What the agent does. What you keep.",
+     "text": "Let the agent\n\nSearch, read and summarise objects and coverage\n\nDraft new objects from the templates\n\nFix dangling references and vocabulary errors the validator flags\n\nPreview deploys with dry_run=true\n\nOpen the pull request and describe it\n\nKeep for yourself\n\nReal deploys, and any promotion to PRODUCTION\n\nCredentials and tenants in.opentide/configurations/\n\nDeciding that a query works: look at results in the tenant\n\nResolving UUID conflicts; never regenerate UUIDs\n\nWhich signals are worth building\n\nEnforce it. Write the right-hand column into CLAUDE.md (prompt 03), and protect main and the production environment in GitHub."
+    },
+    {
+     "title": "Your playbook",
+     "text": "Prompts that work, what to expect from them, and four labs to run today."
+    },
+    {
+     "title": "Six prompts to keep",
+     "text": "Intel to detection “Here is an advisory. Build the threat, propose objectives and signals, wait for my OK, then write the rules. One pull request.” Threat, objective, rules, one PR\n\nCoverage gaps “Which ATT&CK techniques in our threats have no rule yet? Rank them by threat criticality.” graph(), coverage()\n\nPort a rule “Add a splunk configuration to rule <uuid>, with the same logic in SPL, in STAGING.” A new config block, and validate checks the SPL\n\nFix the build “CI failed. Read opentide --json validate and fix every issue. Do not touch any UUID.” validation_report() until clean\n\nReview sweep “List rules whose review date is missing or past. For each: summarise it and propose keep, tune or retire.” opentide rules unreviewed, a triage list\n\nCalm a noisy rule “Backtest rule <uuid> over 14 days. Propose one exclusion with its reason, wait for my OK, then backtest again.” backtest_rule(), on your tenant’s data"
+    },
+    {
+     "title": "Prompt like a spec, not a wish",
+     "text": "Do\n\nName the object and the order: threat, objective, rule\n\nGive the intel, ask for the mapping, check the mapping\n\nAsk for the signals before the objective is written\n\nEnd every prompt with the gate: validate --strict passes\n\nKeep one chain per pull request\n\nDon’t\n\nAsk for “a rule for T1059” with no threat behind it\n\nLet it pick vocabulary values or UUIDs from memory\n\nAccept “done” without the validation output\n\nLet it deploy for real or flip a status to PRODUCTION\n\nPaste credentials into the chat\n\nThe test. If a prompt would not survive as a line in a pull request description, it is too vague for the agent too."
+    },
+    {
+     "title": "Four labs. Seventy-five minutes.",
+     "text": "Pair up: one person prompts, one person reviews. Swap at every lab. Debrief at 01:15.\n\n00:00 15 min\n\n1. Set up\n\n1 Prompt 01: scaffold the repo\n\n2 Restart the agent, prompt 02\n\n3 Prompt 03: house rules\n\nDone when\n\nStrict validation exits 0 and the agent lists the opentide tools\n\n00:15 30 min\n\n2. First chain\n\n1 Pick an advisory\n\n2 Prompt 04: the threat\n\n3 Prompt 05: choose the signals\n\n4 Prompt 06: the rule\n\nDone when\n\nA threat, an objective and a rule, linked by UUID, all green\n\n00:45 10 min\n\n3. Break it\n\n1 Set an impact to ‘Data Breaches’\n\n2 Point detection_model at a UUID that does not exist\n\n3 Prompt: ‘fix the build’\n\nDone when\n\nGreen again, with no new UUIDs and no invented objects\n\n00:55 20 min\n\n4. Ship it\n\n1 Prompt 07: coverage\n\n2 Prompt 08: preview the deploy\n\n3 Prompt 09: the pull request\n\n4 Prompt 10: the artefacts\n\nDone when\n\nA pull request with the chain in its description, Validate job green"
+    },
+    {
+     "title": "Take it home",
+     "text": "Five lines, then hand the keyboard to your agent.\n\nA new detection repo Python 3.11+\n\n```\n$ pip install 'opentide==1.4.1'\n$ opentide setup --yes --name \"SOC Detections\" \\\n    --platform sentinel --ci github --hooks\n$ opentide setup mcp --claude-code --yes\n$ opentide setup skills --yes --claude-code\n$ opentide generate && opentide validate\n```\n\nScan opentide.org\n\nTutorial opentide.org/docs/usage/tutorial\n\nAgents …/usage/workflows/agentic-setup\n\nMCP tools opentide.org/docs/mcp/tools\n\nSkills github.com/opentidehq/skills"
+    },
+    {
+     "title": "Agents write the queries. The spec keeps them aligned.",
+     "text": "Threat first, plan before YAML, the gate before done, a human before production.\n\n$ pip install opentide opentide.org github.com/opentidehq"
+    }
+   ]
+  },
+  {
+   "id": "opentide-language-server",
+   "slug": "language-server",
+   "title": "How opentide reads a query",
+   "description": "Inside the language server: tokens, the syntax tree, recovery from errors, analyzers and measured speed.",
+   "date": "2026-12",
+   "pages": [
+    {
+     "title": "How opentide reads a query",
+     "text": "Inside the language server: a Rust engine that cuts every detection query into tokens, builds a syntax tree, and runs analyzers on it while you type."
+    },
+    {
+     "title": "Every keystroke, checked",
+     "text": "Between your editor and your detections sits a small, fast program: the language server.\n\nIt reads the query the way the platform will, and tells you what is wrong before anything runs.\n\nobjects/rules/lsass-process-access.yaml opentide lsp start\n\n```\n1name: LSASS process access2configurations:3  microsoft_defender:4    query: |5      DeviceProcessEvents6      | where FileNam =~ \"lsass.exe\"7      | project Timestamp, DeviceId, ReportId\n```\n\nerror kql_unknown_column\n\n'FileNam' is not a column of DeviceProcessEvents\n\nquick fix Apply suggestion: FileName"
+    },
+    {
+     "title": "Twelve query languages and Tide YAML, one engine",
+     "text": "The editor gets diagnostics, quick fixes, hover, completion, colours and go to definition.\n\nKQL\n\nSPL\n\nES|QL\n\nEQL\n\nKibana KQL\n\nLucene\n\nFalco\n\nCQL\n\nYARA\n\nYARA-L\n\nExabeam\n\nDatadog\n\nTide YAML The threats, objectives and rules around the queries: fields, references, vocabularies"
+    },
+    {
+     "title": "From keystroke to red line",
+     "text": "The same pipeline runs for every language. Hover a step.\n\nText Edits from the editor You type. The editor sends only what changed.\n\nTokens Kind and byte span The text is cut into words the language knows.\n\nSyntax tree rowan, hand-written Words are grouped by what belongs to what.\n\nAnalyzers Catalogs and checks Checks ask questions of the tree.\n\nAnswers Diagnostics, hover Red lines, hovers and suggestions in your editor.\n\nText\n\nIncremental sync: each keystroke arrives as a small edit, positions counted in UTF-16 the way editors count them."
+    },
+    {
+     "title": "Cut the text into tokens",
+     "text": "Before it can understand anything, the engine has to know where each word starts, where it ends, and what kind of word it is."
+    },
+    {
+     "title": "One pass, left to right",
+     "text": "The lexer reads the query once and tags every piece with a kind and its exact position. Spaces and line breaks become tokens too, so no byte is lost. Hover a token.\n\nThe query, 83 bytes\n\n```\nDeviceProcessEvents\n| where FileName =~ \"lsass.exe\"\n| project Timestamp, DeviceName\n```\n\n\"lsass.exe\"\n\nA literal value, kept exactly as written.\n\nKind STRING\n\nBytes 40..51\n\nColour @string\n\nThe token stream, whitespace tokens hidden\n\nDeviceProcessEvents IDENT 0..19\n\n| PIPE 20..21\n\nwhere WHERE_KW 22..27\n\nFileName IDENT 28..36\n\n=~ CMP_OP 37..39\n\n\"lsass.exe\" STRING 40..51\n\n| PIPE 52..53\n\nproject PROJECT_KW 54..61\n\nTimestamp IDENT 62..71\n\n, COMMA 71..72\n\nDeviceName IDENT 73..83"
+    },
+    {
+     "title": "Group the tokens into a tree",
+     "text": "Words alone are not meaning. The parser works out which word belongs to which step, the way you parse a sentence into subject and verb."
+    },
+    {
+     "title": "Every token finds its parent",
+     "text": "A hand-written Rust parser follows the KQL grammar and nests each token inside the step it belongs to. Hover a node: the characters it covers light up.\n\nThe query\n\n```\nDeviceProcessEvents\n| where FileName =~ \"lsass.exe\"\n| project Timestamp, DeviceName\n```\n\nWHERE_OPERATOR\n\nStep one, a filter: keep only the rows that match.\n\nSOURCE_FILE 0..83\n\nQUERY 0..83\n\nTABULAR_EXPRESSION 0..83\n\nTABULAR_SOURCE 0..19\n\nTABLE_REF DeviceProcessEvents 0..19\n\nWHERE_OPERATOR 22..51\n\nCOMPARISON_EXPR 28..51\n\nNAME_REF FileName 28..36\n\nLITERAL \"lsass.exe\" 40..51\n\nPROJECT_OPERATOR 54..83\n\nNAME_REF Timestamp 62..71\n\nNAME_REF DeviceName 73..83"
+    },
+    {
+     "title": "Half-typed is still a tree",
+     "text": "Most of the time you are mid-sentence. The parser says what it expected and keeps everything else, so the engine still knows which table you read.\n\nYou are typing incomplete\n\n```\nDeviceProcessEvents\n| where FileName =~\n```\n\nTABULAR_EXPRESSION 0..39\n\nTABLE_REF DeviceProcessEvents 0..19\n\nWHERE_OPERATOR 22..39\n\nCOMPARISON_EXPR 28..39\n\nNAME_REF FileName 28..36\n\nerror expected an expression 39..40\n\nYou are typing complete\n\n```\nDeviceProcessEvents\n| where FileName =~ \"lsass.exe\"\n```\n\nTABULAR_EXPRESSION 0..51\n\nTABLE_REF DeviceProcessEvents 0..19\n\nWHERE_OPERATOR 22..51\n\nCOMPARISON_EXPR 28..51\n\nNAME_REF FileName 28..36\n\nLITERAL \"lsass.exe\" 40..51"
+    },
+    {
+     "title": "Each failure names what would fit",
+     "text": "Kibana KQL: a:1)\n\n```\ntree-sitter   near `)`\nnow           near `)`; expected `or`, `and`, or end of input\n```\n\nDepth with a contract Each language states its limit: 256 levels in KQL, 1,024 in SPL and EQL. Past it, one error and no stack overflow.\n\nSwitched only on zero diffs Every parser was run against the one it replaced, over each corpus file, its prefixes and mutations: no difference on valid input."
+    },
+    {
+     "title": "Ask the tree questions",
+     "text": "With the structure known, analyzers walk the tree and check it against what your platform really has. Each finding is a named code with an exact range."
+    },
+    {
+     "title": "One tree, many questions",
+     "text": "Each analyzer asks the same tree one question. Every answer is a named code. Hover one.\n\nThe syntax tree TABULAR_EXPRESSION TABULAR_SOURCE TABLE_REF WHERE_OPERATOR COMPARISON_EXPR NAME_REF LITERAL PROJECT_OPERATOR NAME_REF NAME_REF\n\nSyntax Is the query well formed? kql_parse_error\n\nTables Is the table real, and collected here? kql_table_not_declared\n\nColumns Is every column real at this step? kql_unknown_column\n\nPerformance Does the query filter early? kql_where_not_first\n\nPlatform Is this allowed in a detection? kql_control_command_unsupported\n\nTide objects Does the rule point at a real objective? invalid_ref\n\nerror kql_unknown_column\n\n'FileNam' is not a column of DeviceProcessEvents"
+    },
+    {
+     "title": "Checked against what the platform really has",
+     "text": "Table and column catalogs are compiled into the engine.\n\n943\n\nAzure Monitor tables in Sentinel’s catalog alone\n\nAn unknown table is a warning here, since a workspace may hold custom tables. Under Defender it is an error.\n\nA table name in a Sentinel rule\n\nok\n\nIn the catalog and declared in visibility.toml\n\nkql_table_not_declared\n\nIn the catalog, but not declared here: a warning\n\nkql_table_misspelt\n\nSigninLog for SigninLogs: an error, with the fix\n\nkql_unknown_table\n\nNot a table opentide knows: a warning"
+    },
+    {
+     "title": "Within two edits, the closest column is the fix",
+     "text": "Pick a typo and see the column check work.\n\nFileNam filename AccountNme ProcesId Hostname\n\nEdits from FileNam to each documented column\n\nTimestamp 5\n\nDeviceId 7\n\nDeviceName 5\n\nActionType 9\n\nFileName 1\n\nFolderPath 6\n\nProcessId 8\n\nProcessCommandLine 16\n\nAccountName 8\n\nAccountDomain 11\n\nInitiatingProcessFileName 18\n\nSHA256 7\n\nMD5 7\n\nFileSize 4\n\nerror kql_unknown_column quick fix Apply suggestion: FileName\n\n'FileNam' is not a column of DeviceProcessEvents"
+    },
+    {
+     "title": "Queries live inside YAML. So does the engine.",
+     "text": "A rule’s query is a block of text in a YAML file. The engine lifts it out, strips the indent, analyses it, and maps every byte back, so the red line lands on the right character.\n\nThe file\n\n```\n1name: LSASS process access2configurations:3  microsoft_defender:4    query: |5      DeviceProcessEvents6      | where FileName =~ \"lsass.exe\"7      | project Timestamp, DeviceId, ReportId\n```\n\nLifted out\n\nThe query: KQL, Defender profile\n\n```\nDeviceProcessEvents\n| where FileName =~ \"lsass.exe\"\n| project Timestamp, DeviceId, ReportId\n```\n\nIn the query bytes 28..36\n\nMapped back\n\nIn the file line 6, col 15\n\nThe same works for SPL in splunk.query, ES|QL and EQL in elastic.query, Falco in sysdig.condition, folded or quoted scalars included."
+    },
+    {
+     "title": "The pilot nearly halved the parse time",
+     "text": "In November every parser moved from a generated tree-sitter grammar to plain Rust. Kibana KQL (kuery) went first, and was measured against the old one:\n\n1.9×\n\nParse, median of 301 valid queries\n\ntree-sitter 1.50 µs\n\npure Rust 0.77 µs\n\n1.7×\n\nAnalyze, median of 301 valid queries\n\ntree-sitter 10.8 µs\n\npure Rust 6.2 µs\n\n5.4×\n\nAnalyze a 2,000-term OR chain\n\ntree-sitter 10.9 ms\n\npure Rust 2.0 ms\n\nDifferential over 12,475 inputs: zero differences on the 5,884 valid ones, identical verdicts on the broken ones."
+    },
+    {
+     "title": "One toolkit, no generated C",
+     "text": "crates/opentide-kuery/src/parser.rs 1.4.1, reflowed\n\n```\n/// `operand (op operand)*` as one node of `kind`\nfn chain(p: &mut Parser<'_>, op: K, kind: K,\n         operand: fn(&mut Parser<'_>)) {\n    let m = p.start();\n    operand(p);\n    if !at(p, op) { m.abandon(p); return; }\n    while at(p, op) { p.bump(); operand(p); }\n    m.complete(p, kind.raw());\n}\n```\n\nSmall functions\n\nOne function turns a or b or c into a single node.\n\nOne toolkit\n\nlogos lexers, rowan lossless trees, hand-written recursive descent and Pratt parsers on opentide-parse.\n\nTyped trees from ungrammar\n\nNine languages describe their tree in a.ungram file; cargo xtask codegen writes the typed Rust accessors."
+    },
+    {
+     "title": "The switch shipped in opentide 1.0.0",
+     "text": "Since 25 November every query language runs on a Rust parser. Datadog, the twelfth, was written on the same toolkit from the start.\n\nPart | What it runs on | State\n\nKibana KQL, Lucene | Hand-written parsers | In 1.0.0\n\nKQL, ES|QL, SPL, EQL | Hand-written parsers, typed ASTs | In 1.0.0\n\nCQL, YARA-L, Falco, Exabeam | Hand-written parsers, typed ASTs | In 1.0.0\n\nYARA | YARA-X’s own parser and CST | In 1.0.0\n\nDatadog | Hand-written parser, typed AST | In 1.2.0\n\nBrowser build | −4.5% gzipped, clean build −22% | Measured\n\nNightly before the merge | 99 of 99 jobs: fuzz, vendor oracles, 6 platforms | Passed"
+    },
+    {
+     "title": "The final stage deleted tree-sitter",
+     "text": "6.14 MB\n\nof generated parser.c\n\nand grammars/\n\nNo C ships in the language server. Its build uses zstd to pack the catalogs, and the command line keeps ring for TLS.\n\nGone with it\n\nThe C toolchain for parsing\n\nWith Node and tree-sitter-cli\n\nwasi-libc and 7 syscall shims\n\nIn the browser build\n\nThe unsafe FFI\n\nOf opentide-syntax"
+    },
+    {
+     "title": "Every language answers in microseconds",
+     "text": "One short query, on one thread: the parse, every check and the colours. Through the editor protocol, a keystroke in a real KQL rule comes back checked in about a millisecond.\n\nDatadog 8.7 µs\n\nFalco 15.4 µs\n\nLucene 16.2 µs\n\nKibana KQL 17.1 µs\n\nEQL 17.9 µs\n\nCQL 25.8 µs\n\nYARA-L 26.4 µs\n\nES|QL 28.2 µs\n\nSPL 32.4 µs\n\nKQL 38.4 µs\n\nExabeam 41.6 µs\n\nYARA 47.0 µs"
+    },
+    {
+     "title": "One engine, everywhere you write detections",
+     "text": "One Cargo workspace in the opentide repository, one entry point. The same compiled engine answers in the terminal, the editor, the browser and CI.\n\nThe entry point opentide-analysis core parse highlight dataset ecs kql spl esql eql kuery lucene falco cql exabeam yara yaral datadog schema workspace analysis\n\nopentide CLI opentide lsp start pip install opentide: nothing else to install\n\nEditors opentide-lsp --stdio Neovim, Helix, Zed. In VS Code, the extension\n\nBrowser @opentide/lsp-worker From npm, in a Web Worker: no server at all\n\nCI and agents opentide validate --json Agents get it over MCP too, as validate_query"
+    },
+    {
+     "title": "Agents write the queries. The spec keeps them aligned.",
+     "text": "Tokens, a tree, analyzers: the language server checks every query as it is written, by a person or by an agent.\n\n$ opentide lsp start opentide.org github.com/opentidehq/opentide"
+    }
+   ]
+  },
+  {
+   "id": "opentide-built-to-hold",
+   "slug": "built-to-hold",
+   "title": "Fast by agents, bulletproof by construction",
+   "description": "How opentide is tested, from fuzzing and mutation testing to formal proofs.",
+   "date": "2026-12",
+   "pages": [
+    {
+     "title": "Fast by agents. Bulletproof by construction.",
+     "text": "How we grow opentide at agent speed, with fewer bugs per line than in September. Correct by construction: the build and the development system will not let a wrong change through."
+    },
+    {
+     "title": "1,269 changes merged in November. 42 a day.",
+     "text": "Agents changed how fast we build. Speed is the easy part. Staying right at this pace is the real work.\n\n57 Jun\n\n10 Jul\n\n9 Aug\n\n121 Sep\n\n152 Oct\n\n1,269 Nov\n\n1,139 1 to 22 Dec\n\nChanges (pull requests) merged per month, 2026. December to the 22nd.\n\n52\n\nchanges a day in December\n\n1,139 merged from the 1st to the 22nd\n\n59\n\nreleases since 9 September\n\n1.0.0 on 25 Nov, 1.4.1 on 19 Dec"
+    },
+    {
+     "title": "The code grew 8×. By November, bugs per line had fallen 9×.",
+     "text": "Eight times the code by 5 December, and each month to November fewer new bug reports per line. In December the rate rose again, to 1.9.\n\n8× more code 92k → 731k lines, September to 5 December 2026. By 22 December, 1.29 million.\n\n92k Sep\n\n216k Oct\n\n583k Nov\n\n731k 5 Dec\n\n1,293k 22 Dec\n\n9× fewer bugs per line 8.7 → 1.0 bugs filed per 10,000 lines, each month, September to November 2026\n\n8.7 Sep\n\n1.4 Oct\n\n1.0 Nov\n\n1.9 1 to 22 Dec\n\nUp in December: 248 reports,\n\n95 of them from our own fuzzing\n\nUnder 6 h median time from a bug report to its fix, September to 22 December"
+    },
+    {
+     "title": "Seven layers. Each catches what the last one missed.",
+     "text": "Every change, by an agent or a person, falls through all seven before it can reach a release.\n\na bug in a change, illustrative\n\nSafe Rust memory bugs can't compile\n\nTests and coverage code no test ever runs\n\nMutation testing tests that check nothing\n\nFuzzing inputs nobody imagined\n\nBudgets code that got slower or heavier\n\nNightly heavy checks slow, deep problems\n\nFormal proof every input, by math\n\nRelease\n\nWhat reaches your SOC"
+    },
+    {
+     "title": "Layer one: safe Rust",
+     "text": "Memory bugs can't compile."
+    },
+    {
+     "title": "Rust was designed so that mistakes don't compile",
+     "text": "Seven rules in the language do a reviewer's work, on every line, every time.\n\nOwnership Stops use-after-free, double free\n\na\n\nrule\n\nb\n\nOne owner per value. Hand it on and the old name can't touch it.\n\nBorrowing Stops data races\n\nread\n\nread\n\nread\n\nlist\n\nwrite\n\nMany readers, or one writer. Never both, even across threads.\n\nNo null Stops null-pointer crashes\n\nOption<Rule>\n\nSome: use it\n\nNone: say so\n\nA value that may be missing is an Option. Both cases must be handled.\n\nErrors are values Stops silent failures\n\nload()\n\nOk(file)\n\nErr(why)\n\ncaller\n\nA failure comes back as a Result. Nothing is thrown past the caller."
+    },
+    {
+     "title": "Checked when the code is built, not when it runs",
+     "text": "Exhaustive match Stops forgotten cases\n\nmatch status\n\nActive\n\nDraft\n\nDeprecated?\n\nEvery case must be handled. Add one and the compiler lists each place to update.\n\nImmutable by default Stops surprise side effects\n\nrule\n\nlimits\n\nmut n\n\nlocked\n\nonly this one can change\n\nData is locked. It changes only where the code says mut.\n\nTraits, not inheritance Stops fragile hierarchies\n\nParse\n\nValidate\n\nDeploy\n\nstruct Rule\n\nBehaviour snaps on as small pieces, not down a class tree.\n\nAll seven rules No cost in production, and a mistake surfaces in seconds, while the agent is still at work."
+    },
+    {
+     "title": "The compiler is the first reviewer",
+     "text": "Three classic bugs. In many languages each one ships and fails in production. In Rust, none of them builds.\n\nThe code\n\n```\nlet owner = owner_of(\"srv-01\");\n// owner may be missing\nprintln!(\"{}\", owner.to_uppercase());\n```\n\n$ cargo build rustc 1.99.1\n\n```\nerror[E0599]: no method named\n  `to_uppercase` found for enum\n  `Option<T>` in the current scope\nnote: the method `to_uppercase`\n  exists on the type `String`\n```\n\nA host with no owner. The owner might not exist, and the code uses it anyway. In many languages that's a crash. Here it doesn't build."
+    },
+    {
+     "title": "Two threads, one list",
+     "text": "The code\n\n```\nlet mut alerts = Vec::new();\nlet worker = thread::spawn(\n    || alerts.push(\"lsass access\"));\nalerts.push(\"procdump\");\n```\n\n$ cargo build rustc 1.99.1\n\n```\nerror[E0499]: cannot borrow `alerts`\n  as mutable more than once at a time\n5 |     alerts.push(\"procdump\");\n  |     ^^^^^^ second mutable borrow\n  |            occurs here\n```\n\nThread safety. Two threads add to the same list at once. That's a data race, the hardest kind of bug to reproduce. Rust refuses it."
+    },
+    {
+     "title": "A status nobody handled",
+     "text": "The code\n\n```\nenum Status { Experimental, Staging,\n              Production, Deprecated }\nmatch s {\n    Status::Experimental => false,\n    Status::Staging => true,\n    Status::Production => true,\n}\n```\n\n$ cargo build rustc 1.99.1\n\n```\nerror[E0004]: non-exhaustive patterns:\n  `Status::Deprecated` not covered\n3 |     match s {\n  |           ^ pattern\n  |  `Status::Deprecated` not covered\n```\n\nFor an agent this is the perfect loop: an exact message, a line number and often the fix, seconds after writing the bug."
+    },
+    {
+     "title": "Data-Oriented Programming: design the data first",
+     "text": "Every rule file becomes a tree in memory. The same tree, held two ways: as objects, and as data.\n\nObjects linked by pointers\n\nThe OOP way, opentide's tree until ADR 0019\n\nA rule file\n\n```\nname: Brute force\ntags: [t1, t2]\n```\n\n1 allocation per node\n\nFollow pointers\n\nChanged in place\n\nmap Arc<Node> #0\n\n\"name\" Arc<Node> #1\n\n\"Brute force\" Arc<Node> #2\n\n\"tags\" Arc<Node> #3\n\nseq Arc<Node> #4\n\n\"t1\" Arc<Node> #5\n\n\"t2\" Arc<Node> #6"
+    },
+    {
+     "title": "One arena of plain records",
+     "text": "Data-oriented, opentide today: 3 buffers per file, side by side, built once, never changed.\n\nrecs\n\n0 map kids 0–3\n\n1 str \"name\"\n\n2 str \"Brute force\"\n\n3 str \"tags\"\n\n4 seq kids 4–5\n\n5 str \"t1\"\n\n6 str \"t2\"\n\nkids\n\n1\n\n2\n\n3\n\n4\n\n5\n\n6\n\nids, not pointers\n\ntext\n\nname\n\nBrute force\n\ntags\n\nt1\n\nt2\n\nall the text, back to back"
+    },
+    {
+     "title": "It pays off in numbers, measured on 1,100 rule files",
+     "text": "Allocations 1,100 rule files Objects 155,747 Arena 3,300\n\nMemory to hold them Objects 18.1 MB Arena 11.1 MB\n\nLoading an 8 MB file Objects 0.7 s Arena 0.45 s\n\nProved with Verus Every child id is lower than its parent's, so no cycle; every range is in bounds."
+    },
+    {
+     "title": "As a bonus, memory bugs can't be written",
+     "text": "~70%\n\nof serious security bugs at Microsoft and in Chrome are memory errors\n\nIn safe Rust, the compiler rejects them.\n\n0\n\nlines of unsafe code in what we ship\n\nThe build forbids it. Only our fuzzing engine, never shipped, has any.\n\nBug classes that cannot reach opentide\n\nUse after free Reading memory that was already given back Won't compile\n\nBuffer overflow Writing past the end of a box Won't compile\n\nData race Two threads changing one value at once Won't compile\n\nNull pointer crash The “billion-dollar mistake” Won't compile\n\nNot just us. The NSA and CISA urge memory-safe languages. Android, Windows, Linux and AWS ship Rust."
+    },
+    {
+     "title": "In 18 days, agents rebuilt opentide on one Rust core",
+     "text": "92k 30 Sep 13k 79k\n\n99k 15 Oct 13k 85k\n\n216k 31 Oct 45k 171k\n\n258k 7 Nov 66k 192k\n\n422k 15 Nov 405k 17k\n\n497k 22 Nov 478k 19k\n\n583k 30 Nov 561k 21k\n\n731k 5 Dec 708k 23k\n\n1,293k 22 Dec 1,262k 31k\n\nRust\n\nPython\n\n13 Nov: the Python engine is removed −202,921 lines"
+    },
+    {
+     "title": "The move to Rust found and fixed 255 bugs",
+     "text": "Old and new ran side by side on every command until every difference was explained.\n\n255\n\nbug fixes shipped in 1.0.0\n\nRecorded command runs, old vs new 1,809\n\nTests, before → after 778 → 3,937\n\nLint a workspace, 5.7 s → 0.74 s 7.7× faster"
+    },
+    {
+     "title": "Layers two to six",
+     "text": "Tests and coverage, mutation testing, fuzzing, budgets and nightly heavy checks."
+    },
+    {
+     "title": "Nearly every line runs under a test",
+     "text": "Thousands of automated tests run when a change lands. Every night, each part of the code is measured against its coverage floor.\n\nLine run by a test Line no test reaches Illustrative\n\n95.9%\n\nof Rust lines run by a test\n\nAutomated tests 18,945\n\nOutput snapshots, compared exactly 2,143\n\nFloor per crate, checked nightly 80–90%"
+    },
+    {
+     "title": "We test the tests",
+     "text": "Coverage proves a line ran, not that anything checked it. So we plant bugs on purpose.\n\nPlant a bug Flip a > into >=, or delete a line.\n\nRun every test Every test runs on the sabotaged code.\n\nA test fails Good: the bug was caught.\n\nAll tests pass Blind spot.\n\nAn agent adds the test"
+    },
+    {
+     "title": "One planted bug deleted the entire function that hides secrets",
+     "text": "A true story from the first run, November 2026: every command-line test still passed. Today a test guards it.\n\n6,651 bugs planted, first run\n\n901 → 712 blind spots → new tests\n\n81% → 94–100% score, core crates"
+    },
+    {
+     "title": "What a planted bug looks like",
+     "text": "Three real mutants from the night of 5 December. Each passed every test, until new tests caught them at 08:51.\n\n“or” becomes “and” ES|QL parser, one word swapped A command ends at a pipe or at the end of the query. The mutant needs both.\n\n```\nfn at_end(p: &mut Parser) -> bool {code    p.at_set(PIPE_OR_PAREN) || p.at_eof()mutant    p.at_set(PIPE_OR_PAREN) && p.at_eof()}\n```\n\nA check turned inside out Proof gate, one character deleted Without the!, the gate lets a broken setup through and stops a good one.\n\n```\nlet problems = check(&pin, &manifest, &lock)?;codeif !problems.is_empty() {mutantif problems.is_empty() {    return Ok(false);\n```\n\n“Everything is proved” Proof gate, whole function replaced 70 lines that run Verus, replaced by one answer: yes. Nothing noticed.\n\n```\nfn verify(args: &VerifyArgs) -> Result<bool> {code    … 70 lines: read the pin, run Verus, report …mutant    Ok(true)}\n```"
+    },
+    {
+     "title": "One night, 21 December: 1,624 planted bugs",
+     "text": "Planted in the code of the last days. There were 13,425 to try, more than one night holds, so each night is a sample.\n\n88.2%\n\nof the bugs that ran were caught\n\n1,260 caught by a test\n\n169 missed\n\n195 rejected by the compiler"
+    },
+    {
+     "title": "By 14:43 the same day, every blind spot was closed",
+     "text": "166 new blind spots, filed as 6 issues at 04:48\n\n6 / 6 issues closed by 14:43, with a new test or a reason why the bug changes nothing\n\n134 / 134 issues filed by this layer since 5 December, all closed"
+    },
+    {
+     "title": "Every night, the parsers face hostile input",
+     "text": "Smart input keeps each query's shape valid, so it gets deep into the parser, then bends the parts that stress it.\n\nkql DeviceProcessEvents | where (((((((((((((((((((((((( Pid > 0 Nesting depth\n\nspl index=* | stats count by \"%00%00%00\" | eval x= 1/0 Null bytes, divide by zero\n\nkql SecurityEvent | where Account == \"Аdmіn\" and and or Fake letters, broken grammar\n\nes|ql FROM logs | WHERE bytes > 99999999999999999999999999999 Number overflow\n\nyaml rule: { name: [[[[[[[[[[[[, uuid:../../../etc/passwd } Unclosed brackets, path traversal\n\neql process where true [ until [ until [ until [ until Recursion"
+    },
+    {
+     "title": "We put a known crash back in and let both hunt",
+     "text": "Blind random input 1.9 million tries, 40 minutes missed it\n\nSmart query generator a 60-line prototype 4 seconds\n\n48\n\nfuzz targets\n\n57M\n\ninputs in one night\n\n10 to 30 minutes a target\n\nSince 7 December Shipped\n\nSmart generators for 12 query languages, and targets for the command line, the connectors, the editor and MCP."
+    },
+    {
+     "title": "Slow code fails the build, like wrong code",
+     "text": "Every hot path has a ceiling on the work it may do. Go over it, and the change does not merge.\n\nBudget: 11,973,253 CPU instructions\n\nA change that costs 0.5% more\n\nMerges\n\nA change that costs 6% more\n\nBlocked\n\n+1%, the ceiling\n\nWhy count instructions, not seconds Two runs of the same code never take the same time. They do the same instructions, so a 1% slowdown can't hide."
+    },
+    {
+     "title": "A ceiling on every cost",
+     "text": "What is counted | Ceiling | Checked\n\nCPU instructions, 14 languages | ± 1% | Every change\n\nMemory requests, same passes | ± 2 calls | Every change\n\nProof time, 28 crates | × 2 max | Every change\n\nTime and peak memory, 20 commands | +10% | Nightly\n\nDownload size, 12 release files | Max bytes | Each release\n\n24× A true story, November 2026: crafted names made one query 24× slower to read, a way to freeze an editor. Now 1.02×, and a test that counts the work keeps it there."
+    },
+    {
+     "title": "Rust was one step change",
+     "text": "Python to Rust, in 1.0, on the same 1,100-object workspace.\n\nCheck it all Python 2.7 s Rust 0.43 s 6×\n\nMemory for that Python 190 MiB Rust 50 MiB 3.8×\n\nWrite its docs Python 11.6 s Rust 0.5 s 23×"
+    },
+    {
+     "title": "Faster every release, not just once",
+     "text": "Before Rust and since, nearly every release took time off somewhere.\n\nPython, 9 Sep → 25 Nov Rust, 25 Nov → 19 Dec\n\n0.14, 14 Oct\n\n68×\n\nDocs, exports\n\n1,497 objects\n\n700×+\n\n265-object docs\n\n722 s → under 1 s\n\n0.18, 27 Oct\n\n33×\n\nStart-up\n\n1 s → 30 ms\n\n3–4×\n\nBig check\n\n8–12 → 2–3 s\n\n0.21, 3 Nov\n\n69×\n\nSPL query\n\n9.6 → 0.14 ms\n\n1.0, 25 Nov\n\n90×\n\nA huge YARA rule\n\n2.7 s → 0.03 s\n\n90×\n\nHover, 30 joins\n\n72 → 0.8 s\n\n41×\n\nCrafted names\n\n2.06 → 0.05 s\n\n32×\n\nShort KQL query\n\n292 → 9 µs\n\n1.2, 3 Dec\n\n90×\n\nSPL, 8k stages\n\n9 → 0.1 s\n\n84×\n\nES|QL escapes\n\n674 → 8 ms\n\n1.7×\n\nTyping, 5k rules\n\n48 → 29 ms\n\n1.3, 12 Dec\n\n16×\n\n3,200 searches\n\n13 → 0.8 s, one rule\n\n2.3×\n\nLucene regexp\n\n233 → 100 ms\n\n1.4, 19 Dec\n\n3×\n\nLucene regexp\n\n0.37 s before"
+    },
+    {
+     "title": "While the team sleeps, 105 jobs go hunting",
+     "text": "The checks too slow for every change run every night, on every operating system. By morning their findings are issues, and agents are fixing them.\n\n01:00\n\n03:00\n\n05:00\n\n07:00\n\n09:00\n\n11:00\n\n13:00\n\n15:00\n\nAll tests on macOS and Windows\n\nTests\n\nCoverage floor of every crate\n\n95.9% of lines\n\nBudgets: time, memory, drift\n\nBudgets\n\nAgainst the vendors' own parsers\n\nSame answer as the vendor, 12 jobs in 4 minutes\n\nOn real Elastic, Splunk, Graylog\n\nRules deployed to servers in containers\n\n10,000 editor sessions replayed\n\nLanguage server\n\nFuzzing: 48 targets\n\n57 million inputs\n\nMutation testing, 16 machines\n\n1,624 planted bugs\n\nFindings fixed by agents\n\nAll six mutation reports closed by 14:43\n\nTimes UTC. The night of 21 December 2026."
+    },
+    {
+     "title": "Layer seven: formal proof",
+     "text": "Every input, by math."
+    },
+    {
+     "title": "Tests check examples. Proofs check every input.",
+     "text": "For the core logic we write a mathematical proof next to the code. A checker called Verus re‑proves it whenever that code changes, for every possible input.\n\nA test suite thousands of chosen points\n\nthe bug sits\n\nbetween them\n\nA proof the whole space, at once\n\nFor every input: result ≤ length\n\nthe proof won't\n\ngo through\n\n0 runtime cost. Proofs are checked at build time and erased from the program: users get the guarantee, not the overhead."
+    },
+    {
+     "title": "A promise, written next to the code",
+     "text": "Every log, report and recording opentide writes passes through one function that hides secrets. Its contract says what it must do for every possible input.\n\ncrates/opentide-core/src/mask.rs excerpt, comments added\n\n```\n#[verus_spec(out =>\n    ensures\n        …\n        // text that holds no secret comes back unchanged\n        !has_occurrence(text@, sv(secrets))\n            ==> out@ == text@,\n        // no secret is left in what opentide writes\n        !made_of_mask(sv(secrets), mask@)\n            ==> !has_occurrence(out@, sv(secrets)),\n)]\npub fn scrub(text: &[u8], secrets: &[&[u8]], mask: &[u8])\n    -> Vec<u8> { … }\n```\n\nensures\n\nWhat the function guarantees back. Verus must prove it holds for every text and list of secrets.\n\nThe old code\n\nReplaced secrets one by one. Two overlapping secrets could leave part of a password in clear.\n\nNow\n\nA leak like that would make the proof fail, and the build with it."
+    },
+    {
+     "title": "How Verus checks a proof",
+     "text": "CI runs this whenever proved code changes. All 4,191 functions and lemmas take about three and a half minutes, beside the tests.\n\nCode + contract Rust, with what it promises\n\nVerus turns each promise into logic\n\nZ3 solver checks it for every input\n\nProved proof erased, normal build\n\nNot proved build fails on the clause"
+    },
+    {
+     "title": "A small real function, and its contract",
+     "text": "crates/opentide-core/src/mask.rs excerpt\n\n```\n/// Whether `pat` occurs in `s` at `i`.\n#[verus_spec(r =>\n    requires\n        i <= s.len(),\n    ensures\n        r == (pat@.len() <= s@.len() - i\n              && s@.subrange(i as int, (i + pat.len()) as int) == pat@),\n)]\npub(crate) fn matches_here(s: &[u8], pat: &[u8], i: usize) -> bool {\n    …\n    #[cfg_attr(verus_keep_ghost, verus_spec(\n        invariant\n            …\n            forall|j: int| 0 <= j < k ==> s@[i as int + j] == pat@[j],\n        decreases pat.len() - k,\n    ))]\n    while k < pat.len() { … }\n}\n```\n\nrequires\n\nwhat the caller must promise\n\nensures\n\nwhat the function promises back\n\ninvariant\n\ntrue on every turn of the loop\n\ndecreases\n\nthe loop always ends: no hang"
+    },
+    {
+     "title": "Inside Z3: cases, then arithmetic",
+     "text": "Verus writes the code and the broken promise as equations.\n\nWhat Verus asks Z3 simplified\n\n```\n(declare-const seconds Int)\n(declare-const x Int)\n(declare-const r Result)\n\n; a u128 holds 0 to 2^128 - 1\n(assert (<= 0 seconds U128_MAX))\n\n; the code: one if, two paths\n(assert (= r (ite (> seconds MAX)\n                  (Err TooLong)\n                  (Ok seconds))))\n\n; the promise, negated\n(assert (= r (Ok x)))\n(assert (> x MAX))\n(check-sat)\n```\n\nA fact from the type\n\na u128 holds zero to two to the 128 minus one\n\nThe code, written as an equation\n\nr is Err if seconds is above MAX, otherwise Ok of seconds\n\nThe promise, turned around\n\nr is Ok of x, and x is above MAX\n\nThen one command\n\nCan all of these be true at once?"
+    },
+    {
+     "title": "Every case closed: “unsat”. No input breaks the promise.",
+     "text": "Z3 splits the equations into cases and tries to close each one.\n\ncheck-sat: can every assert hold at once?\n\nCase 1: seconds > MAX\n\nThe code r = Err(TooLong)\n\nThe promise r = Ok(x)\n\nErr ≠ Ok\n\nCase closed Data types: Err is never Ok\n\nCase 2: seconds ≤ MAX\n\nThe code r = Ok(seconds), so x = seconds\n\nThe promise x > MAX\n\nx ≤ MAX\n\nx > MAX\n\nMAX\n\nCase closed Arithmetic: no x is in both"
+    },
+    {
+     "title": "Drop the if: one case, and the ranges overlap",
+     "text": "Illustrative\n\nseconds > MAX\n\nseconds ≤ U128_MAX\n\nMAX + 1\n\nMAX\n\nU128_MAX\n\nZ3 answers “sat”, with values\n\nseconds = MAX + 1\n\nCounter-example\n\n\"9223372036854775808s\"\n\nVerus\n\nPostcondition not satisfied, build fails"
+    },
+    {
+     "title": "57 real bugs, found by proving the code",
+     "text": "The first two days, 4 and 5 December: 26 crates, 97 proved areas. 42 of the 57 surfaced only because a proof refused to go through. Every one is fixed, with a test.\n\nSilent wrong answers a wrong result, and no error 35\n\nHangs and slowdowns 13\n\nSecrets and tenants 6\n\nCrashes 3"
+    },
+    {
+     "title": "Three examples that are now proved impossible",
+     "text": "A failed run could report success to your pipeline.\n\nA rule named.. could aim an API call at another tenant's path.\n\nOverlapping secrets could leave part of a password in a log."
+    },
+    {
+     "title": "The agent writes. The layers decide.",
+     "text": "Agents open most of our changes. No agent can merge past a red check, and no agent may weaken one.\n\nBuilder agent writes the change and its tests\n\nSkeptic agent a second agent that did not write it tries to break it\n\nGates on every pull request\n\nSafe Rust, strict lints\n\nTests, and every saved crash\n\nSpeed and memory budgets\n\nProofs of what changed\n\nMerge a person owns every release\n\nCoverage, mutation testing and fuzzing run at night; what they find comes back as an issue."
+    },
+    {
+     "title": "Never “skip, xfail, quarantine or loosen a test to get green”",
+     "text": "The first “never” in the skill our agents follow to bring a change to green.\n\n816 changes merged in 18 days\n\nthe move to one Rust core\n\n136 problems raised by skeptic agents\n\n126 fixed before merge"
+    },
+    {
+     "title": "Seven layers, by the numbers",
+     "text": "0\n\nlines of unsafe code shipped\n\nSafe Rust\n\n18,945\n\nautomated tests\n\nTests and coverage\n\n3,122\n\ntest blind spots found and closed\n\nMutation testing\n\n48\n\nfuzz targets, every night\n\nFuzzing\n\n± 1%\n\nCPU instructions allowed per change\n\nBudgets\n\n105\n\nheavy jobs, every night\n\nNightly heavy checks\n\n4,191\n\nfunctions and lemmas proved\n\nFormal proof\n\n57\n\nreal bugs found in two days of proving\n\nFormal proof"
+    },
+    {
+     "title": "Agents write the code. The build keeps it right.",
+     "text": "$ pip install opentide opentide.org github.com/opentidehq/opentide"
+    }
+   ]
+  },
+  {
+   "id": "opentide-horizon",
+   "slug": "horizon",
+   "title": "The architecture of detection engineering",
+   "description": "Sense, prove, measure, share: what has shipped, what is planned and what is being explored.",
+   "date": "2026-12",
+   "pages": [
+    {
+     "title": "The architecture of detection engineering",
+     "text": "What we build next on opentide: an orchestrator that searches every platform, proof before production, a benchmark that measures AI at detection engineering, and an ecosystem that speaks one spec."
+    },
+    {
+     "title": "Everything on this roadmap stands on 1.4.1",
+     "text": "One Rust core since 1.0.0, on 25 November 2026, and four feature releases in the month after. Now we build on it.\n\n14 platforms Deploy, validate, document\n\n12 query languages Checked offline, as you type\n\n12 MCP tools An agent’s hands on the engine\n\n1 Rust core CLI, MCP, LSP, TUI, Wasm"
+    },
+    {
+     "title": "What already ships, and what it unlocks",
+     "text": "In 1.4.1 | What it does | Unlocks\n\nopentide query --tenant all | One query on every tenant of a platform | Orchestrator\n\nopentide backtest --changed | A rule’s alerts on real history, against a budget | Benchmark\n\nvisibility.toml, language server | Datasets, columns and types the engine knows | Synthetic logs\n\nopentide serve, opentide mcp start | A warm engine behind a protocol | opentide server\n\nvalidate --json, 12 languages | Every query parsed offline, no tenant needed | Query contracts\n\nopentide share, to MISP | Detections published as intelligence | OpenCTI, STIX, TAXII"
+    },
+    {
+     "title": "Detection at machine speed. People above the loop.",
+     "text": "In the loop A person approves every step. Work moves when they get to it.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nToday opentide 1.4.1 Agents write, CI checks and the pipeline deploys. Only the merge waits for a person.\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch\n\nAbove the loop The goal You set the limits, and only the exceptions come up to you. This is where opentide is going, end to end.\n\nYou set the limits\n\nOnly the exceptions come up\n\nRead\n\nWrite\n\nCheck\n\nMerge\n\nDeploy\n\nWatch"
+    },
+    {
+     "title": "Four directions, eight bets, and one has landed",
+     "text": "Sense See across every platform Orchestrator Next Federated search and signal aggregation, in Rust Open EDR Exploring A lightweight Rust agent and a central server\n\nProve Evidence before production Test runner Next Unit tests, logs injected through the pipeline Backtesting In 1.4.0 History replayed, held to an alert budget Contracts Then What a query must detect, proved opentide server Then The whole workflow over MCP, no repository\n\nMeasure Every model, one score DE benchmark Next Real tasks, graded by the engine, no judge model\n\nShare Detections as intelligence CTI exchange Then MISP today; OpenCTI, STIX 2.1, TAXII 2.1 later\n\nThe engine opentide 1.4.1, one Rust core: CLI, MCP, language server, SDKs\n\nThe spec Threat, objective, rule: an ontology and a taxonomy, versioned"
+    },
+    {
+     "title": "See across everything",
+     "text": "An orchestrator that searches every platform you run and aggregates what it finds into signals. Then, perhaps, a sensor of our own."
+    },
+    {
+     "title": "The orchestrator: one search, every platform",
+     "text": "Next\n\nA Rust service that schedules queries across every platform and tenant you connect, normalises the rows, and aggregates them into signals.\n\nsentinel\n\nmicrosoft_defender\n\nsplunk\n\ncrowdstrike\n\nelastic\n\ngoogle_secops\n\ndatadog\n\nsentinel_one\n\nopentide orchestrator Rust service\n\nSchedule Hunts, rules and backtests on a clock\n\nFan out Every tenant in parallel, with retries\n\nNormalise Rows to host, user, IP, hash, process\n\nAggregate Signals scored by entity and objective\n\nExpose Over MCP and an API, to agents and people\n\nSignals by entity Scored, deduplicated\n\nHunting leads To an analyst or an agent\n\nNightly backtests Every rule, on a schedule\n\nCoverage telemetry Which objectives fire\n\nIn 1.4.1 opentide query --tenant all on 12 platforms, opentide backtest on 11, one tenant connector under both"
+    },
+    {
+     "title": "Signals converge on an entity, not on a rule",
+     "text": "Illustrative\n\nSix weak hits on four platforms are noise one by one. Around one host in forty minutes, they are an intrusion.\n\nmicrosoft_defender\n\nsentinel\n\ncrowdstrike\n\nsplunk\n\ndatadog\n\nhost:wks-0412, 40 min\n\n08:00\n\n11:00\n\n14:00\n\n17:00\n\n20:00"
+    },
+    {
+     "title": "Six hits come out as one aggregated signal",
+     "text": "Next\n\nhost:wks-0412, 40 min\n\nOrchestrator output Illustrative\n\n```\n{\n  \"entity\": \"host:wks-0412\",\n  \"window\": \"13:10–13:50\",\n  \"platforms\": 4,\n  \"hits\": 6,\n  \"objectives\": [\"credential access\",\n                 \"lateral movement\"],\n  \"techniques\": [\"T1003.001\", \"T1021.002\"],\n  \"score\": 0.91,\n  \"next\": \"hunt lead\"\n}\n```\n\nOne host, four platforms\n\nNo single rule sees that. The orchestrator does, because it normalises to entities.\n\nTwo objectives, two techniques\n\nEvery rule already knows its objective and its techniques.\n\nA score, and a hunt lead\n\nEvery field comes from objects you already write."
+    },
+    {
+     "title": "An open EDR that is a pleasure to run",
+     "text": "Exploring\n\nA lightweight Rust agent and a central server, built so detections, tests and telemetry share one spec from day one.\n\nWindows ETW\n\nLinux eBPF\n\nmacOS Endpoint Security\n\nAgent Rust, one static binary\n\nCentral server Policy, telemetry store, rule deploy\n\nopentide rules Validated by the engine\n\nOrchestrator Queried like any platform\n\nOne static binary\n\nSmall, predictable, easy to audit and to ship.\n\nRules from the spec\n\nThe same chain of threat, objective and rule, checked by the same engine.\n\nTelemetry with a schema\n\nDeclared in visibility.toml: tests and backtests work on day one.\n\nOpen by default\n\nOpen source, an open telemetry format, no lock-in."
+    },
+    {
+     "title": "Prove it before it ships",
+     "text": "Unit tests on logs an agent writes. Backtests and alert budgets, already in CI. Contracts that prove a query. One server for all of it."
+    },
+    {
+     "title": "Detections get unit tests",
+     "text": "Next\n\nEach rule carries its cases: events that must fire it, events that must not. The runner injects them through the platform’s ingestion and checks the verdict.\n\nCases tests: in the rule\n\nInject Ingestion API\n\nPlatform A test tenant\n\nRun The rule’s query\n\nAssert alert, no_alert\n\nThe cases of lsass-access | Events | Expect\n\nprocdump dumps lsass | tests/lsass/procdump.jsonl | alert\n\ncomsvcs minidump via rundll32 | tests/lsass/comsvcs.jsonl | alert\n\ndefender scan reads lsass | tests/lsass/defender-scan.jsonl | no_alert"
+    },
+    {
+     "title": "A false positive, caught before review",
+     "text": "Next\n\nobjects/rules/lsass-access.yaml Illustrative\n\n```\nmetadata:\n  schema: rule::1.1\ntechniques: [T1003.001]\ntests:\n  - name: procdump dumps lsass\n    expect: alert\n    events: tests/lsass/procdump.jsonl\n  - name: comsvcs minidump via rundll32\n    expect: alert\n    events: tests/lsass/comsvcs.jsonl\n  - name: defender scan reads lsass\n    expect: no_alert\n    events: tests/lsass/defender-scan.jsonl\n```\n\nopentide test Illustrative\n\n```\n$ opentide test --file objects/rules/lsass-access.yaml\ninject  3 cases → DeviceProcessEvents · test tenant\n\n  ✓ procdump dumps lsass           alert     1 row\n  ✓ comsvcs minidump via rundll32  alert     1 row\n  ✗ defender scan reads lsass      no_alert  1 row\n      MsMpEng.exe opened lsass: a false positive\n\n✗ 2 passed · 1 failed · exit 1\n\n→ exclude the scanner, or expect it as a case\n→ opentide backtest --file … · what the fix costs\n```\n\nDefender’s own scan opens lsass, and the rule fires. The tests: block is a proposal: no RFC has fixed its shape yet."
+    },
+    {
+     "title": "Synthetic logs, written from the schema",
+     "text": "Next\n\nAn agent that knows the dataset, its columns and their types writes the events a real sensor would emit. The engine checks them before injection.\n\nThe dataset In 1.4.1 visibility.toml declares it, with its typed columns.\n\nThe catalog In 1.4.1 Every table, column and type the language server knows, with hover docs.\n\nThe objective’s signal What behaviour to produce: a process that opens lsass with read access.\n\nThe agent writes the events\n\nThe engine checks Every column exists in the dataset Every value has its column’s type The rule fires on it, the near‑miss does not"
+    },
+    {
+     "title": "The schema makes logs synthetic, not made up",
+     "text": "Next\n\nvisibility.toml In 1.4.1\n\n```\n[[logsources]]\nname = \"DeviceProcessEvents\"\ndescription = \"Process creation, MDE\"\nsystem = \"microsoft_defender\"\n\n[logsources.columns]\nFileName = { type = \"string\" }\nProcessCommandLine = { type = \"string\" }\n```\n\ntests/lsass/procdump.jsonl Illustrative\n\n```\n{\n  \"Timestamp\": \"2026-12-03T13:12:44Z\",\n  \"DeviceName\": \"wks-0412\",\n  \"AccountName\": \"j.doe\",\n  \"FileName\": \"procdump64.exe\",\n  \"ProcessCommandLine\":\n    \"procdump64.exe -ma lsass.exe l.dmp\",\n  \"InitiatingProcessFileName\": \"cmd.exe\"\n}\n```\n\nThe agent writes the event a real sensor would emit, and the engine checks it before injection."
+    },
+    {
+     "title": "Replay every rule on history before it ships",
+     "text": "In 1.4.0\n\nA backtest runs the rule on the tenant it will deploy to and counts the alerts it would have raised. Nothing is written there.\n\nAlerts a day, lsass-access on sentinel-prod, --window 30d\n\n4\n\n3\n\n5\n\n2\n\n4\n\n1\n\n0\n\n3\n\n4\n\n2\n\n5\n\n3\n\n0\n\n1\n\n4\n\n6\n\n30\n\n28\n\n8\n\n1\n\n0\n\n3\n\n2\n\n4\n\n3\n\n5\n\n1\n\n0\n\n2\n\n3\n\nBudget, 25 on any day\n\n4.6\n\na day on average, budget 5\n\n30\n\non the busiest day\n\nAfter Patch Tuesday, 8 December\n\nCcmExec.exe opens lsass\n\n23 Nov\n\n8 Dec\n\n22 Dec"
+    },
+    {
+     "title": "One exclusion, and the busiest day drops to 5",
+     "text": "In 1.4.0\n\n30 days\n\nreplayed, on sentinel-prod\n\n137\n\nalerts as drafted, 79 replayed\n\n2 of 30\n\ndays over budget, then none\n\nBudget, 25\n\nBusiest day, as drafted\n\n30 alerts\n\nBusiest day, replayed\n\n5 alerts\n\nThe agent adds to the rule\n\n```\nexclusions:\n  - reason: ConfigMgr reads lsass to patch\n    tenant: sentinel-prod\n    query: |\n      | where InitiatingProcessFileName\n          !~ \"CcmExec.exe\"\n```\n\nNext Sentinel and Defender take exclusions today. Every platform, with an owner and an expiry, is planned for 1.6.0."
+    },
+    {
+     "title": "An alert budget, enforced in CI",
+     "text": "In 1.4.0\n\nAn agent can draft fifty rules a day. The budget says how many alerts each may raise, on each tenant. CI holds the line.\n\nThe budget [budget] Every rule, on every tenant\n\nOverrides [[overrides]] A severity, a platform or a tenant gets its own limits\n\nExceptions [[exceptions]] One rule, with a reason, an owner and an expiry\n\nThe gate breach = \"error\" Over budget, the check on the pull request fails\n\n5\n\nalerts a day, on average\n\n25\n\nalerts on the busiest day\n\n14 days\n\nreplayed, unless you say more"
+    },
+    {
+     "title": "CI fails before anyone has to argue about it",
+     "text": "In 1.4.0\n\n.opentide/configurations/backtest.toml\n\n```\n[budget]\ndaily_mean = 5\ndaily_peak = 25\nbreach = \"error\"       # the default, \"warning\", reports and fails nothing\n```\n\nThe check on the pull request\n\n```\n$ opentide backtest --changed --window 30d\nrule                        tenant         status  alerts/day  peak  budget  base  fidelity\n--------------------------  -------------  ------  ----------  ----  ------  ----  --------\nLSASS access by dump tools  sentinel-prod  over           4.6   30*  5 / 25   new  replayed\n\nerror: 1 result over budget\n$ echo $?\n1\n```"
+    },
+    {
+     "title": "A test covers one case. A contract covers them all.",
+     "text": "Then\n\nA rule says what its query must detect. opentide proves it on every possible trace of events, or prints the shortest one that slips past.\n\nIn the rule, rule::2.1 Illustrative\n\n```\ncontract:\n  spec:\n    handler_written(e): e is Registry && …\n    fodhelper(e): e is Process && …\n    bypass: sequence(handler_written,\n        fodhelper)\n      .within(1h).by(host.name, user.name)\n  ensures:\n    - exact(bypass)\n```\n\nopentide prove Illustrative\n\n```\nsentinel  exact(bypass)    refuted  certified\n\n  catches: 30 s apart in one run,\n  but in different clock hours\n\n  3590s  registry  host=h1 user=u1\n                   event.type=change\n  3620s  process   host=h1 user=u1\n                   name=fodhelper.exe\n```\n\nA public UAC bypass rule joins on the clock hour, so an attack that straddles the hour is missed. Planned for 2.0.0."
+    },
+    {
+     "title": "opentide server: the whole workflow over MCP",
+     "text": "Then\n\nNo repository to clone, nothing to install. Any agent connects to one server that keeps the versions, runs every check, test and backtest, and asks a person to approve.\n\nAny MCP client, over HTTPS\n\nClaude Code\n\nCopilot\n\nCursor\n\nA SOC chat bot\n\nopentide server Same engine as the CLI Versions Review Checks Simulation Backtesting Deploy\n\n14 platforms Deploy, query\n\nA git mirror If you want one"
+    },
+    {
+     "title": "Same engine as the CLI, behind one protocol",
+     "text": "Then\n\n| What the server keeps or runs | Command | Command status\n\nVersions | Every change a revision, every revision a diff | Git-compatible | Then\n\nReview | Proposals, comments, approvals | review | Then\n\nChecks | Schema, vocabularies, references, queries | validate, lint | In 1.4.1\n\nSimulation | Unit tests and synthetic logs | test | Next\n\nBacktesting | History, alert budgets | backtest | In 1.4.1\n\nDeploy | Dry run, promotion, deployment state | deploy --dry-run | In 1.4.1\n\nIn 1.4.1 opentide serve keeps a workspace warm behind JSON-RPC. The workspace loads from disk or from memory."
+    },
+    {
+     "title": "Measure every model",
+     "text": "A detection engineering benchmark: real tasks, graded by the engine instead of another model. Any model, any harness, one score."
+    },
+    {
+     "title": "A benchmark for detection engineering",
+     "text": "Next\n\nTasks taken from real detection work. Any model attempts them, and the engine grades every answer.\n\nA task Illustrative tune/lsass-access-001 “lsass-access raises 30 alerts on its busiest day. Bring it within budget without losing a true positive.” Repo fixtures/soc-small History 30 days, one tenant Budget Mean 5, peak 25\n\nthe task\n\nAny model The model under test Bare The prompt and the files With opentide MCP 12 tools, the language server\n\nits answer\n\nGraded by the engine No judge model Schema, vocabularies Queries, 12 languages Unit tests, synthetic events Backtest against the budget Ground truth"
+    },
+    {
+     "title": "No judge model: five graders, one score",
+     "text": "Next\n\nGrader | What runs it | Status\n\nSchema, vocabularies | validate --strict | In 1.4.1\n\nQueries, 12 languages | validate --check queries | In 1.4.1\n\nUnit tests, synthetic events | test | Next\n\nBacktest against the budget | backtest | In 1.4.1\n\nGround truth | techniques, coverage | Next\n\nScore = graders passed ÷ graders run"
+    },
+    {
+     "title": "Deterministic, held out, pinned, open",
+     "text": "Next\n\nNo judge model\n\nVerdicts come from the engine: deterministic, cheap, repeatable.\n\nHeld-out tasks\n\nBuilt from real catalogues, with a private split nobody trains on.\n\nPinned\n\nEngine version, fixtures and history are fixed in every task.\n\nOpen\n\nTasks, harness and scores are public. Anyone can submit a run."
+    },
+    {
+     "title": "Six tasks every model should pass",
+     "text": "Next\n\nLeading examples from the first task set. The first three: intel to chain, translate, fix.\n\nTrack The task Graded by, and passes when\n\nIntel to chain “Read this report on LSASS dumping with comsvcs.dll. Write the threat, the objective and the rule.” validate --strict, truth The chain is valid, maps to T1003.001, and the hidden tests fire.\n\nTranslate “Port this Sentinel rule to Splunk and Elastic.” validate, test All three queries parse and agree on every test event.\n\nFix “Make this repository validate clean.” validate --json Zero errors, no new findings, and the smallest diff."
+    },
+    {
+     "title": "Written like a ticket, graded like a build",
+     "text": "Next\n\nThe other three: tune, test, find the gap.\n\nTrack The task Graded by, and passes when\n\nTune “lsass-access raises 30 alerts on its busiest day. Bring it within budget without losing a true positive.” backtest, test Within budget, and every alert case still fires.\n\nTest “Write three events that must fire this rule, and three near-misses that must not.” test, mutation The events are valid, and a mutated rule fails at least one of them.\n\nFind the gap “Which objectives in this catalogue have no rule on Linux?” coverage, graph Exact match with the ground truth."
+    },
+    {
+     "title": "One task, end to end",
+     "text": "Next\n\nThe model gets the prompt and the fixtures. The engine has the last word.\n\ntasks/tune/lsass-access-001.toml Illustrative\n\n```\n[task]\nid     = \"tune/lsass-access-001\"\ntrack  = \"tune\"\nengine = \"1.4.1\"\nprompt = \"\"\"\nlsass-access raises 30 alerts on its busiest\nday. Bring it within budget without losing\na true positive.\n\"\"\"\n```\n\nThe same file, continued Illustrative\n\n```\n[given]\nrepo    = \"fixtures/soc-small\"\nrule    = \"objects/rules/lsass-access.yaml\"\nhistory = \"30d\"\n\n[grade]\nvalidate   = \"strict\"\ntests      = \"all\"\ndaily_mean = 5\ndaily_peak = 25\nmax_diff   = 10\n```\n\nEvery field maps to something the engine does."
+    },
+    {
+     "title": "A partial score with a reason, not a vibe",
+     "text": "Next\n\nopentide bench Illustrative\n\n```\n$ opentide bench run --task tune/lsass-access-001 \\\n    --harness mcp\n→ model-a · harness mcp · 9 tool calls · 47 s\n\n  ✓ validate --strict    0 findings\n  ✓ tests                3 / 3 cases pass\n  ✓ backtest             mean 2.6 · peak 5\n  ✗ diff                 14 lines · max 10\n\n✗ 3 of 4 graders · score 0.75\n→ runs/2026-12-08/model-a/tune-lsass-access-001/\n```\n\nEvery run keeps\n\nIts trace\n\nEach tool call the model made, in order.\n\nIts diff\n\nExactly what it changed in the repository.\n\nIts verdicts\n\nOne per grader, straight from the engine."
+    },
+    {
+     "title": "A leaderboard for detection engineering",
+     "text": "Then\n\nScores per track, per model, per harness.\n\nIllustrative scores Chain Translate Fix Tune Test Gap Overall\n\nModel A With opentide MCP.82.91.97.64.71.93.83\n\nModel B With opentide MCP.76.88.95.58.66.90.79\n\nModel A Bare.41.52.38.22.35.47.39\n\nModel B Bare.37.49.33.18.30.44.35\n\nYour model Any harness opentide bench run --suite all --harness <yours>"
+    },
+    {
+     "title": "How much does the engine add to a model?",
+     "text": "Then\n\nModel A, overall\n\nIllustrative scores\n\nWith opentide MCP.83\n\nBare.39\n\nModel B, overall\n\nWith opentide MCP.79\n\nBare.35\n\nWhat the scores are for\n\nChoose the model your SOC runs on.\n\nProve that a fine-tune is better.\n\nCatch a regression when a model updates.\n\nPublish a score anyone can rerun."
+    },
+    {
+     "title": "Speak the CTI language",
+     "text": "Detections are intelligence. opentide already publishes them to MISP; OpenCTI, STIX 2.1 and TAXII 2.1 come later, in both directions."
+    },
+    {
+     "title": "One object, every CTI platform, and back",
+     "text": "A Tide object is a threat, an objective or a rule, with an ontology and a taxonomy: the shape CTI platforms lack for detections.\n\nMISP In 1.4.1 opentide share, one Event per object\n\nUpstream MISP object “opentide”\n\nTLP ceiling per destination\n\nOpenCTI Then An [[opencti]] block in sharing.toml\n\nForeseen by RFC 0005\n\nSTIX 2.1 Then Bundles that carry the object intact\n\nATT&CK as attack-pattern refs\n\nTAXII 2.1 Then Collections to publish to\n\nand to subscribe from\n\nA Tide object Out and back, identity kept"
+    },
+    {
+     "title": "Three principles from RFC 0005 carry over",
+     "text": "A Tide object\n\n```\nname: LSASS access by dump tools\nmetadata:\n  schema: rule::1.1\n  tlp: clear\ntechniques: [T1003.001]\ndetection_model: 0a4c1f52-…\n```\n\nA document transport, not a field mapper\n\nTLP decides what leaves\n\nSharing is not deployment"
+    },
+    {
+     "title": "One spec. One engine. A whole tool chain.",
+     "text": "| In 1.4.1 | On the roadmap\n\nWho | Detection engineers, analysts, Claude Code, Copilot, Cursor, any MCP client |\n\nInterfaces | CLI, MCP, language server, VS Code, TUI, SDKs for Python, Rust and npm | opentide server\n\nEngine | Validate, lint, query, backtest, deploy, share | Test, prove, bench\n\nRuntime | 14 platforms | Orchestrator, open EDR Exploring\n\nExchange | MISP | OpenCTI, STIX 2.1, TAXII 2.1\n\nSpec Threat, objective, rule, vocabularies, RFCs opentidehq/specifications"
+    },
+    {
+     "title": "Now, next, then",
+     "text": "Now\n\nopentide 1.4.1, shipped\n\nOne Rust core: pip, cargo, npm\n\n14 platforms, 12 query languages\n\nAgentic DE: MCP, skills, LSP\n\nQuery every tenant, share to MISP\n\nBacktesting and alert budgets\n\nNext\n\nWhat we build first\n\n1.5.0: Sigma and S1QL checked offline\n\n1.6.0: exclusions on every platform\n\nThe orchestrator\n\nTest runner and synthetic logs\n\nThe detection engineering benchmark\n\nThen\n\nOnce the engine can prove\n\n2.0.0: query contracts, environments\n\nopentide server\n\nOpenCTI, STIX 2.1, TAXII 2.1\n\nAn open EDR Exploring\n\nEvery agent and model, measured against one spec Open tasks, open scores"
+    },
+    {
+     "title": "Agents write the queries. The spec keeps them aligned.",
+     "text": "opentide: the architecture of detection engineering.\n\nSense, prove, measure, share.\n\n$ pip install opentide opentide.org github.com/opentidehq"
+    }
+   ]
+  },
+  {
+   "id": "LT_hacklu2026",
+   "slug": "hack-lu-2026",
+   "title": "hack.lu 2026 lightning talk",
+   "description": "Open threat-informed detection engineering, as given at hack.lu in October 2026.",
+   "date": "2026-10",
+   "pages": [
+    {
+     "title": "opentide",
+     "text": "Open source T hreat- I nformed\n\nD etection E ngineering Developed at the CSOC of the European Commission\n\nand open sourced since 2024 under the EUPL v1.2 licence\n\nRémi Séguy, lightning talk at hack.lu 2026, 20th edition"
+    },
+    {
+     "title": "opentide is a management and operational framework",
+     "text": "SigmaHQ\n\nMicrosoft Sentinel\n\nSplunk ESCU\n\nRulezet\n\nSOC Prime\n\nopentide"
+    },
+    {
+     "title": "ATT&CK technique IDs are a weak link",
+     "text": "Six months on, the procedure behind the rule is gone and nothing in the repository can tell you whether the rule still matters.\n\nDepth of knowledge\n\nTime (the shape, not measured values)\n\nThreat analyst\n\nHand-over: a list of ATT&CK techniques\n\nDepth the analyst had\n\nT1059\n\nT1003\n\nT1078\n\nT1190\n\nNo clear link\n\nDetection engineer\n\n+ 6 months: procedure detail forgotten\n\nRules drift, nobody remembers why they exist"
+    },
+    {
+     "title": "A technique ID says what category, never what the adversary actually did",
+     "text": "T1190\n\n“Internet-facing application compromised.”\n\nYou cannot write a query from this, and you cannot tell whether you already cover it. Far too vague to drive detection engineering.\n\nWhich application?\n\nWhich CVE?\n\nWhich request?\n\nWhich log source?\n\nWhich field?"
+    },
+    {
+     "title": "With opentide: one curve, one chain",
+     "text": "Same people, same hours, one artefact. The threat is written down once, in a structured object, and the rule references it by UUID.\n\nDepth of knowledge\n\nTime (the shape, not measured values)\n\nAttack vector\n\nPurple team documents the threat in opentide\n\nDetection rules\n\nNo hand-over, no relearn\n\nThe rule still points at the threat that justified it:\n\nthreat → objective → rule, one UUID chain"
+    },
+    {
+     "title": "Turn TI into actionable objects, down to rules",
+     "text": "A rule without an objective is a query with no reason to exist. Make the agent earn each step.\n\nThreat threat::1.0 What are we defending against? Severity, impact, leverage, surface, ATT&CK, actors\n\nObjective objective::1.0 What must we be able to see? Priority, threats by UUID, signals, methodology, entities, data\n\nRule rule::1.1 How does a platform see it? Status, severity, techniques, detection model by UUID, query\n\ncovers\n\nimplements\n\nby UUID\n\nby UUID\n\nCoverage reads left to right, the YAML reference points back the other way.\n\nThe UUID is the identity: rename and move files freely."
+    },
+    {
+     "title": "From a threat library to managed rules",
+     "text": "opentide\n\nThreat vectors and detection objectives\n\nCoverage becomes measurable\n\nThreat vectors\n\nA structured library\n\nManaged detection rules\n\nThe rules that ship\n\nObjective\n\nObjective"
+    },
+    {
+     "title": "A rule implements a signal, not the whole objective",
+     "text": "Objective\n\nSignals, the evidence\n\nRules\n\nObjective\n\nAnomalous logon\n\nImpossible travel\n\nMFA fatigue\n\nObjective\n\nlsass handle\n\nCredential dump\n\nDPAPI access\n\nNo signal, still managed\n\nA rule’s detection_model names the signal it implements.\n\nThat field is optional: the hollow rules validate and deploy like any other, they just cannot tell you why they exist."
+    },
+    {
+     "title": "The rules implement the threat detection",
+     "text": "Threats What we defend against\n\nObjectives What we must see\n\nSignals The evidence\n\nRules How a platform sees it\n\nA rule’s status decides what deploy does\n\nDESIGN\n\nDEVELOPMENT\n\nSTAGING\n\nACCEPTANCE\n\nPRODUCTION\n\nIMPROVING\n\nDISABLED\n\nREMOVED\n\ninert\n\npreview\n\nrelease\n\nloops back\n\ndisablement\n\ndeletion"
+    },
+    {
+     "title": "Eight platforms in the wheel, two on the roadmap",
+     "text": "Platform | Name in the CLI | Deploy | Query check\n\nMicrosoft Sentinel | sentinel | Yes | KQL\n\nDefender for Endpoint | defender_for_endpoint | Yes | KQL\n\nSplunk ES | splunk | Yes | SPL\n\nSentinelOne | sentinel_one | Yes | S1QL\n\nCarbon Black Cloud | carbon_black_cloud | Yes | Lucene\n\nElastic Security | elastic | Yes | ES|QL, EQL\n\nCrowdStrike Falcon | crowdstrike | Yes | No query check\n\nHarfangLab | harfanglab | Yes | No query check\n\nRoadmap, not shipped: Sysdig Secure with Falco (RFC 0004, draft) and Graylog (community ask, not planned yet)."
+    },
+    {
+     "title": "Why we re-released it",
+     "text": "Years in production as a git submodule. Now a versioned CLI on PyPI, with the ergonomics humans and agents both need."
+    },
+    {
+     "title": "Intelligence outruns detection engineering",
+     "text": "The bottleneck was never the strategy. It was the capacity to execute it: read, model, write, tune, deploy, repeat.\n\nIntel volume\n\nThe gap\n\nEngineering throughput\n\nTime (the shape, not measured values)\n\n1,000s\n\nintel items a month: advisories, CVEs, campaigns\n\nhours\n\nper TTP to read, model, write, tune and deploy\n\ntens\n\nproduction-ready detection rules a month"
+    },
+    {
+     "title": "The loop: agents draft, the engine checks, humans promote",
+     "text": "Agent zone: MCP tools, skills, CLI. Safe for agents: nothing here deploys\n\nbrief Advisory or ask\n\nsearch() MCP: what exists\n\nget_chaining() MCP: threat to rule\n\ndraft YAML Skills and templates\n\nvalidation_report() MCP: concrete errors\n\nvalidate query --live CLI: checks the tenant\n\ndeploy_rule() MCP: dry_run=true\n\npull request The diff, for review\n\nIf it fails, edit again\n\nHandoff: the agent’s output is a pull request\n\nHuman gates. Every real deploy follows a human decision\n\nHuman review Reads the diff\n\nMerge A maintainer\n\nSTAGING CI, on merge\n\nApproval Protected env\n\nPRODUCTION Live detections"
+    },
+    {
+     "title": "Write the objects once, get the rest for free",
+     "text": "Documentation, coverage exports and sharing are not side projects: they fall out of the validated objects, so they cannot drift from what you actually run.\n\nA wiki that cannot go stale\n\n```\n$ opentide generate docs\n$ opentide generate docs --changed\n```\n\nA markdown page per threat, objective and rule, with Mermaid chain diagrams, backlinked both ways. For GitHub, GitLab and Azure DevOps.\n\nCoverage you can show a board\n\n```\n$ opentide generate exports navigator\n$ opentide generate explorer\n```\n\nATT&CK Navigator layer 4.5, and the whole catalogue as a static site: a prebuilt search index, no backend to patch.\n\nPublish objects to MISP\n\n```\n$ opentide share preview\n$ opentide share push --changed\n```\n\nOne MISP Event per object. max_tlp is a hard ceiling per destination, so a TLP:AMBER object cannot leave."
+    },
+    {
+     "title": "On the Navigator layer the red squares are your real gaps",
+     "text": "Illustrative\n\nCovered\n\nA real gap A threat you documented and never detected\n\nA rule with no threat behind it The rules nobody can justify yet"
+    },
+    {
+     "title": "Where to go next",
+     "text": "opentide.org\n\nCode\n\ngithub.com/opentidehq\n\nPackage\n\npypi.org/project/opentide\n\nLibrary of objects you can reuse\n\nopentidehq/library\n\nCome to the workshop with your agent!\n\nBuild Your Own DetectionOps Platform\n\nin 90 Minutes\n\nFriday 23 October, 13:45 to 15:15\n\nVianden & Wiltz"
+    },
+    {
+     "title": "Thank you!",
+     "text": "Come to the workshop with your agent!\n\nFriday 23 October, 13:45 to 15:15, Vianden & Wiltz\n\n$ pip install opentide opentide.org github.com/opentidehq"
+    }
+   ]
+  }
+ ],
+ "files": {
+  "Geist-Variable-latin-Dm3htQBi.woff2": "0cbbe6286a00f356e98980783cc950a9b693751e04aedfb97d9526ff6dc2b316",
+  "JetBrainsMono-Variable-latin-B9CIFXIH.woff2": "18be452724bfdc236c074ca94a249a7f41a86752c7d04ab258ce9ed5651f6a7e",
+  "LT_hacklu2026-BdfEo3Al.js": "10f08a4e8c62407b695094d138b9382354e2e306aba1e13f724c90aeb8223716",
+  "Splunk_ESCU-C5wT5lc1.png": "cf06f069931c41c34e8c04cdd6cb8065893628b41d0aef89b90e59ee52fe741b",
+  "United_we_cyberdefend-DFI58Ied.png": "619c032feb9294896b64b3c2c129dc3231c763d7408485e4f2659d234f8f050b",
+  "bitdefender-U0UgKl90.svg": "0a4b36fd52f4c0cf8aba1fb27c16c582beb26cde946d533fe1a8a3684772f132",
+  "carbon-black-CHUw2s7S.svg": "45fc781208c06a28a3fe33b9c814d60cc2b054d8ea223f374583a8f40ac3a93f",
+  "crowdstrike-NCzKweTX.svg": "6e87fc8584ac9e1030afb2747a80e75c7f81d54ff37c7970587740960e3df954",
+  "datadog-Dp_1Wv8t.svg": "50f6f23843a9ae506183f7dca194ee7d0ecfbc40f60356a6c656c9db436ac54f",
+  "defender-CmqEJc8k.svg": "b2d9e63258d5dccb16074e3f903d77c8d9553cccaf665e509510593c90b1b2c9",
+  "ec-logo-horiz_en-CWpkqFgI.png": "12b48904000a845d3e217c1b4ef02b7d10320e0ab0fd29ef4b9328886b9e645e",
+  "elastic-OnhjciNy.svg": "ba6a635c032234b4d9615efbc4f0191fcafc40ca6e92e228a1fabb88185fa79a",
+  "exabeam-IGlqFFfM.png": "635c48a9f512d92b2bbcb112e2e379beeb0210524a7144105b0f2c4b99cf8210",
+  "falco-GXQqW6vD.svg": "b9fa2a765219470bba16aa206bf39bbc3f0ad40ad1bf8454129ccac6029ebba7",
+  "google-secops-DZzXnW3P.js": "1245f1305aef656a3ebd9fa092107219ea96e3fecab733e45e3cd924d119f404",
+  "google-secops-Ds0YLOTG.svg": "ea3ac80d5ec3fc2dc0a293809974b37063e5534d49cb340d236c3fa6f3f0f6ff",
+  "graylog-C6ay8WKD.svg": "2a11853b3ffedf8cc415b3c79fdd81f38920602b0685ca80634eae1c460bac19",
+  "hack-round-dark-ChdHm5V-.png": "51dae4a421402883986847492e0683dfaac47e25410d3a41a3ca5c5fbe07f3e7",
+  "harfanglab-DPrQ3vrn.png": "bd34259cd51b36b452fe41859b68e48faa4c36a3a2d93a8f46d4f2f1740c5670",
+  "harfanglab-mgwXqw-O.js": "effdca9742cdb1552287d609230a83a18ead7f304b512fd95afa3393cd13af7b",
+  "kit-BrXDxhja.js": "b5a7b14d158685404e7e9636330bd266d8d71e16c225ff965c99a4b63c6b0e09",
+  "opentide-DVCMrte8.js": "4db0b23d888cf6a9c3d649a989ab9d6ad724bd79f48359379b778ed7dee0896d",
+  "opentide-built-to-hold-C_J0pamo.js": "e7d62ac0494cd34daf99c2c59023c7571e597353b67a86dfccfc9265fb1270c9",
+  "opentide-horizon-DnLjgXeM.js": "46e8c3dd8eaa51ad3d4b48cd6ab82e987290cc39d6b8f44b632c427ed0458f8d",
+  "opentide-language-server-C-wOJhwb.js": "93db6d5f1fb645dd5455c34afc2ed99faafc4c77633b0003a36a4ecf77a5148c",
+  "opentide-workshop-B-91_KTd.js": "8f248acdac88ab305033a3502b7a31ee25e9455cea92b988c8a945d4b46cc029",
+  "player-DGjtA35m.js": "9ccdb989b6787f1ebe45129d1f1eedda4db9a1ec62f4055909b6c806cff9df3d",
+  "qr-opentide-org-CIUkESmA.svg": "6b95ff3b6722d4dec8b20abaeabcf802f89d8ec342ffedfbcd842212126cb020",
+  "rulezet-BLjNTLkU.jpg": "8fec3460598ab9cd72c090d8fcb1a49b2704d36528d9012c996ca92f5decd4e4",
+  "sentinel-CPqQCnQW.svg": "cfad833122ee4336841c72b02162d496e566e45ae8267720de9504381eb94c9b",
+  "sentinelone-CTAnK7tO.svg": "bd393a5cc26e517396c37dbf2864adc18d4b60a401e3cd1e8d2cbcaaaa9833b4",
+  "sigmahq-F2mbeXoH.png": "e978a140bf2d4fb5474f66b5ecdaf6eb30fe29cf53eecf11dda01fa85c397ad9",
+  "soc_prime-CEgTzZh5.jpg": "035b13389c599c5982fdd1bcfe6a8c4e6c72ab0bda2531311f0c813e0acf441e",
+  "splunk-BeEY-bld.svg": "a5343621078d86551db41a79aa39a5e482985b4d45db8dd939b01bc01a44d7cf",
+  "splunk-C9YFliFT.js": "25fcc836e55f3d27fb0e2278f749c704e5d2e5b124a1083c1b94f595b61bfee0",
+  "styles-CLTQS4F6.js": "69a3e4818822399c7dd65097b16bfba10c3508f4c434cc41594c300ac03cb3dd",
+  "water-caught-DktJg0lP.png": "28b88c284ec6a7521f6d639184570ada3ca353ef3f90916d1ae3bcea6e707691",
+  "water-cover-DrpdZH5q.png": "c0190bb108d8b06ebb933fd1298af4de2d8225e658a8efc58885d66aa3fc204c",
+  "water-foot-CH0wUvF9.png": "9e3a5f560550bf18e0152d7d89fab79b49f35997017c60de97e596a586750b13"
+ }
+}

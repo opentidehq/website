@@ -39,3 +39,6 @@ next-env.d.ts
 
 # opentide engine for the home page (scripts/fetch-engine.mjs)
 /public/engine/
+
+# our presentations (scripts/fetch-decks.mjs); their list, lib/generated/decks.json, is committed
+/public/decks/

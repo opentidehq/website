@@ -133,6 +133,11 @@ jobs:
         id: upstream
         run: node scripts/sync-upstream.mjs
 
+      # A deck changed in opentidehq/presentations: its list is a change to commit, and the deploy
+      # copies the files. A deck that cannot be taken never holds the docs back.
+      - name: Take the presentations' new decks
+        run: node scripts/fetch-decks.mjs || echo "::warning::The presentations stay as they are."
+
       - name: Commit documentation changes
         id: commit
         run: |

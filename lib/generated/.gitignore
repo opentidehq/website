@@ -7,3 +7,6 @@
 # Derived from vendor/opentide/crates by `pnpm sync:content` (scripts/lib/crates-derive.mjs) and
 # committed for the same reason.
 !opentide-crates.ts
+# Our presentations' list, from opentidehq/presentations (scripts/fetch-decks.mjs): committed so that a
+# new deck is a change the hourly sync commits and deploys. The files it lists are not.
+!decks.json

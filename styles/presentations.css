@@ -1,0 +1,421 @@
+.talks {
+  /* the list: covers drawn from the decks themselves */
+  .pr-index {
+    padding-top: clamp(40px, 5vw, 80px);
+    padding-bottom: clamp(80px, 10vw, 150px);
+  }
+  h1 {
+    font-size: clamp(42px, 6.2vw, 96px);
+    line-height: 0.98;
+    letter-spacing: -0.056em;
+    font-weight: 660;
+  }
+  .pr-say {
+    margin: clamp(14px, 1.6vw, 24px) 0 clamp(30px, 4.4vw, 66px);
+    font-size: clamp(18px, 1.6vw, 22px);
+    line-height: 1.5;
+    color: var(--mut);
+  }
+  .pr-index ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 420px), 1fr));
+    gap: clamp(36px, 4.4vw, 64px) clamp(20px, 3vw, 44px);
+  }
+  .pr-index li a {
+    display: block;
+    text-decoration: none;
+  }
+  .pr-pic {
+    display: block;
+    aspect-ratio: 16 / 9;
+    background: var(--blue);
+    border-radius: var(--r);
+    overflow: hidden;
+  }
+  .pr-index h2 {
+    margin: 20px 0 8px;
+    font-size: clamp(25px, 2.3vw, 34px);
+    line-height: 1.08;
+    letter-spacing: -0.045em;
+    font-weight: 620;
+  }
+  .pr-index a:hover h2 {
+    text-decoration: underline;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.12em;
+  }
+  .pr-index a:focus-visible {
+    outline: 3px solid var(--sun);
+    outline-offset: 8px;
+  }
+  .pr-meta {
+    display: flex;
+    gap: 18px;
+    margin-top: 12px;
+    font-size: 15.5px;
+    font-weight: 560;
+  }
+  .pr-meta span {
+    color: var(--mut);
+    font-weight: 450;
+  }
+
+  /* one deck: the viewer is as large as the window allows with its bar in sight */
+  .pr-one {
+    padding-top: 20px;
+    padding-bottom: clamp(80px, 10vw, 150px);
+  }
+  .pr-view {
+    width: min(100%, (100svh - var(--bar) - 138px) * 16 / 9);
+    min-width: min(100%, 480px);
+    margin-inline: auto;
+  }
+  .pr-stage {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    background: var(--blue);
+    border-radius: var(--r);
+    overflow: hidden;
+    scroll-margin-top: calc(var(--bar) + 20px);
+  }
+  .pr-stage[data-ready] {
+    background: #fff;
+  }
+  /* a white page needs an edge on a white site */
+  .pr-stage::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--line);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  .pr-deck {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    touch-action: pan-y pinch-zoom;
+  }
+  .pr-wait {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    align-content: center;
+    padding: 6%;
+    color: #fff;
+    font-size: clamp(22px, 4vw, 54px);
+    line-height: 1.05;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+    max-width: 16em;
+    pointer-events: none;
+  }
+  .pr-wait[role="alert"] {
+    display: block;
+    font-size: clamp(17px, 2vw, 24px);
+    line-height: 1.4;
+    letter-spacing: -0.015em;
+    pointer-events: auto;
+  }
+  .pr-bar {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .pr-seek {
+    grid-column: 1 / -1;
+    appearance: none;
+    width: 100%;
+    height: 28px;
+    margin: 0;
+    background: none;
+    cursor: pointer;
+    --fill: calc(8px + var(--at) * (100% - 16px));
+    --track: linear-gradient(to right, var(--acc) var(--fill), var(--line) var(--fill)) center / 100% 4px no-repeat;
+  }
+  .pr-seek::-webkit-slider-runnable-track {
+    height: 28px;
+    background: var(--track);
+  }
+  .pr-seek::-moz-range-track {
+    height: 28px;
+    background: var(--track);
+  }
+  .pr-seek::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    margin-top: 6px;
+    border-radius: var(--s);
+    background: var(--acc);
+  }
+  .pr-seek::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border: 0;
+    border-radius: var(--s);
+    background: var(--acc);
+  }
+  .pr-turn,
+  .pr-more {
+    display: flex;
+    gap: 4px;
+  }
+  .pr-turn .icon {
+    color: var(--ink);
+    background: var(--wash);
+  }
+  .pr-turn .icon:hover {
+    background: var(--line);
+  }
+  .pr-bar button:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .pr-at {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  .pr-at b {
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+  }
+  .pr-at b span {
+    font-weight: 450;
+    color: var(--mut);
+  }
+  .pr-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--mut);
+  }
+  .pr-steps {
+    display: flex;
+    flex: none;
+    gap: 4px;
+    align-self: center;
+  }
+  .pr-steps i {
+    width: 8px;
+    height: 8px;
+    border-radius: 2px;
+    background: var(--line);
+  }
+  .pr-steps i[data-on] {
+    background: var(--acc);
+  }
+  .pr-more button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 44px;
+    min-width: 44px;
+    justify-content: center;
+    padding: 0 12px;
+    border-radius: var(--k);
+    color: var(--mut);
+    font-size: 15px;
+    white-space: nowrap;
+  }
+  .pr-more button:hover:enabled {
+    color: var(--ink);
+    background: var(--wash);
+  }
+
+  /* the whole screen: the deck, and a bar that leaves when nothing moves */
+  .pr-view[data-full] {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    width: auto;
+    min-width: 0;
+    margin: 0;
+    background: #000;
+    --ink: #fff;
+    --acc: #fff;
+    --mut: rgba(255, 255, 255, 0.82);
+    --line: rgba(255, 255, 255, 0.3);
+    --wash: var(--lift);
+    color: #fff;
+  }
+  .pr-view[data-full] .pr-stage {
+    height: 100%;
+    aspect-ratio: auto;
+    border-radius: 0;
+    background: #000;
+  }
+  .pr-view[data-full] .pr-stage::after {
+    display: none;
+  }
+  .pr-view[data-full] .pr-bar {
+    position: absolute;
+    inset: auto 0 0;
+    padding: 6px max(20px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+    background: var(--blue);
+    transition: transform 0.3s var(--out);
+  }
+  /* what it answers would be said behind the deck */
+  .pr-view[data-full] .pr-copy {
+    display: none;
+  }
+  .pr-view[data-idle] .pr-bar:not(:has(:focus-visible)) {
+    transform: translateY(100%);
+  }
+  .pr-view[data-idle] .pr-deck {
+    cursor: none;
+  }
+
+  /* every page at once */
+  .pr-all {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0 var(--gut) 60px;
+    border: 0;
+    background: var(--blue);
+    color: #fff;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    --acc: #fff;
+  }
+  .pr-all-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 16px 0;
+    background: var(--blue);
+    font-size: 20px;
+    letter-spacing: -0.03em;
+  }
+  .pr-all ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr));
+    gap: 26px 20px;
+    padding-top: 6px;
+  }
+  .pr-all li button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.35;
+  }
+  .pr-all .pr-pic {
+    margin-bottom: 10px;
+    border-radius: var(--k);
+    background: var(--lift);
+    outline: 1px solid rgba(255, 255, 255, 0.3);
+  }
+  .pr-all button:hover .pr-pic {
+    outline: 3px solid #fff;
+  }
+  .pr-all button[aria-current] .pr-pic {
+    outline: 3px solid var(--sun);
+  }
+
+  /* what the deck is, and its pages as a list of links */
+  .pr-about {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 36px clamp(24px, 5vw, 80px);
+    margin-top: clamp(36px, 5vw, 72px);
+  }
+  .pr-about h1 {
+    font-size: clamp(32px, 3.8vw, 56px);
+    line-height: 1.02;
+  }
+  .pr-about header p:not(.pr-meta) {
+    margin-top: 16px;
+    font-size: clamp(17px, 1.35vw, 19.5px);
+    line-height: 1.5;
+  }
+  .pr-about .pr-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .pr-links a {
+    font-weight: 560;
+    text-decoration-color: var(--sun);
+    text-decoration-thickness: 2px;
+  }
+  .pr-about ol {
+    columns: 2;
+    column-gap: 32px;
+    counter-reset: page;
+    font-size: 15.5px;
+    line-height: 1.35;
+  }
+  .pr-about li {
+    counter-increment: page;
+    break-inside: avoid;
+  }
+  .pr-about li a {
+    display: grid;
+    grid-template-columns: 26px 1fr;
+    padding: 6px 0;
+    color: var(--mut);
+    text-decoration: none;
+  }
+  .pr-about li a::before {
+    content: counter(page);
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+  }
+  .pr-about li a:hover {
+    color: var(--ink);
+    text-decoration: underline;
+  }
+
+  @media (max-width: 1000px) {
+    .pr-more span {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
+  @media (max-width: 760px) {
+    .pr-about {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .pr-bar {
+      grid-template-columns: auto 1fr;
+    }
+    .pr-at {
+      grid-row: 3;
+      grid-column: 1 / -1;
+      padding-top: 10px;
+    }
+    .pr-more {
+      justify-content: flex-end;
+    }
+  }
+  /* a phone on its side: one row, and more of the deck */
+  @media (max-height: 480px) {
+    .pr-view[data-full] .pr-bar {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    .pr-view[data-full] .pr-at {
+      grid-area: auto;
+      padding: 0;
+    }
+  }
+  @media (max-width: 520px) {
+    .pr-about ol {
+      columns: 1;
+    }
+  }
+}
