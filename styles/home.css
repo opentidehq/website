@@ -927,6 +927,160 @@
       display: none;
     }
   }
+  /* the repositories: the logo stays, the names roll beside it on a drum */
+  .repos {
+    background: var(--sun);
+    color: var(--blue);
+    overflow: clip;
+    padding-bottom: clamp(56px, 6vw, 92px);
+  }
+  .repos ::selection {
+    background: var(--blue);
+    color: var(--sun);
+  }
+  .roller {
+    --turn: 25deg;
+    --row: 1.4em;
+    --drum: 5.7em;
+    /* the drum's radius: a step of --turn is one row high at the front */
+    --deep: calc(var(--row) / 2 / tan(var(--turn) / 2));
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 21rem);
+    align-items: center;
+    margin-top: clamp(4px, 1vw, 16px);
+    font-size: clamp(56px, 6vw, 88px);
+    line-height: 1;
+  }
+  /* the row at the front, which the names roll through */
+  .roller::before {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 0.79em) 0;
+    border-radius: var(--r);
+    background: #fff;
+  }
+  .ro-logo {
+    position: relative;
+    display: block;
+    width: auto;
+    height: 1.14em;
+    margin-left: 0.22em;
+  }
+  .roller ul {
+    position: relative;
+    height: var(--drum);
+    margin-left: 0.24em;
+    perspective: 11em;
+    perspective-origin: 20% 50%;
+    overflow: clip;
+    overflow-clip-margin: 0.1em;
+    cursor: grab;
+    touch-action: pinch-zoom;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .roller ul[data-held] {
+    cursor: grabbing;
+  }
+  .roller li {
+    --far: max(var(--d), -1 * var(--d));
+    position: absolute;
+    left: 0;
+    top: calc(50% - var(--row) / 2);
+    height: var(--row);
+    display: flex;
+    align-items: center;
+    font-weight: 560;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    opacity: calc(2.05 - var(--far) * 0.68);
+    transform: translateZ(calc(-1 * var(--deep))) rotateX(calc(var(--d) * var(--turn))) translateZ(var(--deep));
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+  }
+  .roller li a {
+    padding: 0.08em 0.12em 0.14em 0;
+    text-decoration: none;
+    -webkit-user-drag: none;
+  }
+  .roller li a:focus-visible {
+    outline-offset: 0;
+    border-radius: var(--k);
+  }
+  .ro-say {
+    position: relative;
+    display: grid;
+    padding-right: 28px;
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .ro-say a {
+    grid-area: 1/1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 24px;
+    align-items: center;
+    text-decoration: none;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.16s,
+      visibility 0.16s;
+  }
+  .ro-say a[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+      opacity 0.3s 0.12s,
+      visibility 0s;
+  }
+  .ro-say b {
+    display: flex;
+    flex-direction: column;
+    margin-top: 4px;
+    font: 500 14px/1.4 var(--mono);
+    letter-spacing: -0.02em;
+  }
+  .ro-say svg {
+    width: 22px;
+    height: 22px;
+    transition: transform 0.25s var(--out);
+  }
+  @media (hover: hover) {
+    .ro-say a:hover svg {
+      transform: translate(3px, -3px);
+    }
+    .ro-say a:hover b {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+  @media (max-width: 1120px) {
+    .roller {
+      grid-template-columns: auto minmax(0, 1fr);
+      font-size: clamp(27px, 8.1vw, 76px);
+    }
+    .roller::before {
+      inset: calc(var(--drum) / 2 - 0.79em) 0 auto;
+      height: 1.58em;
+    }
+    .ro-say {
+      grid-column: 1/-1;
+      padding: 4px 0 0;
+    }
+    .ro-say b {
+      flex-flow: row wrap;
+      gap: 0 20px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ro-say a,
+    .ro-say a[data-on] {
+      transition: none;
+    }
+  }
   /* language server */
   .ls {
     background: var(--sun);

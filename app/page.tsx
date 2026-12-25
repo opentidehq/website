@@ -7,6 +7,7 @@ import { Loop } from '@/components/home/loop';
 import { Outcomes } from '@/components/home/outcomes';
 import { Platforms } from '@/components/home/platforms';
 import { Query } from '@/components/home/query';
+import { Repositories } from '@/components/home/repositories';
 import { Session } from '@/components/home/session';
 import { Start } from '@/components/home/start';
 import { Users } from '@/components/home/users';
@@ -39,6 +40,7 @@ export default function HomePage() {
       <Outcomes />
       <Platforms />
       <Users />
+      <Repositories />
       <Start />
     </div>
   );

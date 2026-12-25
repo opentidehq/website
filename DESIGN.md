@@ -25,6 +25,8 @@ There is no utility framework.
   Threats are particles that happen to go in circles, not objects. They appear in the large
   animations only.
 - Motion explains something or answers the pointer. Nothing takes over the scroll.
+  The drum of repositories (`lib/motion/roller.js`) follows the wheel only once the pointer has moved on
+  it, and gives it back to the page after one turn.
 - A module in `lib/motion/` exports `mountX(root)`, which returns what stops it. It takes its
   listeners, observers, frames and timers from `scope()`, so nothing outlives the page.
 - Everything has a still state for `prefers-reduced-motion`, and stops off screen.
