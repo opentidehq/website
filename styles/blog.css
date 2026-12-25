@@ -363,6 +363,14 @@
     width: 100%;
     height: 100%;
   }
+  /* what the graphics card draws lies right behind the cover's own canvas (lib/motion/card.js) */
+  .bl-art {
+    position: relative;
+  }
+  .bl-art canvas.strokes {
+    position: absolute;
+    inset: 0;
+  }
   .bl-row .bl-art {
     overflow: hidden;
   }

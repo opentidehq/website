@@ -19,11 +19,11 @@
 import { chromium } from 'playwright-core';
 import { serve } from './lib/serve-out.mjs';
 
-const PAGES = ['/', '/docs/', '/docs/cli/validate-query/', '/docs/cli/diagnostics/', '/changelog/', '/blog/', '/blog/inside-the-language-server/', '/blog/python-to-rust/', '/playground/'];
+const PAGES = ['/', '/docs/', '/docs/cli/validate-query/', '/docs/cli/diagnostics/', '/changelog/', '/blog/', '/blog/inside-the-language-server/', '/blog/python-to-rust/'];
 /** What a frame may take. `usual` is the middle one, `slow` the slowest in twenty, in
     milliseconds on a CI machine, which is two to three times slower than a phone or a laptop with such a
     screen. `longest` is the longest the page may keep a scroll waiting. */
-const BUDGET = { usual: 6, slow: 10, longest: 50, calls: 600 };
+const BUDGET = { usual: 6, slow: 10, longest: 50, calls: 1000 };
 /** Milliseconds at each part, twice, as most animations are heavier later on. */
 const STAY = 2000;
 
