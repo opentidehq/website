@@ -143,7 +143,8 @@ export { between, clamp } from './strokes';
  * drawn again when that changes, or when it gets a new size, and not otherwise.
  * A picture that takes long can be made `away`, in a worker, so that the page scrolls freely meanwhile.
  * The worker gets `{ width, height, ratio, at }`, calls the same `draw` and answers with a bitmap. It has
- * one picture in hand at a time: the moments that pass meanwhile are skipped. Without it, `draw` is called here.
+ * one picture in hand at a time: the moments that pass meanwhile are skipped. A figure that stands still is
+ * drawn here, so that it never shows an older moment, and so is every figure where there is no worker.
  */
 export function useDrawing(
   canvas: RefObject<HTMLCanvasElement | null>,
@@ -152,10 +153,10 @@ export function useDrawing(
   from: (at: number, width: number, height: number) => unknown = (at) => at,
   away?: () => Worker,
 ) {
-  const latest = useRef({ draw, from, away, now: play.now });
+  const latest = useRef({ draw, from, away, now: play.now, playing: play.playing });
   const paint = useRef(() => {});
   useEffect(() => {
-    latest.current = { draw, from, away, now: play.now };
+    latest.current = { draw, from, away, now: play.now, playing: play.playing };
     paint.current();
   });
   const { listen } = play;
@@ -169,6 +170,8 @@ export function useDrawing(
     let drawn = '';
     let worker: Worker | undefined;
     let busy = false;
+    // whether the picture the worker has in hand is still wanted
+    let wanted = false;
     // Every picture starts from an empty canvas at the screen's own scale, whatever the last one left behind.
     const clean = (across: number, down: number) => {
       if (element.width !== across || element.height !== down) [element.width, element.height] = [across, down];
@@ -176,15 +179,17 @@ export function useDrawing(
       g.clearRect(0, 0, across, down);
     };
     paint.current = () => {
-      if (!width || busy) return;
+      const { playing } = latest.current;
+      if (!width || (busy && playing)) return;
       const ratio = Math.min(devicePixelRatio || 1, 2);
       const at = latest.current.now();
       const next = String([latest.current.from(at, width, height), ratio]);
-      if (next === drawn) return;
+      if (next === drawn && !wanted) return;
       drawn = next;
-      if (worker) {
+      wanted = !!worker && playing;
+      if (wanted) {
         busy = true;
-        worker.postMessage({ width, height, ratio, at });
+        worker!.postMessage({ width, height, ratio, at });
         return;
       }
       clean(Math.round(width * ratio), Math.round(height * ratio));
@@ -194,14 +199,16 @@ export function useDrawing(
       g.restore();
     };
     const free = () => {
-      busy = false;
+      busy = wanted = false;
       paint.current();
     };
     if (latest.current.away && typeof OffscreenCanvas === 'function' && new OffscreenCanvas(1, 1).getContext('2d')) {
       worker = latest.current.away();
       worker.onmessage = ({ data }: MessageEvent<ImageBitmap>) => {
-        clean(data.width, data.height);
-        g.drawImage(data, 0, 0);
+        if (wanted) {
+          clean(data.width, data.height);
+          g.drawImage(data, 0, 0);
+        }
         data.close();
         free();
       };
