@@ -41,7 +41,7 @@ References point back by UUID: a rule's `detection_model` names its objective, a
 
 The **taxonomy** is 36 versioned vocabularies: severity, impact, leverage, viability, surface, kill chain, signal entities, ATT&CK and more. A threat cannot say `severity: High` when the scale runs from `Localised incident` to `National cyber emergency`. `opentide validate --strict` stops it and names the file and line.
 
-The spec lives in [specifications](https://github.com/opentidehq/specifications) under CC-BY-4.0, and every significant change goes through an RFC. opentide implements it. Its JSON Schema is generated from the same Pydantic models as the code, so the two cannot drift.
+The spec lives in [specifications](https://github.com/opentidehq/specifications) under the EUPL-1.2, and every significant change goes through an RFC. opentide implements it. Its JSON Schema is generated from the same Pydantic models as the code, so the two cannot drift.
 
 That is also why coverage stops being a heatmap. "We cover 85% of ATT&CK" cannot say for which threat, with which signal, or on which platform. A graph of threats, objectives, signals and rules can, and a threat that no objective covers shows up as a gap.
 
