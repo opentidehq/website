@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import test from 'node:test';
-import { diagnosticFamilies, diagnosticHref, parseDiagnostics, plainMeaning } from './diagnostics.ts';
+import { diagnosticFamilies, diagnosticHref, fitsFilter, parseDiagnostics, parseLints, plainMeaning } from './diagnostics.ts';
 
 const PAGE = `---
 title: Diagnostic codes
@@ -66,12 +66,66 @@ test('diagnosticFamilies names a family by the words its codes share, and gather
 });
 
 test('diagnosticHref sends a code to its page and leaves every other link', () => {
-  const codes = new Set(['kql_syntax']);
+  const codes = new Map([
+    ['kql_syntax', '/docs/cli/diagnostics/kql_syntax/'],
+    ['kql_slow', '/docs/cli/lint-rules/kql_slow/'],
+  ]);
+  assert.equal(diagnosticHref('/docs/cli/diagnostics/#kql_slow', codes), '/docs/cli/lint-rules/kql_slow/');
+  assert.equal(diagnosticHref('/docs/cli/lint-rules/#kql_slow', codes), '/docs/cli/lint-rules/kql_slow/');
   assert.equal(diagnosticHref('/docs/cli/diagnostics/#kql_syntax', codes), '/docs/cli/diagnostics/kql_syntax/');
   assert.equal(diagnosticHref('#kql_syntax', codes), '/docs/cli/diagnostics/kql_syntax/');
   assert.equal(diagnosticHref('#how-to-fix', codes), '#how-to-fix');
   assert.equal(diagnosticHref('/docs/cli/lint/#kql_syntax', codes), '/docs/cli/lint/#kql_syntax');
   assert.equal(diagnosticHref('/docs/cli/diagnostics/', codes), '/docs/cli/diagnostics/');
+});
+
+const LINTS = `---
+title: Lint rules
+---
+
+A lint is a finding. | is a character.
+
+| Lint | Group | Level | Platforms | What it finds |
+|------|-------|-------|-----------|---------------|
+| [\`kql_slow\`](#kql_slow) | performance | warning | Microsoft Sentinel, Microsoft Defender | Slow \\| wide. |
+| [\`file_name\`](#file_name) | hygiene | info | All | A name. |
+
+## kql_slow
+
+Slow.
+
+Body.
+
+## file_name
+
+A name.
+
+Body.
+`;
+
+test('parseLints adds the group, the level and the platforms of the table', () => {
+  const { intro, lints } = parseLints(LINTS);
+  assert.equal(intro, 'A lint is a finding. | is a character.');
+  assert.deepEqual(
+    lints.map(({ code, group, level, platforms, meaning }) => [code, group, level, platforms, meaning]),
+    [
+      ['kql_slow', 'performance', 'warning', ['Microsoft Sentinel', 'Microsoft Defender'], 'Slow.'],
+      ['file_name', 'hygiene', 'info', [], 'A name.'],
+    ],
+  );
+  assert.throws(() => parseLints(LINTS.replace(/^\| \[`file_name.*\n/m, '')), /file_name has a section/);
+  assert.deepEqual(parseLints('').lints, []);
+});
+
+test('fitsFilter wants every choice made, and a lint for all platforms is one for each', () => {
+  const any = { group: '', level: '', platform: '' };
+  const slow = { group: 'performance', level: 'warning', platforms: ['Microsoft Sentinel'] };
+  assert.ok(fitsFilter(slow, any));
+  assert.ok(fitsFilter(slow, { group: 'performance', level: 'warning', platform: 'Microsoft Sentinel' }));
+  assert.ok(!fitsFilter(slow, { ...any, group: 'noise' }));
+  assert.ok(!fitsFilter(slow, { ...any, level: 'info' }));
+  assert.ok(!fitsFilter(slow, { ...any, platform: 'Splunk' }));
+  assert.ok(fitsFilter({ ...slow, platforms: [] }, { ...any, platform: 'Splunk' }));
 });
 
 test('plainMeaning drops the Markdown and keeps what a code span holds', () => {
@@ -87,4 +141,12 @@ test('the synced page has a section for each code of its table', { skip: !exists
   assert.ok(diagnostics.length > 0, 'no `## <code>` section: each code has a page of its own on the site, read from these');
   assert.deepEqual(diagnostics.map(({ code }) => code), table);
   assert.ok(diagnostics.every(({ meaning, body }) => meaning && body));
+});
+
+const syncedLints = new URL('../content/docs/cli/lint-rules.mdx', import.meta.url);
+
+test('the synced page of lints has a row and a section for each', { skip: !existsSync(syncedLints) }, () => {
+  const { lints } = parseLints(readFileSync(syncedLints, 'utf8'));
+  assert.ok(lints.length > 0);
+  assert.ok(lints.every(({ meaning, body }) => meaning && body));
 });

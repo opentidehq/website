@@ -63,7 +63,7 @@ function results(search: Search, query: string): Group[] {
     const area = page.trail[0] ?? 'Docs';
     const entries = groups.get(area) ?? [];
     groups.set(area, entries);
-    entries.push({ id: page.url, href: page.url, title: page.title, text: page.text, code: page.url.includes('/diagnostics/') });
+    entries.push({ id: page.url, href: page.url, title: page.title, text: page.text, code: /\/(?:diagnostics|lint-rules)\/./.test(page.url) });
     for (const section of page.sections.slice(0, 2))
       entries.push({ id: section.url, href: section.url, title: section.title, text: section.text });
   }

@@ -14,9 +14,17 @@ export type Diagnostic = {
 
 export type DiagnosticFamily = { name: string; diagnostics: Diagnostic[] };
 
-/** The codes' page in the synced docs. A code's own page is one level below it. */
-export const diagnosticsSlugs = ['cli', 'diagnostics'];
-export const diagnosticsRoute = `/docs/${diagnosticsSlugs.join('/')}`;
+/** What the lints' page says of a lint in its table. A lint for every platform has none here. */
+export type Lint = Diagnostic & { group: string; level: string; platforms: string[] };
+
+/**
+ * The pages that hold a section for each code. A code's own page is one level below: the lints of
+ * `docs/cli/lint-rules.md`, and in `docs/cli/diagnostics.md` every code that is no lint.
+ */
+export const referenceNames = ['diagnostics', 'lint-rules'] as const;
+export type ReferenceName = (typeof referenceNames)[number];
+export const referenceSlugs = (name: ReferenceName) => ['cli', name];
+export const referenceRoute = (name: ReferenceName) => `/docs/cli/${name}`;
 
 /** A family smaller than this shares the "Other codes" list. */
 const FAMILY_SIZE = 5;
@@ -81,14 +89,47 @@ function sharedName(names: string[][]): string {
   return first.slice(0, length).join('_');
 }
 
-/** The code of `/docs/cli/diagnostics/#<code>`, the address opentide prints. */
-export const diagnosticUrl = (code: string) => `${diagnosticsRoute}/${code}/`;
+/** The page of a code. opentide prints a lint's as it is, and an error code's as `/docs/cli/diagnostics/#<code>`. */
+export const codeUrl = (name: ReferenceName, code: string) => `${referenceRoute(name)}/${code}/`;
 
-/** `/docs/cli/diagnostics/#kql_syntax` and, on the codes' own page, `#kql_syntax`, as the code's page. */
-export function diagnosticHref(href: string, codes: ReadonlySet<string>): string {
-  const code = href.match(/^(?:\/docs\/cli\/diagnostics\/?)?#([a-z0-9_]+)$/)?.[1];
-  return code && codes.has(code) ? diagnosticUrl(code) : href;
+/** Each code and the address of its page. */
+export type CodeUrls = ReadonlyMap<string, string>;
+
+/**
+ * `/docs/cli/diagnostics/#kql_syntax` and, on the codes' own page, `#kql_syntax`, as the code's page.
+ * A lint was an error code before it had a page of its own, so either page's address finds both.
+ */
+export function diagnosticHref(href: string, urls: CodeUrls): string {
+  const code = href.match(/^(?:\/docs\/cli\/(?:diagnostics|lint-rules)\/?)?#([a-z0-9_]+)$/)?.[1];
+  return (code && urls.get(code)) || href;
 }
+
+/** The lints with the group, level and platforms of the page's table: `| [`code`](#code) | group | level | platforms | …`. */
+export function parseLints(source: string): { intro: string; lints: Lint[] } {
+  const { intro, diagnostics } = parseDiagnostics(source);
+  const rows = new Map(
+    [...source.matchAll(/^\| \[`([a-z0-9_]+)`\]\(#\1\) \| ([a-z]+) \| ([a-z]+) \| ([^|]+) \|/gm)].map(
+      ([, code, group, level, platforms]) => [code, { group, level, platforms: platforms === 'All' ? [] : platforms.split(', ') }],
+    ),
+  );
+  return {
+    intro,
+    lints: diagnostics.map((diagnostic) => {
+      const row = rows.get(diagnostic.code);
+      if (!row) throw new Error(`${diagnostic.code} has a section in lint-rules.md and no row in its table`);
+      return { ...diagnostic, ...row };
+    }),
+  };
+}
+
+/** Which lints a reader wants to see. An empty choice is any. */
+export type LintFilter = { group: string; level: string; platform: string };
+
+/** Whether a lint fits the filter. A lint for every platform is one for each. */
+export const fitsFilter = ({ group, level, platforms }: Pick<Lint, 'group' | 'level' | 'platforms'>, filter: LintFilter) =>
+  (!filter.group || group === filter.group) &&
+  (!filter.level || level === filter.level) &&
+  (!filter.platform || platforms.length === 0 || platforms.includes(filter.platform));
 
 /** A meaning as plain text, for a page's description and for search. */
 export const plainMeaning = (meaning: string) =>

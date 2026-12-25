@@ -79,13 +79,14 @@ const COMMANDS: Plan = [
     [
       ['index', 'All commands'],
       ['diagnostics', 'Error codes'],
+      ['lint-rules', 'Lint rules'],
       ['exit-codes', 'Exit codes'],
       ['json-output', 'JSON output'],
       ['global-options', 'Global options'],
     ],
   ],
   ['Write', ['new', 'generate', 'info', 'rules']],
-  ['Check', ['validate', ['validate-query', 'Query checks'], 'lint', 'query', 'backtest', 'exclusions', 'explain']],
+  ['Check', ['validate', ['validate-query', 'Query checks'], 'lint', ['lint-toml', 'Configure lints'], 'query', 'backtest', 'exclusions', 'explain']],
   [
     'Ship',
     ['deploy', ['deploy-results', 'Deploy results'], ['deploy-cleanup', 'Deploy cleanup'], ['deploy-state', 'Deploy records'], 'drift', 'share'],
@@ -162,7 +163,7 @@ export function docsNav(tree: Root): NavTab[] {
   ].filter(({ groups }) => groups.length > 0);
 }
 
-/** The tab a page is on. An error code's page is on the commands' tab. */
+/** The tab a page is on. A code's or a lint's page is on the commands' tab. */
 export function tabOf(nav: NavTab[], pathname: string): NavTab | undefined {
   const url = clean(pathname);
   return (

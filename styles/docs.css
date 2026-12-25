@@ -431,6 +431,34 @@
     outline: 2px solid var(--sun);
     outline-offset: 2px;
   }
+  .lint-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 14px 20px;
+    margin-top: 16px;
+  }
+  .lint-filters label {
+    display: grid;
+    gap: 6px;
+    color: var(--mut);
+    font-size: 15px;
+  }
+  .lint-filters select {
+    max-width: 100%;
+    height: 44px;
+    border: 1px solid var(--ink);
+    border-radius: var(--k);
+    padding: 0 12px;
+    background: var(--bg, transparent);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+  .lint-filters select:focus-visible {
+    outline: 2px solid var(--sun);
+    outline-offset: 2px;
+  }
   .codes {
     margin: 0;
     max-width: none;
@@ -458,6 +486,10 @@
     text-decoration-color: var(--sun);
     text-decoration-thickness: 2px;
     text-underline-offset: 0.25em;
+  }
+  .codes .facts {
+    grid-column: 1 / -1;
+    font-size: 14px;
   }
   .codes span {
     color: var(--mut);

@@ -1,6 +1,6 @@
 'use client';
 
-import { diagnosticHref, diagnosticUrl } from '@/lib/diagnostics';
+import { codeUrl, diagnosticHref } from '@/lib/diagnostics';
 import { SearchIcon } from '@/components/site/icons';
 import { createSearch } from '@/lib/search';
 import { useRouter } from 'next/navigation';
@@ -8,8 +8,16 @@ import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 
 type Entry = { code: string; text: string };
 
+const diagnosticUrl = (code: string) => codeUrl('diagnostics', code);
+
+type Props = {
+  families: { name: string; id: string; entries: Entry[] }[];
+  /** The codes that are lints: they have pages of their own, and their old addresses lead there. */
+  moved: string[];
+};
+
 /** Every diagnostic code by family, with a box that finds one from a pasted error. */
-export function DiagnosticIndex({ families }: { families: { name: string; id: string; entries: Entry[] }[] }) {
+export function DiagnosticIndex({ families, moved }: Props) {
   const router = useRouter();
   const entries = useMemo(() => families.flatMap((family) => family.entries), [families]);
   const [text, setText] = useState('');
@@ -33,17 +41,20 @@ export function DiagnosticIndex({ families }: { families: { name: string; id: st
 
   // `/docs/cli/diagnostics/#<code>` is the address opentide prints and people have bookmarked.
   useEffect(() => {
-    const codes = new Set(entries.map((entry) => entry.code));
+    const urls = new Map([
+      ...entries.map(({ code }) => [code, diagnosticUrl(code)] as const),
+      ...moved.map((code) => [code, codeUrl('lint-rules', code)] as const),
+    ]);
     const follow = () => {
       const { hash } = window.location;
-      const page = diagnosticHref(hash, codes);
+      const page = diagnosticHref(hash, urls);
       if (page !== hash) window.location.replace(page);
       else if (/^#[a-z0-9]+(_[a-z0-9]+)+$/.test(hash)) setText(hash.slice(1));
     };
     follow();
     window.addEventListener('hashchange', follow);
     return () => window.removeEventListener('hashchange', follow);
-  }, [entries]);
+  }, [entries, moved]);
 
   return (
     <div data-diagnostic-index>

@@ -8,7 +8,7 @@ import { SpecFacts, SpecLinks } from '@/components/specs/spec-facts';
 import { SpecMap } from '@/components/specs/spec-map';
 import { getGithubUrl } from '@/lib/docs-github-url';
 import { neighbours } from '@/lib/docs-nav';
-import { docMetadata, getDiagnostics, source } from '@/lib/source';
+import { docMetadata, getCodeUrls, source } from '@/lib/source';
 import { getSpecs, rfcGroups, rfcName, specsRoute } from '@/lib/specs';
 
 type Props = { params: Promise<{ slug?: string[] }> };
@@ -28,8 +28,7 @@ export default async function Page({ params }: Props) {
   const { slug = [] } = await params;
   const page = find(slug);
   const { groups, specs, rfcs } = await getSpecs();
-  const { diagnostics } = await getDiagnostics();
-  const components = pageComponents(page, new Set(diagnostics.map(({ code }) => code)));
+  const components = pageComponents(page, await getCodeUrls());
   const Body = page.data.body;
   const onRfcs = slug[0] === 'rfcs';
   const tabs = [
