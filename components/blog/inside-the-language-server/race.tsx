@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
 import { Controls } from '../figure';
-import { between, clamp, usePlay, useDrawing } from './play';
+import { clamp, usePlay, useDrawing } from './play';
 import { ease, mix, part } from './strokes';
 import styles from './post.module.css';
 
