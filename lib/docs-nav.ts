@@ -13,34 +13,85 @@ type Listed = readonly (string | readonly [slug: string, name: string])[];
 type Plan = readonly (readonly [title: string, pages: Listed])[];
 
 const START: Plan = [
-  ['Start', ['quickstart', 'installation', ['repository-setup', 'Set up a repository'], ['tutorial', 'Your first detection'], 'configuration']],
+  ['Try it', ['quickstart', ['tutorial', 'Your first detection'], 'installation', ['repository-setup', 'Set up a repository']]],
+  ['Understand', ['how-it-works', 'why-opentide', ['choosing-an-interface', 'CLI, SDK or MCP'], 'concepts/glossary']],
+  ['Look up', ['configuration', 'troubleshooting', 'migration/language-server']],
+];
+
+const GUIDES: Plan = [
   [
-    'Understand',
+    'Write',
     [
-      'why-opentide',
-      'how-it-works',
+      ['workflows/detection-as-code', 'Everyday workflow'],
       ['concepts/object-model', 'Threats, objectives, rules'],
-      'concepts/platforms',
-      ['choosing-an-interface', 'CLI, MCP or SDK'],
-      'concepts/glossary',
+      'concepts/reusing-signals',
+      'concepts/indirect-coverage',
+      'concepts/schema-revision',
+    ],
+  ],
+  ['Tune', ['concepts/exclusions', 'concepts/alert-budgets']],
+  [
+    'Ship',
+    [
+      'concepts/statuses-and-strategies',
+      ['workflows/ci-cd', 'CI/CD'],
+      ['workflows/ci-cd-deploys', 'Deploys in CI'],
+      ['workflows/ci-cd-nightly', 'Backtests and nightly checks'],
+      ['workflows/ci-cd-options', 'Pipeline options'],
+      'concepts/deployment-state',
+    ],
+  ],
+  ['Agents', [['workflows/agentic-setup', 'Set up your agent']]],
+];
+
+const PLATFORMS: Plan = [
+  ['Platforms', [['concepts/platforms', 'Compare platforms']]],
+  [
+    'SIEM',
+    [
+      ['platforms/sentinel', 'Microsoft Sentinel'],
+      ['platforms/splunk', 'Splunk'],
+      ['platforms/elastic', 'Elastic'],
+      ['platforms/google-secops', 'Google SecOps'],
+      ['platforms/datadog', 'Datadog'],
+      ['platforms/exabeam', 'Exabeam'],
+      ['platforms/graylog', 'Graylog'],
+    ],
+  ],
+  [
+    'Endpoint and cloud',
+    [
+      ['platforms/microsoft-defender', 'Microsoft Defender'],
+      ['platforms/crowdstrike', 'CrowdStrike'],
+      ['platforms/sentinel-one', 'SentinelOne'],
+      ['platforms/carbon-black-cloud', 'Carbon Black Cloud'],
+      ['platforms/harfanglab', 'HarfangLab'],
+      ['platforms/sysdig', 'Sysdig'],
+      ['platforms/bitdefender', 'Bitdefender'],
     ],
   ],
 ];
 
-const GUIDES: Plan = [
-  ['Write', ['concepts/schema-revision', 'concepts/indirect-coverage']],
-  ['Check', ['concepts/alert-budgets']],
-  ['Ship', ['workflows/detection-as-code', ['workflows/ci-cd', 'CI/CD'], 'concepts/statuses-and-strategies', 'concepts/deployment-state']],
-  ['Agents', [['workflows/agentic-setup', 'Set up your agent']]],
-  ['Fix', ['troubleshooting', 'migration/language-server']],
-];
-
+/** A command shows as it is typed. A page with a name of its own here shows by that name. */
 const COMMANDS: Plan = [
-  ['Look up', [['index', 'All commands'], ['diagnostics', 'Error codes'], 'exit-codes', 'json-output', 'global-options']],
-  ['Author', ['validate', 'query', 'lint', 'info', 'new', 'generate', 'rules']],
-  ['Ship', ['deploy', 'drift', 'backtest', 'share']],
+  [
+    'Look up',
+    [
+      ['index', 'All commands'],
+      ['diagnostics', 'Error codes'],
+      ['exit-codes', 'Exit codes'],
+      ['json-output', 'JSON output'],
+      ['global-options', 'Global options'],
+    ],
+  ],
+  ['Write', ['new', 'generate', 'info', 'rules']],
+  ['Check', ['validate', ['validate-query', 'Query checks'], 'lint', 'query', 'backtest', 'exclusions', 'explain']],
+  [
+    'Ship',
+    ['deploy', ['deploy-results', 'Deploy results'], ['deploy-cleanup', 'Deploy cleanup'], ['deploy-state', 'Deploy records'], 'drift', 'share'],
+  ],
   ['Workspace', ['setup', 'doctor', 'migrate', 'sync', 'tui']],
-  ['Agents', ['explain', 'commands', 'mcp', 'lsp', 'serve']],
+  ['Agents and editors', ['mcp', 'lsp', 'serve', 'commands']],
 ];
 
 /** The page a manual opens on is its tab, so the menu does not repeat it. */
@@ -85,7 +136,7 @@ export function docsNav(tree: Root): NavTab[] {
           const page = pages.get(slug === 'index' ? base : `${base}/${slug}`);
           if (!page) return [];
           taken.add(page.url);
-          return [{ ...page, name: name ?? page.name, ...(code && title !== 'Look up' && { name: slug, code: true }) }];
+          return [{ ...page, name: name ?? page.name, ...(code && !name && { name: slug, code: true }) }];
         }),
       }))
       .filter(({ items }) => items.length > 0);
@@ -96,6 +147,7 @@ export function docsNav(tree: Root): NavTab[] {
 
   const start = sort('/docs/usage', START);
   const guides = sort('/docs/usage', GUIDES);
+  const platforms = sort('/docs/usage', PLATFORMS);
   const commands = sort('/docs/cli', COMMANDS, true);
   const tab = (id: string, title: string, groups: NavGroup[]): NavTab => ({ id, title, groups, url: groups[0]?.items[0]?.url ?? '/docs' });
   const manual = (id: string, title: string) => tab(id, title, groupsOf(folderAt(tree, `/docs/${id}`)?.children ?? [], title));
@@ -103,6 +155,7 @@ export function docsNav(tree: Root): NavTab[] {
   return [
     tab('start', 'Start', start),
     tab('guides', 'Guides', [...guides, ...rest('/docs/usage')]),
+    tab('platforms', 'Platforms', platforms),
     tab('commands', 'Commands', [...commands, ...rest('/docs/cli')]),
     manual('mcp', 'MCP server'),
     manual('sdk', 'SDKs'),
@@ -117,6 +170,12 @@ export function tabOf(nav: NavTab[], pathname: string): NavTab | undefined {
     (url.startsWith('/docs/cli') ? nav.find(({ id }) => id === 'commands') : undefined)
   );
 }
+
+/** Where a page is: its tab and its group. */
+export const trailOf = (tab: NavTab | undefined, url: string): string[] => {
+  const group = tab?.groups.find(({ items }) => items.some((item) => item.url === clean(url)));
+  return tab && group ? [...new Set([tab.title, group.title])] : [];
+};
 
 /** The pages before and after one, in the order of its tab's menu. */
 export function neighbours(tab: NavTab | undefined, url: string): { previous?: NavItem; next?: NavItem } {

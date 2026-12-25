@@ -16,6 +16,8 @@ const ALLOWED_COMPONENTS = new Set([
   'Steps',
   'Tab',
   'Tabs',
+  'details',
+  'summary',
 ]);
 
 let processor;

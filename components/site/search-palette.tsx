@@ -36,14 +36,15 @@ const START: Group[] = [
         id: 'quickstart',
         href: '/docs/usage/quickstart/',
         title: words('Quickstart'),
-        text: words('From nothing to a checked repository in five minutes'),
+        text: words('One rule, checked on your machine, in five minutes'),
       },
       {
         id: 'tutorial',
         href: '/docs/usage/tutorial/',
-        title: words('Tutorial'),
+        title: words('Your first detection'),
         text: words('A threat, an objective and a rule, end to end'),
       },
+      { id: 'platforms', href: '/docs/usage/concepts/platforms/', title: words('Your platform'), text: words('Connect it, and write rules for it') },
       { id: 'commands', href: '/docs/cli/', title: words('Commands'), text: words('Every opentide command and its options') },
       { id: 'mcp', href: '/docs/mcp/installation/', title: words('Set up your agent'), text: words('The MCP server for a coding agent') },
       {

@@ -32,7 +32,7 @@ export default async function BlogPostPage(props: PageProps<'/blog/[slug]'>) {
           <Link className="bl-all" href="/blog/">
             All posts
           </Link>
-          <Contents toc={post.data.toc} label="In this post" />
+          <Contents toc={post.data.toc} label="In this post" flat />
         </div>
         <div className="doc bl-b">
           <p className="lead">{post.data.description}</p>
