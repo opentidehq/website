@@ -939,13 +939,10 @@
 
 /* ---- the public rules ---- */
 .sea {
-  height: 340px;
-  margin-top: 20px;
-}
-.sea canvas {
   display: block;
   width: 100%;
-  height: 100%;
+  height: 340px;
+  margin-top: 20px;
 }
 .panel .vendors {
   display: grid;
