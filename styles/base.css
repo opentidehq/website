@@ -660,10 +660,26 @@ body[data-machine] .bar {
 body:has([data-hero]):not([data-past]):not([data-machine]) .ways a:hover {
   background: rgba(255, 255, 255, 0.16);
 }
-@media (min-width: 1161px) and (max-width: 1260px) {
+@media (min-width: 1161px) and (max-width: 1310px) {
   .site-nav a {
     padding-inline: 9px;
   }
+  .seek {
+    width: auto;
+    flex: none;
+  }
+  .find {
+    flex: none;
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .find span,
+  .find kbd {
+    display: none;
+  }
+}
+@media (min-width: 1311px) and (max-width: 1400px) {
   .find kbd {
     display: none;
   }

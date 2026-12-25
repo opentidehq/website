@@ -13,6 +13,7 @@ Start with ${siteUrl}/agents.md: what to run, how to read the result, and where 
 Every page below is Markdown. Put \`.md\` at the end of any docs address to get it, such as ${siteUrl}/docs/cli/validate.md.
 All of them in one file: ${siteUrl}/llms-full.txt
 Every release and what breaks: ${siteUrl}/changelog.md
+Our talks and workshop, page by page: ${siteUrl}/presentations.md
 
 ${getDocsIndexText()}
 `);

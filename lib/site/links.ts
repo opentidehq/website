@@ -8,6 +8,7 @@ export const siteTabs: readonly SiteLink[] = [
   { label: 'Specifications', href: '/docs/specifications/' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Changelog', href: '/changelog/' },
+  { label: 'Presentations', href: '/presentations/' },
 ];
 
 export const library = {
@@ -43,6 +44,7 @@ export const footerColumns: readonly { title: string; links: readonly SiteLink[]
       { label: 'VS Code extension', href: '/#editors' },
       { label: 'Tutorial', href: '/docs/usage/tutorial/' },
       { label: 'Why opentide', href: '/docs/usage/why-opentide/' },
+      { label: 'Presentations', href: '/presentations/' },
     ],
   },
   {

@@ -116,6 +116,22 @@ jobs:
       - name: Draw the blog's figures on a phone's screen (Chrome and WebKit)
         run: CHANNEL=chrome pnpm verify:figures && BROWSER=webkit pnpm verify:figures
 
+      - name: Read the presentations to the last page (WebKit, Safari's engine)
+        timeout-minutes: 15
+        run: mkdir -p deck-pictures && pnpm verify:decks
+        env:
+          BROWSER: webkit
+          PICTURES: deck-pictures
+
+      - name: Keep pictures of the presentations, to look at
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: deck-pictures
+          path: deck-pictures
+          if-no-files-found: ignore
+          retention-days: 7
+
   upstream:
     # What the hourly "Sync docs and deploy" decides with: this change, with opentide's
     # `development` and the specifications' `main` at vendor/, through the same
