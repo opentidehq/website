@@ -29,6 +29,10 @@ function Sand({ stays, at }: { stays: number; at: number }) {
     const size = cell * 0.62;
     const floor = height;
     const kept = Math.max(1, Math.round(stays * COLUMNS * ROWS));
+    // One shape for each colour, drawn once: a call for each grain is slow in Safari.
+    const lay = new Path2D();
+    const falls = new Path2D();
+    const lies = new Path2D();
     // Every grain runs out through the floor, from the bottom up. The last ones land on it and stay.
     for (let i = 0; i < COLUMNS * ROWS; i++) {
       const row = Math.floor(i / COLUMNS);
@@ -36,8 +40,7 @@ function Sand({ stays, at }: { stays: number; at: number }) {
       const last = COLUMNS * ROWS - 1 - i;
       const keeps = last < kept;
       // Where it lay stays visible, so the time it took before can still be compared.
-      g.fillStyle = 'rgba(174,188,255,.15)';
-      g.fillRect(column * cell, floor - (row + 1) * cell, size, size);
+      lay.rect(column * cell, floor - (row + 1) * cell, size, size);
       const start = 0.05 + (row / ROWS) * 0.75 + part(i, 1) * 0.12;
       const fallen = Math.max(0, at - start);
       let x = column * cell;
@@ -52,9 +55,14 @@ function Sand({ stays, at }: { stays: number; at: number }) {
         x += (part(i, 2) - 0.5) * 40 * fallen;
         if (y > floor + cell) continue;
       }
-      g.fillStyle = keeps ? SUN : SKY;
-      g.fillRect(x, y, size, size);
+      (keeps ? lies : falls).rect(x, y, size, size);
     }
+    g.fillStyle = 'rgba(174,188,255,.15)';
+    g.fill(lay);
+    g.fillStyle = SKY;
+    g.fill(falls);
+    g.fillStyle = SUN;
+    g.fill(lies);
     g.fillStyle = 'rgba(255,255,255,.35)';
     g.fillRect(0, floor - 1, COLUMNS * cell, 1);
   });

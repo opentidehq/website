@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef } from 'react';
+import { mountStrokes } from '@/lib/motion/strokes';
 import { SKY, SUN, useStage } from './stage';
 import styles from './python-to-rust.module.css';
 
@@ -15,6 +16,9 @@ export function Cover() {
   useStage(canvas, (g) => {
     const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const host = canvas.current!;
+    const gone = new AbortController();
+    // two sets of long lines, a few thousand strokes in all: the graphics card draws them
+    const field = mountStrokes(host, styles.strokes, gone.signal, () => draw());
     let W = 0;
     let H = 0;
     let time = 4;
@@ -42,6 +46,7 @@ export function Cover() {
       Math.sin(px * 0.0031 - line * 0.09 - time * 0.27) * 11;
 
     function draw() {
+      if (!W) return;
       g.clearRect(0, 0, W, H);
       const gap = Math.max(9, Math.min(13, H / 28));
       const step = 7;
@@ -62,40 +67,38 @@ export function Cover() {
         );
       };
 
-      g.lineWidth = 1.15;
-      g.strokeStyle = SKY;
-      g.globalAlpha = 0.72;
-      g.beginPath();
-      for (let line = -4; line < lines; line++) {
-        for (let px = -step; px <= W + step; px += step) {
-          const py = line * gap + swell(px, line);
-          if (px < 0) g.moveTo(px, py);
-          else g.lineTo(px, py);
-        }
-      }
-      g.stroke();
-
-      g.globalAlpha = 1;
-      g.strokeStyle = '#ffffff';
-      const points: number[] = [];
-      g.beginPath();
+      const first: number[] = [];
       for (let line = -4; line < lines; line++) {
         let before = 0;
+        for (let px = -step; px <= W + step; px += step) {
+          const py = line * gap + swell(px, line);
+          if (px >= 0) first.push(px - step, before, px, py);
+          before = py;
+        }
+      }
+      field.begin();
+      field.group(first, SKY, 0.72, 1.15);
+
+      const second: number[] = [];
+      const points: number[] = [];
+      for (let line = -4; line < lines; line++) {
+        let before = 0;
+        let last = 0;
         for (let px = -step; px <= W + step; px += step) {
           const base = line * gap + swell(px, line);
           const off = apart(px, base);
           const py = base + off * gap;
-          if (px < 0) g.moveTo(px, py);
-          else {
-            g.lineTo(px, py);
+          if (px >= 0) {
+            second.push(px - step, last, px, py);
             const from = Math.floor(before);
             const to = Math.floor(off);
             if (from !== to && Math.max(Math.abs(before), Math.abs(off)) > 0.6) points.push(px - step / 2, py);
           }
           before = off;
+          last = py;
         }
       }
-      g.stroke();
+      field.group(second, '#ffffff', 1, 1.15);
 
       g.fillStyle = SUN;
       g.beginPath();
@@ -110,6 +113,7 @@ export function Cover() {
       resize(width, height) {
         W = width;
         H = height;
+        field.size(W, H, Math.min(devicePixelRatio || 1, 2));
       },
       frame(seconds) {
         if (!calm) {
@@ -126,6 +130,7 @@ export function Cover() {
         return calm;
       },
       stop() {
+        gone.abort();
         host.removeEventListener('pointermove', move);
         host.removeEventListener('pointerleave', leave);
       },

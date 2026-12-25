@@ -110,6 +110,11 @@ jobs:
         env:
           CHANNEL: chrome
 
+      - name: Check that every page keeps up with a 120 Hz screen
+        run: pnpm verify:frames
+        env:
+          CHANNEL: chrome
+
       - name: Run it in WebKit, the engine of every browser on an iPhone
         run: pnpm exec playwright-core install --with-deps webkit && BROWSER=webkit pnpm verify:motion
 
