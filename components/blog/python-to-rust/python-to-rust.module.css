@@ -1,8 +1,15 @@
 /* The figures of the post on moving opentide from Python to Rust. Blue panels for data, black for code. */
 .cover {
   display: block;
+  position: relative;
   width: 100%;
   height: 100%;
+}
+
+/* the lines, right behind the points */
+.strokes {
+  position: absolute;
+  inset: 0;
   background: #001489;
 }
 

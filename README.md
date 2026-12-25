@@ -76,6 +76,7 @@ Environment overrides (first match wins):
 | `pnpm test` | Unit tests for sync, freshness, and GitHub source URLs |
 | `pnpm verify:home` | Run the files and the platform blocks the home page shows through `opentide validate --strict` and a dry-run deploy (needs `pip install opentide`) |
 | `pnpm verify:motion` | Run the animations of the built home page in a browser, as a phone does: a thumb scrolling past, the graphics card taken away, reduced motion (`BROWSER=webkit` for the iPhone's engine) |
+| `pnpm verify:frames` | Find the parts of the built pages that a 120 Hz screen would drop frames on, standing still and scrolling (`--all` prints every part, a path measures one page) |
 | `pnpm build` | Snapshot PyPI + sync docs + static export to `out/`, then `pnpm build:markdown` |
 | `pnpm build:markdown` | Put each page's Markdown at the page's address with `.md` (`/docs/cli/validate.md`), from the export in `out/` |
 | `pnpm verify:docs` | Check the exported pages in `out/`: components rendered, a page for each diagnostic code, and the size of what search loads |
