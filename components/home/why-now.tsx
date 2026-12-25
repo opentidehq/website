@@ -17,17 +17,17 @@ export function WhyNow() {
           <div className="rush-c">
             <canvas
               role="img"
-              aria-label="A red tide, the attackers, comes in from the left and rises faster and faster against a yellow wall. Every block of the wall is a rule. Written by hand, the rules come one at a time, the tide outgrows the wall and pours over it. Then agents write the rules, the wall rises faster than the tide, and nothing gets over it any more."
+              aria-label="One river of two currents: attacks in red above, detection engineering in blue below. Both start at human speed, as slow points. The attacks accelerate to machine speed: the points stretch into long streaks and the current opens wide. Then detection engineering accelerates in the same way beside it. Some of the red streaks turn yellow, the attacks a rule has detected, and flow on."
             ></canvas>
           </div>
           <div className="rush-b" role="group" aria-label="Play a part of the animation">
             <button type="button" data-rush-m aria-pressed="true">
-              <b>Attackers speed up</b>
-              <span>The tide comes in faster every time. Rules written by hand cannot rise with it, so it gets over.</span>
+              <b>Attacks accelerate</b>
+              <span>Attackers automate, and what they did by hand now runs at machine speed.</span>
             </button>
             <button type="button" data-rush-m aria-pressed="false">
-              <b>Detection answers</b>
-              <span>Agents write rules at that pace, and opentide checks each one as fast as they write it.</span>
+              <b>Detection engineering accelerates</b>
+              <span>Agents write the rules and opentide checks them, at machine speed too. The attacks a rule detects turn yellow.</span>
             </button>
           </div>
         </div>

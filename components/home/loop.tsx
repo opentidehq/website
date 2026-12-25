@@ -24,7 +24,7 @@ export function Loop() {
         <div className="loop-g">
           <canvas
             role="img"
-            aria-label="A current of detection changes runs round a loop of six steps: read, write, check, merge, deploy and watch. In the loop, a person stands between every two steps, changes pile up behind each of them, and few rules get to run. In opentide today, agents, CI and the pipeline do the steps, and changes wait for a person only before the merge. Above the loop, the person has left the current and sets the limits from above it. The current runs fast, and only the few exceptions come up to them."
+            aria-label="A current of detection changes runs round a loop of six steps: read, write, check, merge, deploy and watch. In the loop, a person stands between every two steps, changes pile up behind each of them, and few rules get to run. In opentide today, agents, CI and the pipeline do the steps, and changes wait for a person only before the merge. Above the loop, the person has left the current and sets the limits from above it. The current runs fast between two banks, which are those limits. Now and then the water rises over the bank and brings one exception up to the person, who answers it, and it flows on."
           ></canvas>
           <div className="rush-b loop-b" role="group" aria-label="Where people stand">
             {WAYS.map(([name, text], at) => (
