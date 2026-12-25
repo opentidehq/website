@@ -1,6 +1,11 @@
+export { Beneath } from './beneath';
+export { Cores } from './cores';
 export { Corpus } from './corpus';
-export { Keystroke } from './keystroke';
 export { FiveMistakes } from './mistakes';
+export { Fixes } from './fixes';
+export { Flat } from './flat';
+export { Keystroke } from './keystroke';
+export { Loop } from './loop';
 export { Meaning } from './meaning';
 export { Peel } from './peel';
 export { Race } from './race';
