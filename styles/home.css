@@ -2013,6 +2013,10 @@
     position: relative;
     padding: 16px 0 74px;
   }
+  /* room for the ring of a catch in the last column */
+  .matrix .ink {
+    width: calc(100% + 12px);
+  }
   .cells {
     display: grid;
     grid-template-columns: repeat(15, minmax(0, 1fr));
