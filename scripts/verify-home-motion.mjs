@@ -3,7 +3,7 @@
  * Runs "Start from the threat" and the end of "One query, taken apart" on the built home page
  * (`out/`) the way a phone does. An animation that stops throws nothing, so only a browser can
  * tell. It checks that the query is lowered into the MIR with its layers and the page's height
- * unchanged, and that the story:
+ * unchanged, that the two animations before them play to their last part, and that the story:
  *
  *   - goes on by itself after a thumb lands on a threat to scroll the page,
  *   - comes back after the phone took the graphics card away (the reader opened another app),
@@ -145,6 +145,15 @@ const checks = {
     await page.waitForFunction(still, null, { timeout: 10000 });
     await page.evaluate(() => document.querySelectorAll('#model [data-stops] button')[4].click());
     await page.waitForFunction(`(${still})()?.endsWith('-4.webp')`, null, { timeout: 10000 });
+  },
+
+  async 'the attackers and the loop play to their last part'(page) {
+    for (const part of ['#why-now', '#machine-speed']) {
+      await page.evaluate((id) => document.querySelector(`${id} canvas`).scrollIntoView({ block: 'center', behavior: 'instant' }), part);
+      await page.waitForFunction((id) => document.querySelector(`${id} .rush-b button:last-child`).getAttribute('aria-pressed') === 'true', part, {
+        timeout: 60000,
+      });
+    }
   },
 
   async 'a thumb that scrolls past does not stop the story'(page) {
