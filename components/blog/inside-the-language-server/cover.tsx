@@ -22,6 +22,9 @@ export function Cover() {
     let H = 0;
     let step = 26;
     let time = calm ? PASS * 0.8 : PASS * 0.35;
+    // Late in each pass every word is typed and checked, and nothing moves until they fade.
+    let written = 0;
+    let held = false;
 
     return {
       resize(width, height) {
@@ -47,9 +50,14 @@ export function Cover() {
             }
           }
         }
+        written = Math.max(0, ...words.map(({ at }) => at)) * PASS + 0.85;
+        held = false;
       },
       frame(seconds) {
         if (!calm) time = (time + seconds) % (PASS * 1.25);
+        const still = time > written && time < PASS * 1.25 - 1.2;
+        if (still && held) return;
+        held = still;
         const now = time / PASS;
         const thick = step * 0.34;
         const fade = Math.max(0, Math.min(1, (PASS * 1.25 - time) / 1.2));

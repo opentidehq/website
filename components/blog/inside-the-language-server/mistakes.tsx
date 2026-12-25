@@ -48,7 +48,7 @@ const ENDS = [2.4, 4, 6.8, 8.4, 11];
 /** One real rule. Its mistakes appear in the query first, then in the rule around it. */
 export function FiveMistakes() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
+  const play = usePlay(root, ENDS, (at) => RULE.map(({ finding }) => !!finding && at >= finding.at));
   const found = RULE.filter(({ finding }) => finding && play.at >= finding.at).length;
   return (
     <div className={styles.code} ref={root}>

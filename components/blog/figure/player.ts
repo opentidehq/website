@@ -106,7 +106,8 @@ const TICK = 40;
  */
 export function useStepClock({ step, visit, moves, calm }: Player, at: number, until: number): number {
   const [clock, setClock] = useState({ visit, ms: 0 });
-  const running = moves && !calm && step === at;
+  // Once it has reached `until` there is nothing left to count.
+  const running = moves && !calm && step === at && !(clock.visit === visit && clock.ms >= until);
   useEffect(() => {
     if (!running) return;
     const timer = setInterval(

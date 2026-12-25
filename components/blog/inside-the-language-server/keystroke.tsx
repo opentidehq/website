@@ -26,11 +26,18 @@ const ENDS = [...STAGES.map(({ to }) => (to / END) * LENGTH), LENGTH + 2.6];
 export function Keystroke() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const ms = clamp(play.at / LENGTH) * END;
-  const rest = between(play.at, LENGTH + 0.3, LENGTH + 2.2);
+  const clock = (at: number) => clamp(at / LENGTH) * END;
+  const after = (at: number) => between(at, LENGTH + 0.3, LENGTH + 2.2);
+  const play = usePlay(root, ENDS, (at) => {
+    const ms = clock(at);
+    return [ms.toFixed(2), STAGES.map(({ from, to }) => [ms > from, (clamp(ms, from, to) - from).toFixed(2)]), after(at) > 0];
+  });
+  const ms = clock(play.at);
+  const rest = after(play.at);
 
-  useDrawing(canvas, (g, width, height) => {
+  const drawnFrom = (at: number) => [clock(at), after(at), at >= ENDS[ENDS.length - 1]] as const;
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const [ms, rest, done] = drawnFrom(at);
     const radius = Math.min(width, height) / 2 - 4;
     const long = radius * 0.2;
     g.translate(width / 2, height / 2);
@@ -41,7 +48,7 @@ export function Keystroke() {
       const lit = time <= ms;
       const free = !stage && (i - END * 20) / (MARKS - END * 20) < rest;
       // The mark that was reached last stands out, and settles.
-      const fresh = lit ? clamp(1 - (ms - time) / 0.22) * (play.done ? 0 : 1) : 0;
+      const fresh = lit ? clamp(1 - (ms - time) / 0.22) * (done ? 0 : 1) : 0;
       const angle = (i / MARKS) * 2 * Math.PI - Math.PI / 2;
       const inner = radius - long * (lit ? 1 : free ? 0.62 : 0.4) - fresh * long * 0.7;
       g.strokeStyle = lit ? stage!.colour : SKY;
@@ -51,7 +58,7 @@ export function Keystroke() {
       g.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
       g.stroke();
     }
-  });
+  }, drawnFrom);
 
   return (
     <div className={styles.panel} ref={root}>

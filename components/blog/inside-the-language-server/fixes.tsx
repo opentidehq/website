@@ -101,7 +101,7 @@ const ENDS = KINDS.map((_, i) => (i + 1) * EACH);
 /** Each kind of mistake: the code as it was written, why it is wrong, and the code that does what was meant. */
 export function Fixes() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
+  const play = usePlay(root, ENDS, (at) => KINDS.map((_, i) => [at > i * EACH + 0.2, at > i * EACH + FIX]));
   const { at } = play;
   return (
     <div className={styles.code} ref={root}>

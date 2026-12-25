@@ -59,15 +59,25 @@ function way(at: number) {
 export function Loop() {
   const root = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
+  const state = (at: number) => {
+    const again = at >= REWROTE;
+    return {
+      second: at >= SAID + 1.8,
+      again,
+      told: again ? 0 : Math.floor(between(at, CHECKED, SAID) * FINDINGS.length + 0.01),
+      passed: at >= AGAIN,
+    };
+  };
+  /** Which lines of the draft are written, and how much of the command is typed. */
+  const written = (at: number) => (state(at).second ? SECOND.map((_, i) => at >= SAID + 1.8 + i * 0.22) : FIRST.map((_, i) => at >= 0.3 + i * 0.32));
+  const command = (at: number) => (at < WROTE ? '' : COMMAND.slice(0, typed(COMMAND, (at - (state(at).again ? REWROTE : WROTE)) * 1000)));
+  const play = usePlay(root, ENDS, (at) => [Object.values(state(at)), written(at), command(at), at >= SAID, at > AGAIN + 1.2]);
   const { at } = play;
-  const second = at >= SAID + 1.8;
-  const again = at >= REWROTE;
-  const told = again ? 0 : Math.floor(between(at, CHECKED, SAID) * FINDINGS.length + 0.01);
-  const passed = at >= AGAIN;
-  const start = again ? REWROTE : WROTE;
+  const { second, again, told, passed } = state(at);
+  const lines = written(at);
 
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const { second, told, passed } = state(at);
     const narrow = width < 560;
     const [cx, cy, rx, ry] = [width * 0.37, height / 2, width * 0.34, height / 2 - 26];
     const out = width - 14;
@@ -124,10 +134,9 @@ export function Loop() {
           <pre>
             {(second ? SECOND : FIRST).map((line, i) => {
               const { parts } = line;
-              const on = at >= (second ? SAID + 1.8 + i * 0.22 : 0.3 + i * 0.32);
               const bad = 'bad' in line && told > (i === 2 ? 0 : i - 2);
               return (
-                <span key={`${second}${i}`} data-on={on || undefined} data-bad={bad || undefined} data-good={'good' in line || undefined}>
+                <span key={`${second}${i}`} data-on={lines[i] || undefined} data-bad={bad || undefined} data-good={'good' in line || undefined}>
                   <Code parts={parts} />
                 </span>
               );
@@ -139,7 +148,7 @@ export function Loop() {
           <pre>
             <span data-on="">
               <b>$ </b>
-              {at < WROTE ? '' : COMMAND.slice(0, typed(COMMAND, (at - start) * 1000))}
+              {command(at)}
             </span>
             {again ? (
               <span data-on={passed || undefined}>

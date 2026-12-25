@@ -82,10 +82,17 @@ const CHECK = 17;
 export function Beneath() {
   const root = useRef<HTMLDivElement>(null);
   const surface = useRef<HTMLCanvasElement>(null);
-  const play = usePlay(root, ENDS);
-  const { at, step } = play;
-  const landing = LANDS.findLastIndex((from) => at >= from && at < from + 1.8);
-  useDrawing(surface, (g, width, height) => {
+  const view = (at: number) =>
+    [
+      LANDS.findLastIndex((from) => at >= from && at < from + 1.8),
+      LANDS.map((from) => at >= from),
+      LAYERS.map((_, layer) => at >= UNSAID + layer * 0.8),
+      at >= CHECK,
+    ] as const;
+  const play = usePlay(root, ENDS, view);
+  const { step } = play;
+  const [landing, landed, told, checked] = view(play.at);
+  useDrawing(surface, play, (g, width, height, at) => {
     const gap = 13;
     g.lineWidth = 3;
     g.lineCap = 'round';
@@ -124,15 +131,15 @@ export function Beneath() {
       <canvas ref={surface} aria-hidden="true" />
       <ol className={styles.below}>
         {LAYERS.map(({ of, says, unsaid }, layer) => (
-          <li key={of} data-on={at >= LANDS[layer] || undefined}>
+          <li key={of} data-on={landed[layer] || undefined}>
             <code>{says}</code>
             {unsaid.some(({ length }) => length > 0) && (
-              <ul data-on={at >= UNSAID + layer * 0.8 || undefined}>
+              <ul data-on={told[layer] || undefined}>
                 {unsaid.map((notes, i) => (
                   <li key={QUERIES[i].language}>
                     <b>{QUERIES[i].language}</b>
                     {notes.map((note) => (
-                      <em key={note} data-found={(at >= CHECK && note === 'no user: dropped') || undefined}>
+                      <em key={note} data-found={(checked && note === 'no user: dropped') || undefined}>
                         {note}
                       </em>
                     ))}

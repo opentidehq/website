@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { SUN, useStage, type Stage } from './stage';
 import styles from './python-to-rust.module.css';
 
@@ -138,7 +138,9 @@ export function Fleet() {
     setAt(shared.current.at);
   };
 
-  const open = pulls.filter((p) => p[4] <= at && p[5] > at).sort((a, b) => b[4] - a[4]);
+  // Newest first, sorted once: this renders on every frame of the sweep.
+  const newest = useMemo(() => [...pulls].sort((a, b) => b[4] - a[4]), [pulls]);
+  const open = newest.filter((p) => p[4] <= at && p[5] > at);
   return (
     <div className={styles.panel}>
       <div className={styles.fleetHead}>
