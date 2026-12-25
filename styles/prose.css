@@ -223,6 +223,13 @@
   th:last-child {
     padding-right: 0;
   }
+  /* A name is never cut in two: the table scrolls instead. */
+  td code {
+    overflow-wrap: break-word;
+  }
+  td:first-child > code:only-child {
+    white-space: nowrap;
+  }
 
   .note {
     margin: 24px 0 8px;
@@ -401,6 +408,8 @@
     display: block;
     margin: auto;
     max-width: 100%;
+    /* On a phone a wide diagram scrolls before its words get too small to read. */
+    min-width: calc(var(--wide, 0) * 0.72px);
     height: auto;
   }
 

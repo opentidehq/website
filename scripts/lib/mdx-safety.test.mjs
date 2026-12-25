@@ -42,6 +42,12 @@ test('published docs only use allowed components and static props', () => {
   assert.deepEqual(failures, []);
 });
 
+test('folded details are publishable, other HTML is not', () => {
+  const folded = '<details>\n<summary>Rare cases</summary>\n\nText.\n\n</details>\n';
+  assert.deepEqual(publishedMdxViolations(folded), []);
+  assert.equal(publishedMdxViolations('<iframe src="https://example.com" />\n').length, 1);
+});
+
 test('fenced shell and inline code stay publishable', () => {
   const source = [
     '---',

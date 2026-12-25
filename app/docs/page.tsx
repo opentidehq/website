@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const DOORS = [
   {
     href: '/docs/usage/quickstart/',
-    title: 'Ship a first detection',
-    text: 'From an empty folder to a rule that is ready for staging.',
+    title: 'Try it in five minutes',
+    text: 'Install opentide, write one rule, and check it on your machine.',
     code: 'pip install opentide',
   },
   {
@@ -38,14 +38,14 @@ const TASKS = [
     links: [
       ['Your first detection', '/docs/usage/tutorial/'],
       ['Threats, objectives and rules', '/docs/usage/concepts/object-model/'],
-      ['Configure the workspace', '/docs/usage/configuration/'],
+      ['The everyday workflow', '/docs/usage/workflows/detection-as-code/'],
     ],
   },
   {
     title: 'Check',
     links: [
       ['Validate objects and queries', '/docs/cli/validate/'],
-      ['Lint for style', '/docs/cli/lint/'],
+      ['Leave out expected matches', '/docs/usage/concepts/exclusions/'],
       ['Backtest against an alert budget', '/docs/usage/concepts/alert-budgets/'],
     ],
   },
@@ -62,10 +62,17 @@ const TASKS = [
     links: [
       ['Error codes', '/docs/cli/diagnostics/'],
       ['Commands', '/docs/cli/'],
+      ['Configuration', '/docs/usage/configuration/'],
       ['MCP tools', '/docs/mcp/tools/'],
     ],
   },
 ] as const;
+
+/** A platform's guide, or its spec while the docs have no guide for it. */
+const guideOf = (spec: string) => {
+  const slug = spec.match(/platforms\/(.+)-\d+\.\d+\/$/)?.[1];
+  return (slug && source.getPage(['usage', 'platforms', slug])?.url) ?? spec;
+};
 
 export default function Page() {
   const tabs = docsNav(source.getPageTree()).map(({ id, title, url }) => ({ id, title, url, on: false }));
@@ -115,11 +122,11 @@ export default function Page() {
           Your platform
         </h2>
         <p className="lead">
-          Every key of its block in a rule, and what opentide checks there. <Link href="/docs/usage/concepts/platforms/">What each platform supports</Link>
+          Connect it, write rules for it, and see what opentide checks there. <Link href="/docs/usage/concepts/platforms/">Compare platforms</Link>
         </p>
         <div className="pgrid">
           {platforms.map(({ k, n, i, lang, doc }) => (
-            <Link key={k} href={doc}>
+            <Link key={k} href={guideOf(doc)}>
               {/* eslint-disable-next-line @next/next/no-img-element -- a small static logo; the export has no image optimiser */}
               <img src={`/icons/platforms/${i}`} alt="" width={28} height={28} loading="lazy" />
               <b>{n}</b>

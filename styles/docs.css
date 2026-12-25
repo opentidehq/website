@@ -18,6 +18,8 @@
     display: none;
   }
   .dtabs a {
+    flex: none;
+    white-space: nowrap;
     padding: 13px 14px;
     color: var(--mut);
     text-decoration: none;
@@ -54,6 +56,11 @@
   .front > .dtabs a[aria-current],
   .front > .dtabs a:hover {
     color: #fff;
+  }
+
+  .docs .over {
+    font: 500 15px/1.4 var(--sans);
+    margin-bottom: 14px;
   }
 
   .docs {
@@ -105,6 +112,9 @@
   .toc {
     position: sticky;
     top: calc(var(--bar) + 51px);
+    max-height: calc(100svh - var(--bar) - 51px);
+    overflow-y: auto;
+    scrollbar-width: none;
     padding: 52px 0;
     font-size: 14.5px;
   }
@@ -119,8 +129,37 @@
     text-decoration: none;
     line-height: 1.35;
   }
-  .toc b + a {
+  .toc b + div {
     margin-top: 10px;
+  }
+  .toc a.part {
+    display: none;
+    padding: 4px 0 4px 28px;
+    font-size: 14px;
+  }
+  .toc div:has([data-active='true']) .part {
+    display: block;
+  }
+  .toc-fold {
+    display: none;
+    margin-top: 24px;
+    border-top: 1px solid var(--line);
+  }
+  .toc-fold ul:not([class]) {
+    list-style: none;
+    padding: 0;
+  }
+  .toc-fold li + li {
+    margin-top: 0;
+  }
+  .toc-fold a {
+    display: block;
+    padding: 8px 0;
+    color: var(--mut);
+    text-decoration: none;
+  }
+  .toc-fold a:hover {
+    color: var(--ink);
   }
   .toc a:hover {
     color: var(--ink);
@@ -439,6 +478,9 @@
     .docs .toc {
       display: none;
     }
+    .docs .toc-fold {
+      display: block;
+    }
   }
   @media (max-width: 900px) {
     .docs {
@@ -465,6 +507,9 @@
     }
   }
   @media (max-width: 620px) {
+    .acts code {
+      display: none;
+    }
     .big-find {
       height: 64px;
       font-size: 18px;

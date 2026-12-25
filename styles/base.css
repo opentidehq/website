@@ -781,6 +781,9 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .ways a:hover {
   color: #16298f;
   font-style: normal;
 }
+.mdview pre .cb .xm {
+  color: #9aa2b1;
+}
 .mdview pre .cb {
   display: block;
   background: var(--code);
