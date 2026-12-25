@@ -1037,7 +1037,8 @@
       visibility 0s;
   }
   .ro-say b {
-    display: block;
+    display: flex;
+    flex-direction: column;
     margin-top: 4px;
     font: 500 14px/1.4 var(--mono);
     letter-spacing: -0.02em;
@@ -1068,6 +1069,10 @@
     .ro-say {
       grid-column: 1/-1;
       padding: 4px 0 0;
+    }
+    .ro-say b {
+      flex-flow: row wrap;
+      gap: 0 20px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
