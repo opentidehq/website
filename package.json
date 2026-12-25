@@ -21,6 +21,7 @@
     "postinstall": "fumadocs-mdx",
     "verify:home": "node scripts/verify-home-objects.mjs",
     "verify:motion": "node scripts/verify-home-motion.mjs",
+    "verify:frames": "node scripts/verify-frames.mjs",
     "verify:figures": "node scripts/verify-blog-figures.mjs"
   },
   "dependencies": {
