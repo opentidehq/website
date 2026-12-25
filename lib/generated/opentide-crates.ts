@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "847d88e26c2e862812b3bc682c6235e4d9154dfe";
+export const CRATES_SOURCE = "4f5190c3460c3ea7b59132fb13313e11e7458ac6";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -50,4 +50,5 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-workspace", description: "opentide engine component: loading a Tide workspace into one shared index (discovery, configuration, parallel parse, invalidation). Internal: depend on the opentide facade." },
   { name: "opentide-yara", description: "opentide engine component: I/O-free YARA engine (YARA-X 1.x) for HarfangLab and Bitdefender. Internal: depend on the opentide crate." },
   { name: "opentide-yaral", description: "opentide engine component: I/O-free YARA-L 2.0 engine (Google Security Operations rules and searches). Internal: depend on the opentide crate." },
+  { name: "opentide-zones", description: "opentide engine component: the time zone database that the detection MIR's proofs take as given (I/O-free). Internal: depend on the opentide crate." },
 ];
