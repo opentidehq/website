@@ -1,3 +1,4 @@
+export { Corpus } from './corpus';
 export { Counts } from './counts';
 export { Keystroke } from './keystroke';
 export { FiveMistakes } from './mistakes';
@@ -6,7 +7,7 @@ export { Peel } from './peel';
 export { Queue } from './queue';
 export { Race } from './race';
 export { Repository } from './repository';
-export { SixLanguages } from './six';
+export { Sight } from './sight';
 export { SpeedUps } from './speedups';
 export { Stack } from './stack';
 export { Verdicts } from './verdicts';
