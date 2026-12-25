@@ -108,17 +108,25 @@ export function useDrawing(canvas: RefObject<HTMLCanvasElement | null>, draw: (g
     if (!element || !g) return;
     let width = 0;
     let height = 0;
+    let ratio = 0;
+    // Every picture starts from an empty canvas at the screen's own scale, whatever the last one left behind.
     paint.current = () => {
       if (!width) return;
-      g.clearRect(0, 0, width, height);
+      const now = Math.min(devicePixelRatio || 1, 2);
+      if (now !== ratio || element.width !== Math.round(width * ratio) || element.height !== Math.round(height * ratio)) {
+        ratio = now;
+        element.width = Math.round(width * ratio);
+        element.height = Math.round(height * ratio);
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.clearRect(0, 0, element.width, element.height);
+      g.save();
+      g.scale(ratio, ratio);
       latest.current(g, width, height);
+      g.restore();
     };
     const sizes = new ResizeObserver(() => {
       ({ width, height } = element.getBoundingClientRect());
-      const ratio = Math.min(devicePixelRatio || 1, 2);
-      element.width = Math.round(width * ratio);
-      element.height = Math.round(height * ratio);
-      g.setTransform(ratio, 0, 0, ratio, 0, 0);
       paint.current();
     });
     sizes.observe(element);

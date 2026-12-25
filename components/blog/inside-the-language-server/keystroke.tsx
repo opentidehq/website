@@ -51,7 +51,6 @@ export function Keystroke() {
       g.lineTo(Math.cos(angle) * radius, Math.sin(angle) * radius);
       g.stroke();
     }
-    g.setTransform(1, 0, 0, 1, 0, 0);
   });
 
   return (

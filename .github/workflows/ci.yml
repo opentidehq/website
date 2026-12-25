@@ -113,6 +113,9 @@ jobs:
       - name: Run it in WebKit, the engine of every browser on an iPhone
         run: pnpm exec playwright-core install --with-deps webkit && BROWSER=webkit pnpm verify:motion
 
+      - name: Draw the blog's figures on a phone's screen (Chrome and WebKit)
+        run: CHANNEL=chrome pnpm verify:figures && BROWSER=webkit pnpm verify:figures
+
   upstream:
     # What the hourly "Sync docs and deploy" decides with: this change, with opentide's
     # `development` and the specifications' `main` at vendor/, through the same
