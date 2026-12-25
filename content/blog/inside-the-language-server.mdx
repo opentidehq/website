@@ -1,6 +1,6 @@
 ---
-title: Five mistakes in one rule, found while you type
-description: As far as we know, opentide has the first open source language server that works across vendors, on the queries inside your YAML rules. It checks a query up to 25 times as fast as the vendors' own tools. This is how it's built.
+title: How we built a faster detection language server
+description: As far as we know, opentide has the first open source language server for detection rules that works across vendors. It checks the queries inside your YAML up to 25× faster than the vendors' own tools.
 author: opentide
 date: 2026-12-25
 tags:
@@ -14,7 +14,7 @@ Programmers have had this for years. You misspell a function, and the editor und
 
 Detection engineers mostly write their rules without one. A rule is a query in one language, inside a YAML file, tied to a technique, an objective and a platform with limits of its own. A mistake in any of those shows up in the pipeline if you're lucky, and as a rule that never fires if you're not.
 
-opentide has a language server for all of it. This is how it works.
+opentide has a language server for all of it.
 
 ## A rule is more than its query
 
@@ -50,7 +50,7 @@ You would expect the company behind a language to have the fastest tools for it.
 
 opentide was faster every time. When Microsoft's new [Kusto Explorer extension](https://marketplace.visualstudio.com/items?itemName=ms-kusto.kusto-explorer-vscode) has answered one keystroke, opentide has had time to answer 15. In a browser it checks 25 Sentinel queries while the JavaScript version of Microsoft's library checks one. And when you open the editor in the morning, the first findings are there after 16 milliseconds instead of 0.8 seconds.
 
-Those 17 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.6 times as fast as Microsoft's .NET library, in about 20 MB of memory instead of more than 200.
+Those 17 milliseconds deserve a fair reading. They are the same for short and long queries, so most of it is probably waiting rather than work. On the other hand, Microsoft's server didn't know any tables in this test, because it gets them from a cluster you connect to, while opentide checked every column. The library underneath is a fairer race. With the same 942 tables loaded in both, opentide is 1.6× faster than Microsoft's .NET library, in about 20 MB of memory instead of more than 200.
 
 Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 80 MB instead of 18, because it carries every other language with it.
 

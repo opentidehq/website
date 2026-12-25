@@ -33,7 +33,7 @@ export function Race() {
               <p>
                 <strong style={{ opacity: run ? 1 : 0 }}>{Number.isInteger(times) ? Math.max(1, Math.floor(now)) : Math.max(1, now).toFixed(1)}×</strong>
                 <span>
-                  <b>as fast as {other}</b>
+                  <b>faster than {other}</b>
                   {what}
                 </span>
               </p>
