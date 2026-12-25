@@ -17,7 +17,7 @@ export function WhyNow() {
           <div className="rush-c">
             <canvas
               role="img"
-              aria-label="One river of two currents: attacks in red above, detection engineering in blue below. Both start at human speed, as slow points. The attacks accelerate to machine speed: the points stretch into long streaks and the current opens wide. Then detection engineering accelerates in the same way beside it. Some of the red streaks turn yellow, the attacks a rule has detected, and flow on."
+              aria-label="One river of two currents: attacks in red above, detection engineering in blue below. Both start at human speed, as a thin thread of a few slow grains. The attacks accelerate to machine speed: many more grains come in and the current opens wide. Then detection engineering accelerates in the same way beside it. Some of the red grains turn yellow, the attacks a rule has detected, and flow on."
             ></canvas>
           </div>
           <div className="rush-b" role="group" aria-label="Play a part of the animation">
