@@ -15,6 +15,7 @@ const parts = {
   xray: () => import('@/lib/motion/xray').then(({ mountXray }): Mount => mountXray),
   outcomes: () => import('@/lib/motion/outcomes').then(({ mountOutcomes }): Mount => mountOutcomes),
   platforms: () => import('@/lib/motion/platforms').then(({ mountPlatforms }): Mount => mountPlatforms),
+  roller: () => import('@/lib/motion/roller').then(({ mountRoller }): Mount => mountRoller),
 };
 
 /**
