@@ -21,6 +21,7 @@ The source of [opentide.org](https://opentide.org): the home page, the docs, the
 | Usage, CLI, MCP, SDK | [opentide](https://github.com/opentidehq/opentide) `docs/` | `/docs/{usage,cli,mcp,sdk}` |
 | Blog | This repo `content/blog/` | `/blog/` |
 | Changelog | opentide's release notes and the `CHANGELOG.md` of every project, synced into `content/releases/` | `/changelog/` |
+| Presentations | [presentations](https://github.com/opentidehq/presentations) `embed/`, copied by `pnpm fetch:decks` | `/presentations/` |
 | For agents | `content/agents.md`, and every page as Markdown | `/agents.md`, `/llms.txt`, any address with `.md` |
 
 Documentation prose is synced from the opentide and specifications repos via `pnpm sync:content` and **committed** under `content/docs/` as `.mdx` so Fumadocs can compile JSX and private-repo CI can build without cross-repository access. `content/docs/.sync-stamp.json` records the vendor SHAs; `pnpm check:docs` fails if those gitlinks moved without a refresh. A GitHub Actions workflow (`sync-docs.yml`) does this on a schedule and on `repository_dispatch`, then deploys — you do not need to run sync by hand after a package release.
@@ -70,6 +71,7 @@ Environment overrides (first match wins):
 | `pnpm dev` | Sync docs + start dev server |
 | `pnpm fetch:pypi` | Snapshot the current PyPI version for local/dev first paint |
 | `pnpm fetch:engine` | Download the pinned `opentide-wasm-web` zip from opentide's release into `public/engine/` (gitignored), for the language server on the home page; bump `ENGINE_VERSION` and `ENGINE_SHA256` in `scripts/fetch-engine.mjs` together, with the VS Code extension's `pins.json` |
+| `pnpm fetch:decks` | Copy our presentations and their player into `public/decks/` (gitignored) and their list into `lib/generated/decks.json` (committed). `DECKS_PATH=../presentations/dist-embed` takes a build on disk, after `pnpm build:embed` there |
 | `pnpm sync:content` | Copy opentide + specifications docs into `content/docs/` as `.mdx` |
 | `pnpm check:docs` | Fail if `content/docs` does not match the pinned vendor gitlinks |
 | `pnpm check:upstream` | Every check the site runs on the upstream trees in `vendor/` (sync, test, types, `next build`, docs freshness, built docs): what the hourly sync and the source repositories' PR guards run. See `AGENTS.md` |
