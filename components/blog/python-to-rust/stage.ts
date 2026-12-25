@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 
-export const BLUE = '#001489';
-export const SUN = '#ffcc00';
-export const SKY = '#aebcff';
+export { BLUE, SKY, SUN } from './colours';
 
 const CALM = '(prefers-reduced-motion: reduce)';
 

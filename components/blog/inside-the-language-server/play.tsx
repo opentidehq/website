@@ -136,10 +136,7 @@ export function usePlay(root: RefObject<HTMLElement | null>, ends: number[], sho
   };
 }
 
-export const clamp = (n: number, low = 0, high = 1) => Math.max(low, Math.min(high, n));
-
-/** How far `at` is between two moments, from 0 to 1. */
-export const between = (at: number, from: number, to: number) => clamp((at - from) / (to - from));
+export { between, clamp } from './strokes';
 
 /**
  * Draws a figure's canvas. `from` returns what the picture is drawn from at a moment: the canvas is

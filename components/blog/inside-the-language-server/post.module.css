@@ -939,19 +939,13 @@
 
 /* ---- the public rules ---- */
 .sea {
-  position: relative;
   height: 340px;
   margin-top: 20px;
 }
 .sea canvas {
-  position: relative;
   display: block;
   width: 100%;
   height: 100%;
-}
-.sea .strokes {
-  position: absolute;
-  inset: 0;
 }
 .panel .vendors {
   display: grid;
