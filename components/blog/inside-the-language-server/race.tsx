@@ -9,14 +9,13 @@ import styles from './post.module.css';
 
 /** Medians in ms, over 15 public Sentinel rules, 12 ES|QL rules and 50 YARA files. `times` is theirs over ours. */
 const PAIRS = [
-  { times: 15, other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, one keystroke', theirs: 16.8, ours: 1.13 },
-  { times: 25, other: 'Microsoft’s JavaScript library', what: 'KQL in a browser, one query', theirs: 30.4, ours: 1.21 },
-  { times: 51, other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, from a cold start', theirs: 812, ours: 15.8 },
+  { times: 21, other: 'Microsoft’s JavaScript library', what: 'KQL in a browser, one query', theirs: 21.4, ours: 1.03 },
+  { times: 15, other: 'Microsoft’s Kusto Explorer', what: 'KQL in an editor, the answer to one key', theirs: 16.8, ours: 1.13 },
   { times: 2, other: 'Elastic’s own parser', what: 'One ES|QL query. Elastic’s only parses, opentide also checks', theirs: 0.178, ours: 0.087 },
   { times: 1.6, other: 'Microsoft’s .NET library', what: 'KQL on a server, one query', theirs: 0.75, ours: 0.47 },
-  { times: 1.5, other: 'VirusTotal’s language server', what: 'YARA in an editor, one keystroke', theirs: 2.55, ours: 1.73 },
+  { times: 1.5, other: 'VirusTotal’s language server', what: 'YARA in an editor, the answer to one key', theirs: 2.55, ours: 1.73 },
 ];
-const MOST = 51;
+const MOST = 21;
 const EACH = 2;
 const ENDS = PAIRS.map((_, i) => EACH * (i + 1) + (i === PAIRS.length - 1 ? 0.8 : 0));
 /** Pixels a second, for both currents: only how much runs side by side differs. */
@@ -42,7 +41,7 @@ export function Race() {
   useDrawing(canvas, (g, width, height) => {
     const row = height / PAIRS.length;
     const front = clamp(at / (EACH * PAIRS.length)) * height;
-    const gap = Math.min(9, (width - 58) / MOST);
+    const gap = Math.min(14, (width - 58) / MOST);
     const middle = width - (MOST * gap) / 2;
     const thick = Math.max(1.6, gap * 0.42);
     const pitch = 26;

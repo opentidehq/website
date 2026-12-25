@@ -120,8 +120,7 @@
 .rule [data-tone='f'] {
   color: #d9a5ff;
 }
-.rule [data-bad] [data-tone='x'],
-.query [data-under] {
+.rule [data-bad] [data-tone='x'] {
   text-decoration: underline wavy #ff7d7d 1.5px;
   text-underline-offset: 4px;
 }
@@ -145,19 +144,7 @@
   font-weight: 600;
 }
 
-/* ---- a query line, and the note under a figure ---- */
-.code .query {
-  color: #e4e7ee;
-  font: 500 clamp(13.5px, 2.1vw, 21px) / 1.7 var(--mono);
-  font-variant-ligatures: none;
-  overflow-wrap: anywhere;
-}
-.query span {
-  color: #939aa8;
-}
-.query i {
-  transition: color 0.3s;
-}
+/* ---- the note under a figure ---- */
 .code .note {
   min-height: 2.8em;
   margin-top: 14px;
@@ -165,32 +152,6 @@
   font-size: 18px;
 }
 
-/* ---- the queue ---- */
-.lane {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 4px 18px;
-  align-items: baseline;
-}
-.lane + .lane {
-  margin-top: 30px;
-}
-.lane p {
-  color: var(--soft);
-}
-.lane p b {
-  display: block;
-  color: #fff;
-  font-size: 18px;
-  font-weight: 640;
-}
-.lane .result {
-  color: var(--sun);
-  font-size: clamp(20px, 2.6vw, 28px);
-  font-weight: 620;
-  letter-spacing: -0.03em;
-  transition: opacity 0.3s;
-}
 /* ---- the repository and the verdicts ---- */
 .field {
   display: block;
@@ -642,7 +603,6 @@
 /* The post's own list marks and indents don't belong in a drawing. */
 .river ul,
 .clock ol,
-.sheets ol,
 .gains,
 .vendors,
 .kinds {
@@ -788,89 +748,18 @@
   transition: opacity 0.5s;
 }
 
-/* ---- the queue ---- */
-.lane canvas {
-  grid-column: 1 / -1;
-  width: 100%;
-  height: 150px;
-  margin-top: 10px;
-}
-.panel .key {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  margin-top: 18px;
-  color: var(--soft);
-}
-.key i {
-  width: 16px;
-  height: 16px;
-  background: var(--sun);
-}
-
-/* ---- the sheets ---- */
-.sheets {
-  position: relative;
-  margin-top: 14px;
-}
-.code .sheets ol {
-  display: grid;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.sheets li {
-  display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
-  gap: 32px;
-  align-items: center;
-  min-height: 104px;
-  color: #b9bec9;
-  opacity: 0.4;
-  transition: opacity 0.4s;
-}
-.sheets li::before {
-  content: none;
-}
-.sheets li[data-on] {
-  opacity: 1;
-}
-.code .sheets li > * {
-  margin-block: 0 !important;
-}
-.sheets li i {
-  height: 94px;
-}
-.sheets b {
-  display: block;
-  color: #fff;
-  font-size: 19px;
-  font-weight: 640;
-}
-.sheets canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
 /* ---- the speed-ups ---- */
 .panel .gains {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 34px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 30px;
 }
 /* The names, the sand and the numbers of a row share their lines, however long a name is. */
 .gains li {
   display: grid;
   grid-row: span 4;
   grid-template-rows: subgrid;
-  padding-bottom: 34px !important;
   color: var(--soft);
-}
-.panel .gains li:nth-last-child(-n + 3) {
-  padding-bottom: 0 !important;
 }
 .gains li > span:first-child {
   padding-bottom: 12px;
@@ -891,6 +780,63 @@
   letter-spacing: -0.05em;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+}
+
+/* ---- the releases ---- */
+.panel .tide {
+  --tide: 300px;
+  margin-bottom: 26px;
+}
+.tide > p {
+  margin-bottom: 14px !important;
+  font-size: 19px;
+  font-weight: 640;
+}
+.tide canvas {
+  display: block;
+  width: 100%;
+}
+.panel .tide ol,
+.panel .when {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  max-width: none !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+.tide li {
+  padding-top: 8px !important;
+  opacity: 0.3;
+  transition: opacity 0.4s;
+}
+.tide li[data-on] {
+  opacity: 1;
+}
+.panel .tide strong {
+  font-size: clamp(17px, 3.4cqi, 30px);
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.panel .tide li:last-child strong {
+  color: var(--sun);
+}
+.tide small {
+  font-size: 0.6em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.panel .when {
+  padding-top: 12px !important;
+  border-top: 1px solid var(--rule);
+}
+.when b,
+.when span {
+  display: block;
+}
+.when span {
+  color: var(--soft);
+  font-size: 14px;
 }
 
 /* ---- the public rules ---- */
@@ -1047,24 +993,18 @@
   .panel .steps li > strong {
     font-size: 21px;
   }
-  .sheets li {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-    padding-bottom: 18px !important;
-  }
-  .sheets li i {
-    order: 2;
-    height: 78px;
-  }
   .panel .gains {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0 20px;
   }
-  .panel .gains li:nth-child(4) {
+  .panel .gains li:nth-child(-n + 2) {
     padding-bottom: 34px !important;
   }
   .gains canvas {
     height: 140px;
+  }
+  .panel .tide {
+    --tide: 260px;
   }
   .sea {
     height: 300px;
