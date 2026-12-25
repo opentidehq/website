@@ -1,57 +1,51 @@
 ---
 title: Usage
-description: Install opentide, learn the object model, and run detection-as-code — a guided path for detection engineers, agents, and integrators.
+description: Learn opentide, set up a repository, and run your detections from it.
 icon: BookOpen
 ---
 
-opentide is a versioned toolchain for building, validating, deploying, and documenting detection content as code across enterprise security platforms. This section takes you from "what is it?" to a working, CI-gated detection repository.
+Read these in order if you are new. Each one builds on the one before.
 
-<Callout type="info">
-New here? Read [Why opentide](/docs/usage/why-opentide/) and [How opentide works](/docs/usage/how-it-works/) first — they give you the mental model that every other page assumes.
-</Callout>
+<Steps>
 
-## Start with the concepts
+<Step>
 
-Detection content in opentide is a small graph of typed objects. Understanding that graph before you touch the CLI saves hours.
+### Try it
 
-<Cards>
-  <Card title="How opentide works" href="/docs/usage/how-it-works/" description="The full lifecycle: author → generate → validate → deploy → document." />
-  <Card title="Object model" href="/docs/usage/concepts/object-model/" description="Threats, objectives, and rules — and how they chain together." />
-  <Card title="Platforms" href="/docs/usage/concepts/platforms/" description="Which SIEM/EDR platforms deploy and which support query validation." />
-  <Card title="Exclusions" href="/docs/usage/concepts/exclusions/" description="Leave expected matches out of a rule, with a reason, an owner and an end date." />
-  <Card title="1.5.2 release" href="/changelog/" description="Current PyPI release — pin opentide==1.5.2. Sigma support, offline SentinelOne checks and pull-request staging on every platform." />
-</Cards>
+The [quickstart](/docs/usage/quickstart/) takes five minutes. [Your first detection](/docs/usage/tutorial/) takes fifteen more and shows the whole model.
 
-## Pick your path
+</Step>
 
-opentide serves several audiences. Follow the path that matches you.
+<Step>
 
-| You are… | Start here | Then |
-|-----------|-----------|------|
-| **New to opentide, greenfield repo** | [Installation](/docs/usage/installation/) → [Repository setup](/docs/usage/repository-setup/) | [Tutorial](/docs/usage/tutorial/) → [Detection-as-code](/docs/usage/workflows/detection-as-code/) |
-| **Checking what shipped** | [Releases](/changelog/) | [1.5.2 on PyPI](https://pypi.org/project/opentide/1.5.2/) |
-| **Evaluating the project** | [Why opentide](/docs/usage/why-opentide/) → [How it works](/docs/usage/how-it-works/) | [Object model](/docs/usage/concepts/object-model/) |
-| **Wiring up an AI agent** | [Agentic setup](/docs/usage/workflows/agentic-setup/) | [MCP reference](/docs/mcp/) |
-| **Embedding opentide in Python** | [SDK](/docs/sdk/) | [SDK workspace](/docs/sdk/workspace/) |
+### Set it up for real
 
-## The recommended read order
+[Set up your repository](/docs/usage/repository-setup/), then [connect your platform](/docs/usage/concepts/platforms/).
 
-If you read one thing after another, read them in this order:
+</Step>
 
-```mermaid
-flowchart LR
-  why["Why opentide"] --> how["How it works"]
-  how --> model["Object model"]
-  model --> install["Install + setup"]
-  install --> tutorial["Tutorial"]
-  tutorial --> daily["Detection-as-code"]
-  daily --> ci["CI/CD"]
-  ci --> agents["Agents (optional)"]
-```
+<Step>
 
-## Everyday reference
+### Ship from pull requests
 
-- [Configuration](/docs/usage/configuration/) — credentials, enabling platforms, statuses and strategies, promotion.
-- [Troubleshooting](/docs/usage/troubleshooting/) — what to do when `validate` or `generate` fails.
-- [CLI](/docs/cli/) · [MCP](/docs/mcp/) · [SDK](/docs/sdk/) — the three interfaces to the same engine.
-- [Specifications](/docs/specifications/) — the normative contract behind every object and field.
+[Run opentide in CI](/docs/usage/workflows/ci-cd/), so every change is checked before the merge and deployed after it.
+
+</Step>
+
+<Step>
+
+### Keep it healthy
+
+[Budget your alerts](/docs/usage/concepts/alert-budgets/), [leave out expected matches](/docs/usage/concepts/exclusions/), and [catch changes made in the console](/docs/usage/workflows/ci-cd-nightly/#nightly-drift).
+
+</Step>
+
+</Steps>
+
+## Everyday pages
+
+- [Everyday workflow](/docs/usage/workflows/detection-as-code/): change a rule, review it, ship it.
+- [Object model](/docs/usage/concepts/object-model/): what a threat, an objective and a rule can say.
+- [Configuration](/docs/usage/configuration/): tenants, credentials and settings.
+- [Troubleshooting](/docs/usage/troubleshooting/): when something does not work.
+- [Glossary](/docs/usage/concepts/glossary/): each opentide word, in one line.
