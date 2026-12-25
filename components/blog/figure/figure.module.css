@@ -1,0 +1,96 @@
+/* What the figures of all posts share. Colours come from the panel around them. */
+.controls {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 22px;
+  font-size: 16px;
+  line-height: 1.2;
+}
+.where {
+  margin-right: 8px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+.controls button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 620;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.controls .main {
+  min-width: 116px;
+  padding: 0 16px;
+}
+.controls button:hover:enabled {
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.controls button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.controls button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.terminal {
+  margin: 0;
+  overflow-x: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 500 14px/1.75 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-ligatures: none;
+  white-space: pre;
+}
+.terminal[data-waits],
+.output[data-waits],
+.rest {
+  visibility: hidden;
+}
+.terminal > span,
+.output > * {
+  display: block;
+  width: max-content;
+  min-width: 100%;
+  min-height: 1.75em;
+}
+.prompt {
+  opacity: 0.6;
+  user-select: none;
+}
+.cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.2em;
+  margin-right: -0.6em;
+  background: currentColor;
+  vertical-align: text-bottom;
+}
+.output[data-fresh]:not([data-waits]) > * {
+  animation: line 0.01s backwards;
+}
+.output > :nth-child(2) { animation-delay: 0.09s !important; }
+.output > :nth-child(3) { animation-delay: 0.18s !important; }
+.output > :nth-child(4) { animation-delay: 0.27s !important; }
+.output > :nth-child(5) { animation-delay: 0.36s !important; }
+.output > :nth-child(6) { animation-delay: 0.45s !important; }
+.output > :nth-child(n + 7) { animation-delay: 0.54s !important; }
+@keyframes line {
+  from {
+    opacity: 0;
+  }
+}
