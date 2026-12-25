@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Counts, FiveMistakes, Keystroke, Meaning, Peel, Queue, Race, Repository, SixLanguages, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
+import { Corpus, Counts, FiveMistakes, Keystroke, Meaning, Peel, Queue, Race, Repository, Sight, SpeedUps, Stack, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -32,9 +32,11 @@ Tools like this do exist for single languages. Microsoft has [one for Kusto](htt
 
 But most teams don't have one platform, and in detection as code the query isn't a file of its own. It is a few lines in the middle of a YAML file. To help there, a tool has to read the YAML, know which platform each block belongs to, check each query in its own language, and still put every underline in the right place in the file.
 
-<Figure wide caption="One rule for six platforms, with one typo in each query. All six findings are real, from opentide 1.5.2, and they arrive together, about four milliseconds after a keystroke. The queries are shortened to fit.">
-  <SixLanguages />
+<Figure wide caption="One rule for six platforms, 85 lines long. Every bar is a word of it. All nine findings are real, from opentide 1.5.2, and they come from one check of the file. The other tools are shown by what they are made to read.">
+  <Sight />
 </Figure>
+
+The tools for one language stop where their query stops. opentide goes on: it knows the columns and functions of each platform, the ATT&CK techniques, the objectives in your repository, and whether a rule looks back far enough for how often it runs. Every finding lands on its own line of the same file.
 
 We looked for an earlier project that does this and found none. As far as we know, opentide has the first open source language server that works across vendors, on the queries inside detection-as-code YAML. Detection as code took git, reviews and pipelines from software engineering. This part had been missing from the start.
 
@@ -44,7 +46,7 @@ It also has to agree with the pipeline. The findings in your editor come from th
 
 You would expect the company behind a language to have the fastest tools for it. So we took public rules and timed opentide next to what Microsoft, Elastic and VirusTotal publish, one after the other on the same machine.
 
-<Figure wide caption="Each block is one piece of work, such as one keystroke. Both rows of a pair cover the same stretch of time. Medians on one 4-core Linux machine with the released opentide 1.5.2, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files.">
+<Figure wide caption="Each line of the current is one piece of work after another, such as one keystroke. The more lines side by side, the more gets done in the same time. Medians on one 4-core Linux machine with the released opentide 1.5.2, over 15 rules from Azure-Sentinel, 12 ES|QL rules and 50 YARA files.">
   <Race />
 </Figure>
 
@@ -84,7 +86,7 @@ You don't have to take our word for it. This is the real language server, runnin
 
 None of this would be as fast, or as safe, without the libraries underneath. Rust's own language server, rust-analyzer, is one of the best there is, and parts of it are available as libraries. We build on those, and on the ones around them:
 
-<Figure wide caption="The path of one small query, simplified. The parts we wrote ourselves are the grammar and the walk.">
+<Figure wide caption="The path of one small query, simplified. Each sheet is one library or one part of opentide. We wrote the grammar and the walk ourselves.">
   <Stack />
 </Figure>
 
@@ -104,7 +106,7 @@ All of this pays off with every language we add. It gets exact positions, typed 
 
 This is the rule from above, and one key pressed inside its query.
 
-<Figure wide caption="Measured with the released 1.5.2 on Linux, as medians of 36 keys. The times are from the server's own trace and from the editor's side of the connection.">
+<Figure wide caption="Each mark is a twentieth of a millisecond. Measured with the released 1.5.2 on Linux, as medians of 36 keys. The times are from the server's own trace and from the editor's side of the connection.">
   <Keystroke />
 </Figure>
 
@@ -126,7 +128,7 @@ Almost every key you press is in a query or a description, and nothing else depe
 
 Then there is the question of who goes first. An editor also wants the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
 
-<Figure wide caption="Not to scale. The first row was measured in VS Code with 1,200 objects, the second with 5,000 objects and a script that sends what VS Code sends.">
+<Figure wide caption="Each grain is one check of the repository, not to scale. The first row was measured in VS Code with 1,200 objects, the second with 5,000 objects and a script that sends what VS Code sends.">
   <Queue />
 </Figure>
 
@@ -138,7 +140,7 @@ The next version goes further. In opentide 1.6.0, which isn't out yet, the first
 
 None of this started out fast. These are six of the improvements we made to opentide itself, each measured before and after on the same machine.
 
-<Figure wide caption="opentide compared with an earlier opentide. Times are per query or per request. The 1 ms for hovering is an upper limit, we measured less.">
+<Figure wide caption="opentide compared with an earlier opentide. The full block of sand is the time it took before, the yellow part the time it takes now. Times are per query or per request. The 1 ms for hovering is an upper limit, we measured less.">
   <SpeedUps />
 </Figure>
 
@@ -179,6 +181,20 @@ A quick wrong answer is worse than none. If your editor underlines a query that 
 </Figure>
 
 Of 10,975 queries, 50 got two answers. We know those cases, and some are on purpose. Lucene accepts a fuzzy search like `~0.7`, for example, but Elasticsearch refuses it, so opentide does too. A new difference fails the run, and so does an old one that has gone away without being taken off the list.
+
+### Mistakes in the vendors' own rules
+
+Once a checker is right that often, you can turn it around and point it at the rules themselves. On 25 December we took all the queries that Microsoft, Splunk, Elastic and Google publish in their public rule repositories, 10,936 of them, and ran the released opentide over the lot.
+
+<Figure wide caption="One stroke for each public query, and the sweep runs in real time: 2.6 seconds on four cores, the median of seven runs. Each ring is one rule with a mistake, somewhere within its vendor's part. The code shows the kind of mistake, not a particular rule.">
+  <Corpus />
+</Figure>
+
+It found 30 rules with a real mistake, 24 from Elastic and 6 from Microsoft. We read each of them by hand before counting it. Most look perfectly fine. In Elastic's EQL, `in ("-o*")` doesn't look for everything that starts with `-o`. It looks for an argument that is literally `-o*`, star included, and no attacker types that. We tried it on a real Elasticsearch, and the condition found nothing until we wrote `like` instead of `in`. A rule like that passes its review, deploys without an error, and part of it never matches.
+
+These are carefully maintained rules, written by people who know their platform better than anyone. That such mistakes get past them is the best argument we know for a checker that reads every query, every time.
+
+The same run showed us our own mistakes. opentide rejected 80 of Microsoft's 5,303 queries that are in fact fine, most of them because they call a function that is saved in the workspace and not in the file. We've [booked the fixes](https://github.com/opentidehq/opentide/issues/5200) for 1.6.0.
 
 This has limits. CrowdStrike doesn't publish a parser for its query language, so there we depend on the documentation, public rules and what people report to us. If opentide underlines something that works on your platform, [tell us](https://github.com/opentidehq/opentide/issues). It will be one more square.
 
