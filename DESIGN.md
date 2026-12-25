@@ -48,11 +48,12 @@ There is no utility framework.
   `opentide changelog`, the name bold and the section regular. The section is a link to its first page,
   and its tab leaves the header, so no name is there twice. Below 940px the section goes under the name.
 - **First pages** never repeat the section as their title: each says what the page is for ("What do you
-  want to do?", "What changed since your version?").
+  want to do?", "Catch up with the tide.").
 - **Header:** Docs, Specifications, Blog, Changelog, Library (opens in a new window, with a note on
   hover), Human/Agent, search, then GitHub, PyPI and crates.io, which widen on hover to show the
   latest version. Below 760px the links are in the menu.
 - **Docs:** five tabs by what someone came to do, mapped in `lib/docs-nav.ts`. A page upstream
   adds shows up without a change here.
 - **Specifications:** a site of its own, opened by a map of which specification cites which.
+- **Drop-downs** are ours, never the browser's: `lib/motion/picker.js`.
 - **Changelog:** one page for every project; each stroke of the water is one change.
