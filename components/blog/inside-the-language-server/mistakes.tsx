@@ -2,11 +2,9 @@
 
 import { Fragment, useRef } from 'react';
 import { Controls } from '../figure';
+import { Code, type Part } from './code';
 import { usePlay } from './play';
 import styles from './post.module.css';
-
-/** Tones: key, string, function or keyword. */
-type Part = string | ['k' | 's' | 'f' | 'x', string];
 
 interface Line {
   parts: Part[];
@@ -64,15 +62,7 @@ export function FiveMistakes() {
           return (
             <Fragment key={i}>
               <span data-bad={on || undefined}>
-                {parts.map((part, n) =>
-                  typeof part === 'string' ? (
-                    part
-                  ) : (
-                    <i key={n} data-tone={part[0]}>
-                      {part[1]}
-                    </i>
-                  ),
-                )}
+                <Code parts={parts} />
               </span>
               {finding && (
                 <em data-on={on || undefined}>

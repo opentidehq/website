@@ -8,7 +8,7 @@ tags:
   - language server
 ---
 
-import { Corpus, FiveMistakes, Keystroke, Meaning, Peel, Race, Releases, Repository, SpeedUps, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
+import { Beneath, Corpus, Cores, FiveMistakes, Fixes, Flat, Keystroke, Loop, Meaning, Peel, Race, Releases, Repository, SpeedUps, Verdicts, YourQuery } from '@/components/blog/inside-the-language-server';
 
 Programmers have had this for years. You misspell a function, and the editor underlines it before you reach the end of the line. Behind that underline is a language server: a program that runs next to the editor, reads the code as you type, and answers its questions. Which columns can I use here? Where is this defined? Is this right?
 
@@ -50,9 +50,25 @@ opentide was faster every time. In a browser tab, it checks a Sentinel query 21�
 
 Elastic doesn't publish a language server for ES|QL that we could time, so that row compares with its parser. The parser alone takes twice as long as opentide needs to parse, check and colour the same query. YARA is the closest race. Both sides use VirusTotal's parser there, and opentide's advantage is small. It also needs more memory than VirusTotal's server, 80 MB instead of 18, because it carries every other language with it.
 
-The lead changes with the machine. Over four occasions, the one over Kusto Explorer was between 11× and 20×. In a single file, you won't feel all of that. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop.
+The lead changes with the machine. Over four occasions, the one over Kusto Explorer was between 11× and 20×. In a single file, you won't feel all of that. You notice it when the same work has to happen for 5,000 rules in a pipeline, or in a browser tab on an old laptop. And you notice it when the one who types isn't a person.
 
-And you notice it with coding agents. An agent gets the same findings and the same fixes, from the same code, so it can correct a rule at machine speed, after every edit, without waiting for anyone to point out the mistake. Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions, and that only works if the checks underneath are fast and right.
+## Cheap enough for an agent to ask every time
+
+This is the real reason we want opentide to be this fast. More and more rules are written by coding agents, and an agent only learns that something is wrong if somebody tells it.
+
+Rust shows how much that helps. It's a strict language that is hard to get right, and agents have still become good at it, because the compiler refuses whatever doesn't hold together and says where and why. The agent reads the error, fixes the code and asks again, until there is nothing left to refuse. The [sooner a model sees those errors](https://arxiv.org/abs/2607.13921), the better its code gets.
+
+Detection languages need such a compiler even more. A model has read a great deal of public Rust, and far less YARA-L or CrowdStrike query language, and models [do worse](https://arxiv.org/abs/2410.03981) in languages with little public code. We don't have to wait until one has seen enough rules. opentide knows the grammar, the functions and the fields, and it teaches them to the agent one mistake at a time.
+
+<Figure wide caption="A recorded session, shortened. Claude Haiku 5.5, a small model, wrote a Google SecOps rule from memory, without documentation or the web. The findings and their times are from opentide 1.5.2, start of the program included. The 17 seconds the agent took for its second draft are sped up.">
+  <Loop />
+</Figure>
+
+We had it write three rules, for Google SecOps, CrowdStrike and Elastic. The first drafts had five, four and two mistakes, such as a function that doesn't exist, or a limit ten times higher than CrowdStrike allows. After one round of findings, opentide accepted all three. The agent thought about its second draft for 17 seconds, and opentide checked it in 0.03. At that price there is no reason to save the check for the end. The agent can ask after every edit, on the command line or through [the MCP server](/docs/mcp/), and it gets the same findings as you do in your editor.
+
+Accepted doesn't mean finished, though. The CrowdStrike query was meant to measure the time between two connections. In the end it averaged the timestamps themselves. That is a valid query which answers a different question, and opentide had nothing to say about it. [Trying a rule on real logs](/docs/cli/backtest/) can show it, and the last part of this post is about the layer that will let opentide see more of it.
+
+Today a person still approves the merge. We're building towards people above the loop, who set the limits and only look at the exceptions. That only works if the checks inside the loop are fast enough to run every time, and right.
 
 ## Down to the skeleton
 
@@ -110,13 +126,45 @@ A rule is never alone. It refers to an objective, the objective to a threat, and
   <Repository />
 </Figure>
 
-Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files. Up to 1.4.1, opentide then checked everything again, and with 5,000 objects that took almost half a second for every key in a rule's name. Since 1.5.0 it works out which files the name can reach, and checks only those. The same key now takes 22 milliseconds. Opening the folder got faster as well, because files that aren't open are now checked on every core at once.
+Almost every key you press is in a query or a description, and nothing else depends on those. Only a change to a name, an id or a reference can affect other files. Up to 1.4.1, opentide then checked everything again, and with 5,000 objects that took almost half a second for every key in a rule's name. Since 1.5.0 it works out which files the name can reach, and checks only those. The same key now takes 19 milliseconds.
 
 Then there is the question of who goes first. An editor also wants the findings of the whole repository, and that is a big job. In opentide 0.28.1, when this part was still in Python, it took about three seconds on 1,200 objects, and everything else had to wait. If you asked for suggestions at the wrong moment, you got them three seconds later.
 
 Now the big job looks up every few milliseconds to see if you have asked for something. If you have, it lets you go first and carries on afterwards, so suggestions usually take 2 to 5 milliseconds. It only does so for a second, so that someone who never stops typing still gets their findings.
 
-opentide 1.6.0, which isn't out yet, also stops making the first findings wait for the last. In a development build, they arrive after half a second, and the rest follow.
+opentide 1.6.0, which isn't out yet, also stops making the first findings wait for the last. In a development build they arrive after 0.55 seconds, where 1.5.2 needs a full second, and the rest follow as they are ready.
+
+## Every core at once
+
+Checking one query takes well under a millisecond, and splitting that between threads would cost more than it saves. But five thousand rules are five thousand separate jobs. So opentide checks each rule on one core, and as many rules side by side as your machine has cores. With four of them, that comes to about a tenth of a millisecond for each rule, from the start of the program to its last finding.
+
+<Figure wide caption="`opentide validate` on a folder with 5,000 objects, almost all of them rules, with a development build of opentide 1.6.0. One stroke for each object, one colour for each core. The seconds are medians of five runs, shown in real time. Which core takes which object is an illustration.">
+  <Cores />
+</Figure>
+
+The jobs go to a pool with one thread for each core, built on [rayon](https://github.com/rayon-rs/rayon). Each thread starts with a stretch of the files. One that runs out takes half of what another still has left. This is called work stealing, and it means that no core stands still because the long rules all happened to land with its neighbour. The findings are then put back in the order of the files, so the output is the same on one core and on sixty-four.
+
+Threads are only fast if they don't have to wait for each other. A file that opentide has read never changes in memory. An edit makes a new copy, and the old one goes when nobody needs it any more. So every thread can read the same objectives, the same ATT&CK techniques and the same tables at the same time, with nothing to lock.
+
+A few more threads work ahead. One only reads what the editor sends. When you open a folder, another loads the repository, and two more unpack the ATT&CK list and the Sentinel tables, so that they're ready by the time your first rule asks for them.
+
+You might expect async code here. We use it where there is something to wait for, which is the network, when opentide deploys to Splunk or Sentinel. Checking a rule never waits for anything, and there plain threads do more.
+
+## Laid out for the processor
+
+More cores don't help if all of them wait for memory. A processor can do hundreds of simple steps in the time it takes to fetch one value from main memory. It hides that well as long as the next value lies right behind the last one, because it fetches ahead. So we decide first how the data lies in memory, and write the code around that. This is called data-oriented design.
+
+The YAML of a rule is a good example. The usual way to hold it is a tree, in which each name, text and list has a place of its own and points to the next. opentide did the same at first.
+
+<Figure wide caption="The values of a small rule, and the order in which opentide writes them. A record holds the kind of a value, its position in the file, and where its text or its parts are. Where the scattered values lie is an illustration.">
+  <Flat />
+</Figure>
+
+Now a file has three pieces of memory, however long it is: the records, the numbers that say which record holds which, and the text. In a repository of 1,100 files that took the number of pieces from 152,000 to 3,300. When we tried the two designs against each other, a rule file of one megabyte loaded in 54 milliseconds instead of 84, and the whole repository took 11 MB of memory instead of 18. With numbers in place of addresses, a wrong number would read the wrong record. So we proved with Verus that each of them points to a record that exists.
+
+Queries are handled the same way. A word is 12 bytes: what kind it is, and where it starts and ends. Its letters stay where they were. The parser doesn't grow a tree while it reads, it writes a flat list of what it saw, and the tree is built from that list in one go, with equal words stored once. A set of words, such as everything that may follow here, is 64 bytes. That is what a processor fetches in one go, and looking up a word in it means looking at one bit.
+
+And much of the work is done before you install opentide. Microsoft's reference of the Azure tables is 3.4 MB of text with 27,237 columns. We read it while we build opentide, and store the result in pieces of 32 tables. Your query only unpacks the pieces with the tables it names.
 
 ## Where the time went
 
@@ -134,13 +182,15 @@ A fast average isn't enough, though. rowan saves memory by storing equal words o
 
 ## A month of releases
 
-We took the six releases from 1.0 to 1.5, and pressed the same keys in the same 5,000 objects with each of them.
+We took the six releases from 1.0 to 1.5 and a development build of the next one, and did the same work in the same 5,000 objects with each of them.
 
-<Figure wide caption="One stroke for each millisecond until the findings for the open rule are back. Medians of 36 keys, with the last release of each version, all taken in turns on one 4-core Linux machine.">
+<Figure wide caption="Medians on one 4-core Linux machine, all taken in turns, with the last release of each version. One stroke is one millisecond, and three in the first row. 1.6 is a development build of 25 December and isn't released yet. Its first findings are measured the way our VS Code extension asks for them, piece by piece.">
   <Releases />
 </Figure>
 
-In those four weeks opentide learned new languages and many new checks, and it still got faster. A key in a query went from 105 to 15 milliseconds, and a key in a rule's name from 603 to 22. Versions 1.3 and 1.4 gave a little of the second one back. To notice early when that happens, every pull request that changes how queries are read is checked for extra work, and every night we measure real files with a real clock.
+In those four weeks opentide learned new languages and many new checks, and it still got faster. A key in a query went from 115 to 13 milliseconds, and a key in a rule's name from 589 to 19. Version 1.6.0 doesn't change much about a single key. What it changes is the start: the first findings of a folder arrive in half the time, and an editor that sits idle no longer asks the server the same question again and again.
+
+Versions 1.3 and 1.4 gave a little of the second row back. To notice early when that happens, every pull request that changes how queries are read is checked for extra work, and every night we measure real files with a real clock.
 
 A server that is fast because it remembers can also remember too much. So one of our fuzzers opens a repository, makes a random series of edits, renames and deletions, and then starts a second server that only sees the final files. If the two disagree about a single finding, the night's run fails.
 
@@ -158,7 +208,7 @@ Of 10,975 queries, 50 got two answers. We know those cases, and some are on purp
 
 A comparison only covers the queries we try. To cover all of them, we're proving the parsers with [Verus](https://github.com/verus-lang/verus), one language at a time. We write down the grammar of a language as a specification. Verus then proves that our parser accepts a query exactly when the grammar does, for every query anyone could write, up to the size limits we set.
 
-Six grammars are done: Kibana KQL, Lucene, EQL, Datadog, S1QL and the conditions of Sigma rules. KQL, SPL, ES|QL, CQL, YARA-L, Exabeam and Falco are under way, and we want them all in opentide 1.6.0. You can follow each of them in [the epic](https://github.com/opentidehq/opentide/issues/5190).
+Eight grammars are done: Kibana KQL, Lucene, EQL, Datadog, S1QL, Exabeam, CrowdStrike's CQL and the conditions of Sigma rules. KQL, SPL, ES|QL, YARA-L and Falco are under way, and we want them all in opentide 1.6.0. You can follow each of them in [the epic](https://github.com/opentidehq/opentide/issues/5190).
 
 A proof can't tell us that we misread a vendor's documentation and wrote down the wrong grammar. The nightly comparison can, so we keep both.
 
@@ -166,51 +216,63 @@ A proof can't tell us that we misread a vendor's documentation and wrote down th
 
 On 25 December we pointed opentide at the vendors' rules themselves. We took all the queries that Microsoft, Splunk, Elastic and Google publish in their public rule repositories, 10,936 of them, and ran the released opentide over the lot.
 
-<Figure wide caption="One stroke for each public query, and the sweep runs in real time: 2.6 seconds on four cores, the median of seven runs. Each ring is one rule with a mistake, somewhere within its vendor's part. The code shows the kind of mistake, not a particular rule. opentide also wrongly rejected 80 valid queries, which aren't shown.">
+<Figure wide caption="One stroke for each public query, and the sweep runs in real time: 2.6 seconds on four cores, the median of seven runs. Each ring is one rule with a mistake, somewhere within its vendor's part. Measured with opentide 1.5.2, which also wrongly rejected 80 valid queries. They aren't shown.">
   <Corpus />
 </Figure>
 
-It found 30 rules with a real mistake, 24 from Elastic and 6 from Microsoft. We read each of them by hand before counting it. Most look perfectly fine. In Elastic's EQL, `in ("-o*")` doesn't look for everything that starts with `-o`. It looks for an argument that is literally `-o*`, star included, and no attacker types that. We tried it on a real Elasticsearch, and the condition found nothing until we wrote `like` instead of `in`. A rule like that passes its review, deploys without an error, and part of it never matches.
+It found 30 rules with a real mistake, 24 from Elastic and 6 from Microsoft. We read each of them by hand before counting it. They come in five kinds, and most of them look perfectly fine until you know what the platform makes of them:
 
-These are carefully maintained rules, written by people who know their platform better than anyone. But to the platform, a wildcard in the wrong place or a value that never occurs isn't an error, so nothing tells the author.
+<Figure wide caption="The numbers count rules. The code is ours and shows the kind of mistake, not a particular rule. For the wildcard and the number, we checked the behaviour on Elasticsearch 9.2.">
+  <Fixes />
+</Figure>
 
-The same run showed us our own mistakes. opentide rejected 80 of Microsoft's 5,303 queries that are in fact fine, most of them because they call a function that is saved in the workspace and not in the file. We've [booked the fixes](https://github.com/opentidehq/opentide/issues/5200) for 1.6.0.
+The first kind is by far the most common. No attacker types an argument that ends in a real star, so a rule like that passes its review, deploys without an error, and part of it never matches. To the platform it isn't an error, so nothing tells the author. And these are carefully maintained rules, written by people who know their platform better than anyone.
+
+The same run showed us our own mistakes. opentide 1.5.2 rejects 80 of Microsoft's 5,303 queries that are in fact fine, most of them because they use a table or a function that is saved in the workspace and not in the file. That is [fixed](https://github.com/opentidehq/opentide/issues/5200) for 1.6.0. A development build accepts all 80, and still finds the 30 mistakes.
 
 This has limits. CrowdStrike doesn't publish a parser for its query language, so there we depend on the documentation, public rules and what people report to us. If opentide underlines something that works on your platform, [tell us](https://github.com/opentidehq/opentide/issues).
 
 ## What's next: the layer beneath
 
-Everything so far tells you whether a query is well formed. It doesn't tell you what the query *does*. Those are different questions, and the second one is harder than it looks:
+Everything so far tells you whether a query is well formed. It doesn't tell you what the query *does*, and two queries that look the same can do different things.
 
-<Figure wide caption="Yellow events are kept. The answers come from the MIR specification's own test program, not from live tenants, and a development build of opentide 1.6.0 translates the four queries the same way.">
+<Figure wide caption="Yellow events are kept. The answers come from the test program of the MIR's specification, not from live tenants.">
   <Meaning />
 </Figure>
 
-Nobody did anything wrong here. Each query is valid, and each engine does what its documentation says. But a rule that drops the logon without a user has a hole in it, and no error will ever tell you. It's the same with which row a `dedup` keeps, which side of midnight a burst of logons falls on, and the 1,000 rows ES|QL returns when a query doesn't name a limit.
+Nobody did anything wrong here. Each query is valid, and each engine does what its documentation says. But a rule that drops the logon without a user has a hole in it, and no error will ever tell you.
 
-So opentide gets one more layer under the syntax tree: a mid-level intermediate representation, or MIR. **The MIR is one small language beneath the query languages. It writes out what a query means, so one check can cover them all.** You never write it yourself. opentide translates each query into it, the way a compiler does. Rust's compiler has a MIR as well, and it's where Rust checks that your program uses memory safely, because on that level there is nothing left to guess.
+### What the query doesn't say
 
-It is built, and it comes with opentide 1.6.0. A new command, `opentide explain query`, will show it to you. This is what a development build says about the ES|QL query from the figure:
+The difference isn't in the text, so no amount of parsing will find it. opentide needs a place to write it down, and that place is the mid-level intermediate representation, or MIR. **The MIR is one small language beneath the query languages. It writes out what a query means, so one check can cover them all.**
+
+<Figure wide caption="What a development build of opentide 1.6.0 answers for these three queries, shortened and in plainer words. Sentinel, Splunk and Elastic, each with its default settings.">
+  <Beneath />
+</Figure>
+
+You never write the MIR yourself. opentide translates each query into it, the way a compiler does. Rust's compiler has a MIR as well, and it's where Rust checks that your program uses memory safely, because on that level there is nothing left to guess.
+
+The same goes for ours. Every condition has to state what happens when the field is missing, and a translation that leaves it out is refused. A limit has to say whether the author wrote it or the platform added it, like the 1,000 rows of ES|QL. And where a vendor doesn't document what its engine does, the MIR lists the possible answers, and a check has to be right for all of them.
+
+### Asking what a rule does
+
+In opentide 1.6.0, a new command will show you the MIR of any query. Remember the agent's CrowdStrike rule from earlier, the one that is valid and still wrong? It should find connections at regular intervals. `opentide explain query` answers with this line, among others:
 
 ```text
-Limits that the query does not write
-  keep n: 1000, the default
-
-What it does
-  rows of logs
-  where
-    user != "admin" (elements: single)
-  keep the first 1000 by default, which the engine picks
-  set @timestamp = $time
+avg_ts = avg(cast($time) (to: int, unit: 1ms))
 ```
 
-The query had one line. The answer also has the 1,000 rows it will stop at, and a note that an event with several users counts as one without a user. Every condition has to state what happens when the field is missing, and a translation that leaves it out is refused. Where a vendor doesn't document what its engine does, the MIR lists the possible answers, and a check has to be right for all of them.
+`$time` is the time of the event. So the rule averages the times themselves, and not the gaps between them, and a regular beat can't show up in that. The answer also names five things about this query that CrowdStrike's documentation doesn't settle, such as where a sort puts a row without a value. An agent can read all this and correct its rule, in the same loop as before. This time it learns what the query means and not only that it's valid.
+
+### One check for every language
 
 Today, a check that understands KQL has to be written again for SPL, and again for ES|QL. On the MIR we write it once. The design for these checks was [accepted](/docs/specifications/specs/linting/) on 25 December, and we plan to build them for opentide 1.7.0. Some will find rules that can't work. In a public collection of 2,567 Sentinel rules, seven can never raise an alert: they look for something new, and compare it with a list that already contains it. Others will find [ways around a rule](/docs/specifications/specs/evasion/), such as an exclusion for a user agent that any caller can write.
 
 With two queries in the MIR, opentide could also compare what they do instead of how they're written. That is what you want to know when you move a rule from Splunk to Sentinel.
 
-The [specification](/docs/specifications/specs/mir/) is public. The code that reads, checks and calculates with the MIR is proved with Verus to do what the definition says. The translation from each query language is tested, not proved, and we haven't compared the results with the vendors' engines across real rules yet.
+### How far along it is
+
+The MIR comes with opentide 1.6.0, which isn't released yet. Its [specification](/docs/specifications/specs/mir/) is public. The code that reads, checks and calculates with it is proved with Verus to do what the definition says. The translations from the query languages are tested, and [their proofs](https://github.com/opentidehq/opentide/issues/5237) have only just begun. We also haven't compared the results with the vendors' engines across real rules yet.
 
 A shared form for detection queries isn't a new idea. [Sigma](https://sigmahq.io/) is one by design, [Rosetta](https://github.com/JamesFromWork/Rosetta-SIEM-detection-rule-translator) translates rules through one, and in [ARuleCon](https://arxiv.org/abs/2604.06762) a language model writes one. Those are made for translating. We haven't found one that defines what a query means, down to a missing field, and that is made for checking.
 

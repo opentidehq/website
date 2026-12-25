@@ -16,16 +16,9 @@ const VENDORS = [
 ];
 const TOTAL = VENDORS.reduce((sum, { count }) => sum + count, 0);
 const WRONG = VENDORS.reduce((sum, { wrong }) => sum + wrong, 0);
-const KINDS = [
-  { count: 21, what: 'A wildcard where it is only a character', code: 'args in ("-o*", "--output*")' },
-  { count: 4, what: 'A value this field never has', code: 'TargetUserType != "NonInteractive"' },
-  { count: 2, what: 'A backslash that turns into a tab or a line end', code: '"C:\\tools\\new"' },
-  { count: 2, what: 'A query that Kusto refuses', code: 'two queries in one rule' },
-  { count: 1, what: 'A number compared as text', code: 'user.id >= 1000' },
-];
 /** How long `opentide validate query` took for all of them: the sweep runs in real time. */
 const TOOK = 2.6;
-const ENDS = [0.8 + TOOK + 0.8, 7.6, 11];
+const ENDS = [0.8 + TOOK + 0.8, 7.6];
 
 /** Which of the strokes are caught: spread over each vendor's part. */
 const CAUGHT: number[] = [];
@@ -44,7 +37,6 @@ export function Corpus() {
   const { at } = play;
   const seconds = clamp(at - 0.8, 0, TOOK);
   const swept = seconds / TOOK;
-  const kinds = between(at, ENDS[1] - 0.4, ENDS[2] - 0.6) * KINDS.length;
 
   useDrawing(canvas, (g, width, height) => {
     // Column by column, so that the four vendors lie side by side along the current.
@@ -111,15 +103,6 @@ export function Corpus() {
             <b>{name}</b>
             <span>{count.toLocaleString('en')} queries</span>
             <span>{wrong ? `${wrong} with a mistake` : 'none found'}</span>
-          </li>
-        ))}
-      </ul>
-      <ul className={styles.kinds}>
-        {KINDS.map(({ count, what, code }, i) => (
-          <li key={what} data-on={kinds > i || undefined}>
-            <strong>{count}</strong>
-            <span>{what}</span>
-            <code>{code}</code>
           </li>
         ))}
       </ul>
