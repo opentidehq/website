@@ -6,6 +6,35 @@ Each version's first paragraph is its summary: the GitHub Release and [opentide.
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-25
+
+Two deploy fixes in the connectors, for CrowdStrike and Sysdig. The language server is the same as in 1.5.1.
+
+### Fixed
+
+#### `opentide-connectors`
+
+- **CrowdStrike: a run that cannot persist state never deletes a rule it found by its marker** ([#4895](https://github.com/opentidehq/opentide/issues/4895)). Removing the schedule's `end` deletes a rule and creates it again. A pull request whose own copy was gone did that to production's rule. `deploy` now sends the rest of the update and warns `deployment_state_shard_kept`.
+- **Sysdig: finishing a pending rename joins no policy when the block names the rule again** ([#4941](https://github.com/opentidehq/opentide/issues/4941)). In a run that keeps production's rule, that rule could join policies that no binding recorded, so disabling it left it running.
+
+#### `opentide-compile`
+
+- **`Settings::kept_elsewhere` names the rule production binds on the same backend** ([#4895](https://github.com/opentidehq/opentide/issues/4895)). It answers in a run that cannot persist state, also when the run's own copy is recorded.
+
+## [1.5.1] - 2026-12-24
+
+The WASI build of the language server keeps answering under VS Code's WASM WASI Core host.
+
+### Fixed
+
+#### `opentide-workspace`
+
+- **`OsFs::read_dir` no longer panics when a WASI host fails to close a folder** ([#4885](https://github.com/opentidehq/opentide/issues/4885)). VS Code's `ms-vscode.wasm-wasi-core` answers `EBADF` to the second close of the workspace's root in a window, and `std::fs::ReadDir` asserts that a close succeeds, so the WASI module trapped and `workspace/diagnostic` was never answered. On WASI, folders are listed through `rustix`, which ignores the result of the close. Other systems list as before.
+
+#### `opentide-connectors`
+
+- **Sysdig: a rename to a rule found by its marker claims no other rule as its own** ([#4883](https://github.com/opentidehq/opentide/issues/4883)). `DeployRequest`, which is `#[non_exhaustive]`, gains a field and a builder method for it.
+
 ## [1.5.0] - 2026-12-24
 
 Sigma and SentinelOne's S1QL are checked as you type, field names are checked against vendor schemas, and large workspaces are fast again.
@@ -2369,7 +2398,9 @@ The first working server serves KQL, SPL and Tide YAML over stdio and WASM, with
 - **A frozen HighlightSpec with generated editor maps.** Semantic tokens use the standard LSP legend.
 - **Stdio and WASM hosts, with Zed, Helix and Neovim samples.**
 
-[Unreleased]: https://github.com/opentidehq/opentide/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/opentidehq/opentide/compare/v1.5.2...HEAD
+[1.5.2]: https://github.com/opentidehq/opentide/releases/tag/v1.5.2
+[1.5.1]: https://github.com/opentidehq/opentide/releases/tag/v1.5.1
 [1.5.0]: https://github.com/opentidehq/opentide/releases/tag/v1.5.0
 [1.4.1]: https://github.com/opentidehq/opentide/releases/tag/v1.4.1
 [1.4.0]: https://github.com/opentidehq/opentide/releases/tag/v1.4.0

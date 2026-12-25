@@ -575,6 +575,21 @@
     inset: 0;
     pointer-events: none;
   }
+  /* what the river shows until its water is drawn, and all it shows where that cannot be */
+  .still img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 30% 50%;
+  }
+  .river[data-live] .still {
+    display: none;
+  }
+  .river:not([data-live]) :is(canvas, .tags7) {
+    visibility: hidden;
+  }
   .river[data-near] {
     cursor: grab;
   }
@@ -798,54 +813,119 @@
   .laws q {
     color: var(--ink);
   }
-  /* who runs it */
+  /* who runs it: white tiles, so each logo keeps the ground it was drawn for */
   .users {
-    padding: clamp(40px, 4.6vw, 72px) 0;
-    border-bottom: 1px solid var(--line);
+    background: var(--blue);
+    color: #fff;
+  }
+  .users > .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 44px clamp(32px, 5.4vw, 92px);
+    align-items: center;
+  }
+  .users-t {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: clamp(20px, 2vw, 30px);
   }
   .users h2 {
-    font-size: 19px;
-    font-weight: 560;
-    letter-spacing: -0.02em;
-    color: var(--mut);
+    font-size: clamp(38px, 5vw, 76px);
   }
   .users ul {
     display: grid;
-    grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2.4fr));
-    gap: 28px clamp(24px, 3vw, 48px);
-    margin-top: 22px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .users li > a {
-    display: block;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    aspect-ratio: 1.16;
+    padding: clamp(16px, 1.6vw, 24px);
+    border-radius: var(--r);
+    background: #fff;
+    color: var(--blue);
     text-decoration: none;
   }
-  .users li > a:hover b {
-    text-decoration: underline;
-  }
   .u-logo {
-    display: flex;
-    align-items: center;
-    height: 72px;
+    flex: 1;
+    display: grid;
+    place-items: center;
   }
   .u-logo img {
     display: block;
-    max-width: 100%;
-    object-fit: contain;
-    object-position: left;
+    max-width: 92%;
+    height: auto;
   }
-  .users b {
+  .u-name {
     display: block;
-    margin-top: 16px;
-    font-size: 19px;
-    font-weight: 620;
-    letter-spacing: -0.025em;
-  }
-  .users p {
-    margin-top: 4px;
-    max-width: 30em;
-    font-size: 16px;
-    line-height: 1.45;
+    padding: 14px 24px 0 0;
+    border-top: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.4;
     color: var(--mut);
+  }
+  .u-name b {
+    display: block;
+    font-size: 17.5px;
+    font-weight: 620;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .users li svg {
+    position: absolute;
+    right: clamp(16px, 1.6vw, 24px);
+    bottom: clamp(18px, 1.8vw, 28px);
+    width: 14px;
+    height: 14px;
+    transition: transform 0.25s var(--out);
+  }
+  .users li > a:focus-visible {
+    outline-color: var(--sun);
+  }
+  @media (hover: hover) {
+    .users li > a:hover .u-name {
+      border-color: currentColor;
+    }
+    .users li > a:hover svg {
+      transform: translate(3px, -3px);
+    }
+  }
+  @media (max-width: 980px) {
+    .users > .wrap {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .users li > a {
+      aspect-ratio: 1.5;
+    }
+  }
+  @media (max-width: 620px) {
+    .users ul {
+      gap: 8px;
+    }
+    .users li > a {
+      aspect-ratio: auto;
+      min-height: 190px;
+      padding: 14px;
+    }
+    .u-logo img {
+      max-height: 42px;
+      object-fit: contain;
+    }
+    .u-name {
+      min-height: 72px;
+      padding: 10px 0 0;
+      font-size: 13.5px;
+    }
+    .u-name b {
+      font-size: 15px;
+    }
+    .users li svg {
+      display: none;
+    }
   }
   /* language server */
   .ls {
@@ -1549,6 +1629,69 @@
     letter-spacing: 0;
     color: var(--code-mut);
     margin-left: 5px;
+  }
+  /* the layer that is not there yet, and the queries that lie over it */
+  .pl.mir::before {
+    box-shadow: none;
+    border: 2px dashed var(--sun);
+  }
+  .pl.mir {
+    transition: none;
+  }
+  /* three layers are left, and the names of the upper two move beside them, off the layer below */
+  .low .pl.text > u,
+  .low .pl.tree > u {
+    left: calc(100% + 44px);
+    top: 0;
+    color: #fff;
+    animation: xr-name 0.6s 0.3s both;
+  }
+  @keyframes xr-name {
+    from {
+      opacity: 0;
+    }
+  }
+  .pl.mir > u {
+    color: #fff;
+    opacity: 1 !important;
+  }
+  .pl.mir > u i,
+  .xr-steps em {
+    font: 640 13px/1 var(--sans);
+    letter-spacing: 0;
+    background: var(--sun);
+    color: #0a0a0b;
+    border-radius: var(--s);
+    padding: 3px 7px;
+    margin-left: 6px;
+    white-space: nowrap;
+  }
+  .xr-steps a {
+    display: none;
+    margin: -2px 0 12px 30px;
+    width: fit-content;
+    color: #fff;
+    font-size: 15.5px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .xr-steps [aria-current] + a {
+    display: block;
+  }
+  .pl.mir .tk {
+    font: 500 13.5px/26px var(--mono) !important;
+    height: 26px;
+    color: var(--code-ink);
+    transition: background 0.15s;
+  }
+  .xl .pl.mir .tk {
+    font-size: 12px !important;
+  }
+  .pl.mir > em {
+    position: absolute;
+    font: 500 13px/24px var(--sans);
+    color: var(--sun);
+    white-space: nowrap;
   }
   .tk.hot {
     background: var(--sun) !important;
@@ -2560,7 +2703,6 @@
     .head,
     .get > div,
     .get ul,
-    .users ul,
     .start-g {
       grid-template-columns: minmax(0, 1fr);
     }
@@ -2584,14 +2726,11 @@
     .leaf + .leaf {
       border-left: 0;
     }
-    .stops {
-      display: flex;
-      overflow-x: auto;
-      margin-inline: calc(var(--gut) * -1);
-      padding-inline: var(--gut);
+    .stops b {
+      font-size: clamp(17px, 2.3vw, 22px);
     }
-    .stops button {
-      flex: 0 0 190px;
+    .stops span {
+      font-size: 14px;
     }
     .trail-f {
       flex-direction: column;
@@ -2655,11 +2794,23 @@
     .xr-steps li {
       border: 0 !important;
     }
-    .xr-steps li:not(:has([aria-current])) {
-      display: none;
+    /* the steps lie on one another, so the page keeps its height when the longest one comes */
+    .xr-steps {
+      display: grid;
     }
-    .xr-steps [aria-current] p {
-      min-height: 6em;
+    .xr-steps li {
+      grid-area: 1 / 1;
+    }
+    .xr-steps li:not(:has([aria-current])) {
+      visibility: hidden;
+    }
+    .xr-steps p {
+      max-height: none !important;
+      margin-top: 5px;
+      transition: none;
+    }
+    .xr-steps a {
+      display: block;
     }
     .xr-flip {
       margin-top: 4px;
@@ -2670,14 +2821,27 @@
       margin-top: 14px;
       padding: 11px 15px;
       font-size: 14px;
+      min-height: 118px;
     }
   }
   @media (max-width: 620px) {
     .river {
       height: 290px;
     }
+    .stops {
+      display: flex;
+      overflow-x: auto;
+      margin-inline: calc(var(--gut) * -1);
+      padding-inline: var(--gut);
+    }
     .stops button {
-      flex-basis: 158px;
+      flex: 0 0 158px;
+    }
+    .stops b {
+      font-size: 20px;
+    }
+    .stops span {
+      font-size: 15px;
     }
     .tags7 div {
       font-size: 12px;
@@ -3341,12 +3505,14 @@
     .xr-ex {
       top: 22px;
     }
+    /* from the top, so the title stays where it is while the steps open and close */
     .xr-side {
-      padding-top: 150px;
+      justify-content: flex-start;
+      padding-top: 118px;
       width: min(31%, 390px);
     }
     .xr {
-      height: clamp(760px, calc(100svh - 68px), 980px);
+      height: clamp(820px, calc(100svh - 68px), 980px);
     }
   }
   .lab::after {
@@ -3669,31 +3835,23 @@
   }
   /* v13: attackers and detections, with no numbers */
   .rush-c {
-    --rail: 132px;
     margin-top: 0;
+  }
+  /* the river runs from one side of the screen to the other */
+  .rush .rush-c canvas {
+    width: 100vw;
+    max-width: none;
+    height: clamp(440px, 38vw, 580px);
+    margin-left: calc(50% - 50vw);
   }
   .rush {
     margin-top: clamp(30px, 3.4vw, 52px);
-  }
-  .rl {
-    position: absolute;
-    right: 0;
-    top: 0;
-    width: calc(var(--rail) - 18px);
-    font-size: 18px;
-    font-weight: 640;
-    letter-spacing: -0.025em;
-    line-height: 1;
-  }
-  .rl.red {
-    color: #d42c22;
   }
   .rush-b {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 0 28px;
-    margin: 22px var(--rail, 132px) 0 0;
-    margin-right: 132px;
+    margin: 26px 0 0;
   }
   .rush-b button {
     display: flex;
@@ -3735,16 +3893,10 @@
     color: var(--ink);
   }
   @media (max-width: 700px) {
-    .rush-c {
-      --rail: 0px;
-      padding-top: 30px;
-    }
-    .rl {
-      width: auto;
-      font-size: 15.5px;
+    .rush .rush-c canvas {
+      height: 400px;
     }
     .rush-b {
-      margin-right: 0;
       grid-template-columns: minmax(0, 1fr);
     }
   }
@@ -3777,16 +3929,7 @@
   .loop canvas {
     display: block;
     width: 100%;
-    height: clamp(270px, 28vw, 400px);
-  }
-  .loop-s {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    margin-top: 12px;
-    text-align: center;
-    font-size: 17px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
+    height: clamp(540px, 43vw, 590px);
   }
   .loop .loop-b {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3801,13 +3944,15 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
+  @media (max-width: 660px) {
+    .loop canvas {
+      height: 490px;
+    }
+  }
   @media (max-width: 820px) {
     .loop .loop-b,
     .loop .laws {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .loop-s {
-      font-size: 13.5px;
     }
   }
 

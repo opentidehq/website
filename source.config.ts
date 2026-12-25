@@ -14,6 +14,8 @@ export const docs = defineDocs({
       rfc: z.string().optional(),
       version: z.coerce.string().optional(),
       schema_id: z.string().nullish(),
+      // The page's old anchors, and where each one's text is now.
+      moved: z.record(z.string(), z.string()).optional(),
     }),
     postprocess: {
       includeProcessedMarkdown: true,

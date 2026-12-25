@@ -749,6 +749,20 @@ test('generated specifications index sends AGENTS.md to GitHub', () => {
   assert.equal(out.includes(`${SPECS_BLOB}/AGENTS.md`), true);
 });
 
+test('verifyBuiltDocs wants a rendered note on some page of the guides', () => {
+  const outDir = tempDir('docs-sync-verify-note-');
+  const page = (path, html) => {
+    mkdirSync(join(outDir, path), { recursive: true });
+    writeFileSync(join(outDir, path, 'index.html'), html);
+  };
+  page('docs/usage/installation', '<div role="tablist"><button role="tab">uv</button></div>');
+  page('docs/usage', '<a class="card">How opentide works</a>');
+  page('docs/usage/quickstart', '<div class="steps"></div>');
+  assert.throws(() => verifyBuiltDocs(outDir), /no page with a rendered Callout/);
+  page('docs/usage/tutorial', '<aside class="note" data-type="info"></aside>');
+  assert.doesNotThrow(() => verifyBuiltDocs(outDir));
+});
+
 test('verifyBuiltDocs rejects a format spec that links RFCs without a rendered index', () => {
   const outDir = tempDir('docs-sync-verify-rfc-');
   mkdirSync(join(outDir, 'docs/usage/installation'), { recursive: true });

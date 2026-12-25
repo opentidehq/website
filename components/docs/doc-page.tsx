@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import type { TOCItemType } from 'fumadocs-core/toc';
 import type { NavItem } from '@/lib/docs-nav';
-import { Contents } from './contents';
+import { Contents, FoldedContents } from './contents';
 import { PageActions } from './page-actions';
 
 type DocPageProps = {
@@ -32,6 +32,7 @@ export function DocPage({ title, over, description, url, edit, toc = [], previou
         {description && <p className="lead">{description}</p>}
         <PageActions url={url} edit={edit} />
         {head}
+        <FoldedContents toc={toc} />
         <div className="body">{children}</div>
         {foot}
         {(previous || next) && (

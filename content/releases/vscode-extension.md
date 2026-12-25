@@ -7,6 +7,108 @@ those of the opentide release it ships, and every release is stable.
 
 ## [Unreleased]
 
+## [1.5.2] - 2026-12-25
+
+A redesigned sidebar, graph, ATT&CK matrix and deploy plan, with queries in colour everywhere. It
+carries opentide 1.5.2.
+
+### Added
+
+- **Details.** The view under the Catalogue says what is wrong with the open object, where it runs and what it is
+  linked to. It replaces Relations.
+- **Queries and YAML in colour, wherever they show.** The hover of a problem with a correction, the Details
+  view, explanation pages, query results and a tenant's errors show code in its own language's colours. VS
+  Code shows the messages of the Problems panel as plain text, so those stay plain.
+- **The graph's overview.** Every object on one card per ATT&CK tactic, with how many of the tactic's threats a rule
+  covers. Threats with no rule stand out.
+- **Why a rule is not sent.** The deploy plan lists the rules it leaves out, each with the reason, and offers
+  to plan every rule when none changed.
+- **Tab icons** for the graph, the matrix, query results and setup.
+- **opentide 1.6's `exclusions` and `explain query`** in Run Command. As with every deploy, the editor never
+  runs `exclusions hygiene --rearm`: run it in CI.
+
+### Changed
+
+- **The extension carries opentide 1.5.2.** It fixes two rare deploys from a pull request, one on
+  CrowdStrike and one on Sysdig
+  ([opentide 1.5.2](https://github.com/opentidehq/opentide/releases/tag/v1.5.2)).
+- **New icons.** A threat is a kraken, an objective a lighthouse and a rule a fish hook, drawn as outlines like
+  VS Code's own icons. The sidebar, the Explorer, tabs, Find Detection, hovers, the graph and its exports all
+  use them.
+- **The Catalogue opens on your rules**, then objectives and threats. Threat chains and the other groupings are
+  under **Group Catalogue By…**.
+- **The sidebar shows two views, and the rest when you ask.** Coverage, Platforms & Tenants and Health start
+  closed, and Activity is hidden. Turn it on in the sidebar's **…** menu.
+- **The Problems panel lists notes for open files only.** Notes fail no check, and a repository can have
+  hundreds. Set `opentide.diagnostics.notes` to `allFiles` to list them all.
+- **The graph opens on the object in the editor**, on cards you can read, with one row of tools.
+- **The ATT&CK matrix shows the whole grid**, one line a technique, and starts with how many techniques your rules
+  cover.
+- **The status bar says `opentide`**, and more only when there is something to do.
+- **Setup counts its steps from 1** and says what is missing once you leave a step. Its table says what
+  opentide does on each platform.
+- **A shorter command palette.** Commands that belong to one view are buttons of that view. Your keybindings
+  still work.
+- **The walkthrough** is shorter, and its examples are in colour.
+- **Faster in large repositories.** With 5,000 objects, the extension does about a quarter of the work it did
+  at start, while you type and when you save. The graph opens in under a second.
+- **An idle window rests with every opentide.** With a version before 1.6, or the runtime the extension
+  carries, it still asked for problems every two seconds. Now it asks again once a file or a setting changes.
+
+### Fixed
+
+- **Show in Graph opens on the object you asked for.** It could open on the whole repository instead.
+- **Preview Deploy offers every platform.** Graylog, Exabeam, Google SecOps, Datadog and Bitdefender were
+  missing from its options.
+- **Query results show whole timestamps.** Columns are as wide as their text in your editor's font.
+- **Screen readers say the rows of the deploy plan and the Search view by name**, not by their tooltip.
+- **Restarts with `opentide.wasi.host` set to `wasm-wasi` no longer pile up until the extension host
+  crashes.** Ending the language server there could hang in VS Code's Node, and every later one hung
+  behind it. When that happens now, the next start uses the launcher, the default host, until the
+  window is reloaded. A window whose folders are not on disk can't use it, so its log says to reload
+  ([#202](https://github.com/opentidehq/vscode-extension/issues/202)).
+
+## [1.5.1] - 2026-12-24
+
+Sigma and SentinelOne S1QL support, and opentide 1.5.1 inside the extension.
+
+### Upgrade
+
+1. With no opentide installed, the bundled one follows opentide's upgrade steps for 1.4.1 to 1.5.1
+   ([opentide releases](https://github.com/opentidehq/opentide/blob/development/docs/usage/releases.md)).
+   Run `opentide validate` and follow the steps that apply to you.
+
+### Added
+
+- **Sigma.** `.sigma` files are checked, coloured and completed as you type. A HarfangLab rule's
+  `sigma` block is checked against what HarfangLab accepts
+  ([opentide#1561](https://github.com/opentidehq/opentide/issues/1561)).
+- **SentinelOne S1QL.** `.s1ql` files and the queries of SentinelOne rules are highlighted and
+  checked as S1QL 2.0. A hunt's PowerQuery is checked too, and has no highlighting of its own
+  ([opentide#1562](https://github.com/opentidehq/opentide/issues/1562)).
+
+### Changed
+
+- **The extension carries opentide 1.5.1.** The editor, and the commands run with no opentide
+  installed, get its checks, its fixes and its faster language server
+  ([opentide 1.5.1](https://github.com/opentidehq/opentide/releases/tag/v1.5.1)).
+- **The opentide skills cover opentide 1.5.0.** The bundled skills move from 2.5.4 to 2.6.3, with
+  HarfangLab's Sigma rules, SentinelOne's S1QL 2.0 and pull-request staging on every platform
+  ([opentidehq/skills#75](https://github.com/opentidehq/skills/pull/75)).
+- **An idle window no longer asks for problems every two seconds.** With an installed opentide 1.6 or
+  later, the language server keeps the extension's request open until a problem changes. An older
+  opentide, and the runtime the extension carries, answer as before
+  ([opentidehq/opentide#4817](https://github.com/opentidehq/opentide/issues/4817)).
+
+### Fixed
+
+- **An empty folder can be set up.** Create a Detection Repository Here and Set Up Repository said
+  "This opentide has no `setup` command" in a folder with no opentide content, so a new repository
+  could not be started from the extension.
+- **A saved rule with a problem no longer keeps VS Code busy.** When the language server had already
+  reported everything `opentide validate` found in an open file, the extension wrote the same empty
+  list to the Problems panel 20 times a second until the next edit.
+
 ## [1.4.2] - 2026-12-20
 
 The agent skills the extension carries now cover opentide 1.4.1.

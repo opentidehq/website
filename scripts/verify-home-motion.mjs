@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 /**
- * Runs "Start from the threat" on the built home page (`out/`) the way a phone does. An animation
- * that stops throws nothing, so only a browser can tell. It checks that the story:
+ * Runs "Start from the threat" and the end of "One query, taken apart" on the built home page
+ * (`out/`) the way a phone does. An animation that stops throws nothing, so only a browser can
+ * tell. It checks that the query is lowered into the MIR with its layers and the page's height
+ * unchanged, that the two animations before them play to their last part, and that the story:
  *
  *   - goes on by itself after a thumb lands on a threat to scroll the page,
  *   - comes back after the phone took the graphics card away (the reader opened another app),
- *   - follows the buttons when the reader asked for reduced motion.
+ *   - follows the buttons when the reader asked for reduced motion,
+ *   - starts, with its six steps on the screen, on a folding phone that is open,
+ *   - starts again when the browser dropped the frame it owed,
+ *   - shows a still picture of each step where there is no WebGL.
  *
  *   node scripts/verify-home-motion.mjs [address]
  *
@@ -25,6 +30,7 @@ const TYPES = {
   '.css': 'text/css',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
   '.wasm': 'application/wasm',
 };
 const engine = process.env.BROWSER ?? 'chromium';
@@ -75,7 +81,81 @@ async function until(page, what, test, seconds = 60) {
   throw new Error(`${what}. Last seen: ${JSON.stringify(seen)}`);
 }
 
+/** The still picture that stands in the river, once it has loaded: its address, or null when it is hidden. */
+const still = () => {
+  const image = document.querySelector('#model .still img');
+  return image.checkVisibility() && image.complete && image.naturalWidth > 0 ? image.currentSrc : null;
+};
+
+/** What to change in a page before its scripts run, by check. */
+const before = {
+  'a dropped frame does not end the animation': () => {
+    // the frame asked for when the river comes on the screen never comes
+    const ask = window.requestAnimationFrame.bind(window);
+    const Observer = window.IntersectionObserver;
+    let river = false;
+    window.IntersectionObserver = class extends Observer {
+      constructor(callback, options) {
+        super((entries, self) => {
+          river = entries.at(-1).isIntersecting && entries[0].target.matches('#model .river');
+          callback(entries, self);
+          river = false;
+        }, options);
+      }
+    };
+    window.requestAnimationFrame = (callback) => {
+      if (!river || window.dropped) return ask(callback);
+      window.dropped = true;
+      return 0;
+    };
+  },
+  'a still picture stands in without WebGL': () => {
+    const context = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type === 'webgl2' ? null : context.call(this, type, ...rest);
+    };
+  },
+};
+
+/** An iPhone Duo open, one way and the other. */
+const OPEN = [
+  { width: 951, height: 585 },
+  { width: 669, height: 867 },
+];
+
 const checks = {
+  async 'it starts on an open folding phone'(page) {
+    for (const size of OPEN) {
+      await page.setViewportSize(size);
+      await page.evaluate(() => document.querySelector('#model .river').scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await until(page, `The water is not drawn at ${size.width}`, ({ water, labels }) => water > 0.2 && labels[0]);
+      const cut = await page.evaluate(() =>
+        [...document.querySelectorAll('#model [data-stops] button')].filter((b) => b.getBoundingClientRect().right > innerWidth || b.scrollWidth > b.clientWidth).length,
+      );
+      if (cut) throw new Error(`${cut} of the six steps do not fit at ${size.width}`);
+    }
+  },
+
+  async 'a dropped frame does not end the animation'(page) {
+    await page.waitForFunction(() => window.dropped, null, { timeout: 30000 });
+    await until(page, 'The animation never started', ({ water }) => water > 0.2, 30);
+  },
+
+  async 'a still picture stands in without WebGL'(page) {
+    await page.waitForFunction(still, null, { timeout: 10000 });
+    await page.evaluate(() => document.querySelectorAll('#model [data-stops] button')[4].click());
+    await page.waitForFunction(`(${still})()?.endsWith('-4.webp')`, null, { timeout: 10000 });
+  },
+
+  async 'the attackers and the loop play to their last part'(page) {
+    for (const part of ['#why-now', '#machine-speed']) {
+      await page.evaluate((id) => document.querySelector(`${id} canvas`).scrollIntoView({ block: 'center', behavior: 'instant' }), part);
+      await page.waitForFunction((id) => document.querySelector(`${id} .rush-b button:last-child`).getAttribute('aria-pressed') === 'true', part, {
+        timeout: 60000,
+      });
+    }
+  },
+
   async 'a thumb that scrolls past does not stop the story'(page) {
     await until(page, 'The water is not drawn', ({ water }) => water > 0.2);
     const grabbed = await page.evaluate(() => {
@@ -113,6 +193,38 @@ const checks = {
     await page.evaluate(() => document.querySelectorAll('#model [data-stops] button')[2].click());
     await until(page, 'The scene did not follow the button', ({ labels }) => labels[CLOUDTRAIL] && !labels[ALERT], 10);
   },
+
+  async 'the query is mended and lowered into the MIR without a jump'(page) {
+    const toStage = () => document.querySelector('#query .xr-stage').scrollIntoView({ block: 'center', behavior: 'instant' });
+    await page.waitForSelector('#query [data-xr-ex] button');
+    for (let i = 0; i < 4; i++) {
+      await page.evaluate(toStage);
+      await page.waitForTimeout(300);
+    }
+    // from the answer on, so the whole run is not waited for
+    await page.evaluate(() => {
+      [...document.querySelectorAll('#query .xr-steps button')].at(-2).click();
+      document.querySelector('#query [data-xr-play]').click();
+    });
+    const seen = await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const section = document.querySelector('#query');
+          const layers = [...section.querySelectorAll('.pl')];
+          const words = () => [...section.querySelectorAll('.pl.mir > .tk')].map((word) => Number(word.style.opacity));
+          const heights = new Set();
+          const start = performance.now();
+          (function frame() {
+            heights.add(section.offsetHeight);
+            const step = section.querySelector('.xr-steps [aria-current] b').textContent;
+            const landed = step.startsWith('MIR') && words().every((opacity) => opacity === 1);
+            if (!landed && performance.now() - start < 45_000) return requestAnimationFrame(frame);
+            resolve({ step, landed, heights: [...heights], kept: layers.every((layer) => layer.isConnected) });
+          })();
+        }),
+    );
+    if (!seen.landed || !seen.kept || seen.heights.length > 1) throw new Error(`It jumped or stopped: ${JSON.stringify(seen)}`);
+  },
 };
 
 const site = process.argv[2] ? { address: process.argv[2], close() {} } : await serve();
@@ -128,6 +240,7 @@ for (const [name, check] of Object.entries(checks)) {
     reducedMotion: name.includes('reduced motion') ? 'reduce' : 'no-preference',
   });
   const page = await context.newPage();
+  if (before[name]) await page.addInitScript(before[name]);
   try {
     await page.goto(site.address, { waitUntil: 'load' });
     await page.waitForSelector('#model [data-stops] button');
@@ -147,4 +260,4 @@ for (const [name, check] of Object.entries(checks)) {
 await browser.close();
 site.close();
 if (failed) process.exit(1);
-console.log(`"Start from the threat" works on a phone (${engine})`);
+console.log(`The home page's animations work on a phone (${engine})`);

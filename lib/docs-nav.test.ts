@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Folder, Node, Root } from 'fumadocs-core/page-tree';
-import { docsNav, groupsOf, neighbours, tabOf } from './docs-nav.ts';
+import { docsNav, groupsOf, neighbours, tabOf, trailOf } from './docs-nav.ts';
 
 const page = (name: string, url: string): Node => ({ type: 'page', name, url });
 const folder = (name: string, children: Node[]): Folder => ({ type: 'folder', name, children });
@@ -26,8 +26,7 @@ const names = (id: string) => nav.find((tab) => tab.id === id)?.groups.map(({ ti
 
 test('pages are sorted by what a reader came to do', () => {
   assert.deepEqual(names('start'), [
-    ['Start', 'Quickstart'],
-    ['Understand', 'Threats, objectives, rules'],
+    ['Try it', 'Quickstart'],
   ]);
   assert.deepEqual(names('mcp'), [
     ['MCP server', 'Overview'],
@@ -37,7 +36,8 @@ test('pages are sorted by what a reader came to do', () => {
 
 test('a page nobody has sorted yet still shows', () => {
   assert.deepEqual(names('guides'), [
-    ['Check', 'Alert budgets'],
+    ['Write', 'Threats, objectives, rules'],
+    ['Tune', 'Alert budgets'],
     ['More', 'Brand new'],
   ]);
   assert.deepEqual(names('commands')?.at(-1), ['More', 'opentide zap']);
@@ -60,6 +60,17 @@ test('the next page is the next one of the menu', () => {
   const mcp = tabOf(nav, '/docs/mcp');
   assert.deepEqual(neighbours(mcp, '/docs/mcp/'), { previous: undefined, next: { name: 'Query', url: '/docs/mcp/query' } });
   assert.deepEqual(neighbours(mcp, '/docs/elsewhere'), {});
+});
+
+test('a page says where it is', () => {
+  assert.deepEqual(trailOf(tabOf(nav, '/docs/cli/validate/'), '/docs/cli/validate/'), ['Commands', 'Check']);
+  assert.deepEqual(trailOf(tabOf(nav, '/docs/mcp'), '/docs/mcp'), ['MCP server']);
+  assert.deepEqual(trailOf(undefined, '/docs/nowhere'), []);
+});
+
+test('a command shows as it is typed', () => {
+  const check = nav.find(({ id }) => id === 'commands')?.groups.find(({ title }) => title === 'Check');
+  assert.deepEqual(check?.items, [{ name: 'validate', url: '/docs/cli/validate', code: true }]);
 });
 
 test('a group without pages is left out', () => {

@@ -3,11 +3,12 @@ import { notFound } from 'next/navigation';
 import { DiagnosticIndex } from '@/components/docs/diagnostic-index';
 import { DiagnosticMarkdown } from '@/components/docs/diagnostic-markdown';
 import { DocPage } from '@/components/docs/doc-page';
+import { MovedAnchors } from '@/components/docs/moved-anchors';
 import { pageComponents } from '@/components/docs/page-components';
 import { Moved, movedMetadata } from '@/components/site/moved';
 import { diagnosticFamilies, plainMeaning } from '@/lib/diagnostics';
 import { getGithubUrl } from '@/lib/docs-github-url';
-import { docsNav, neighbours, tabOf } from '@/lib/docs-nav';
+import { docsNav, neighbours, tabOf, trailOf } from '@/lib/docs-nav';
 import { docMetadata, getDiagnostics, isDiagnosticsPage, source } from '@/lib/source';
 
 type Props = { params: Promise<{ slug: string[] }> };
@@ -39,12 +40,14 @@ export default async function Page({ params }: Props) {
   return (
     <DocPage
       title={page.data.title}
+      over={trailOf(tab, page.url).join(' / ')}
       description={page.data.description}
       url={page.url}
       edit={getGithubUrl(slug, page.path)}
       toc={families.length > 0 ? families.map(({ name, id }) => ({ title: name, url: `#${id}`, depth: 2 })) : page.data.toc}
       {...neighbours(tab, page.url)}
     >
+      {page.data.moved && <MovedAnchors to={page.data.moved} />}
       {families.length > 0 ? (
         <>
           <DiagnosticMarkdown codes={codes}>{intro}</DiagnosticMarkdown>

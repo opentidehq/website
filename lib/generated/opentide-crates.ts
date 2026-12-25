@@ -12,7 +12,7 @@ export type GeneratedCrate = {
 };
 
 /** The opentide commit the list was read from. */
-export const CRATES_SOURCE = "bf9fae63baf4e91498fad76e23fac9813401bfea";
+export const CRATES_SOURCE = "1b821c7068e40389198b75aad88165d5d1e88478";
 
 export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide", description: "The opentide Rust SDK: open a Tide workspace, validate and lint it, read its catalogue and coverage, plan a deploy, run the command line. The only opentide crate with a stability promise." },
@@ -32,13 +32,17 @@ export const GENERATED_OPENTIDE_CRATES: readonly GeneratedCrate[] = [
   { name: "opentide-highlight", description: "opentide engine component: HighlightSpec loader, semantic tokens, and generated editor maps. Internal: depend on the opentide crate." },
   { name: "opentide-kql", description: "opentide engine component: I/O-free KQL engine (parse, HIR, catalog, profiles). Internal: depend on the opentide crate." },
   { name: "opentide-kuery", description: "opentide engine component: I/O-free Kibana Query Language (kuery) engine. Internal: depend on the opentide crate." },
+  { name: "opentide-lower", description: "opentide engine component: lowers detection queries to the detection MIR (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-lsp", description: "opentide engine component: the language server (stdio LSP, one message at a time, and the opentide-lsp binary). Internal: depend on the opentide facade (its `lsp` feature)." },
   { name: "opentide-lucene", description: "opentide engine component: I/O-free Lucene query syntax engine. Internal: depend on the opentide crate." },
+  { name: "opentide-mir", description: "opentide engine component: the detection MIR, the one language every detection query lowers to, proved in full (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-ocsf", description: "opentide engine component: Open Cybersecurity Schema Framework catalog (categories, classes, objects, attributes, enums) shared by the query engines (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-parse", description: "opentide engine component: the language-agnostic parsing toolkit of the pure-Rust parsers (logos token source, event parser, lossless rowan trees). Internal: depend on the opentide crate." },
+  { name: "opentide-real", description: "opentide engine component: the functions of doubles that the detection MIR's proofs take as given (I/O-free). Internal: depend on the opentide crate." },
   { name: "opentide-s1ql", description: "opentide engine component: I/O-free S1QL 2.0 engine (SentinelOne STAR rule bodies). Internal: depend on the opentide crate." },
   { name: "opentide-schema", description: "opentide engine component: the Tide model as Rust code (serde, garde, schemars). Internal: depend on the opentide facade." },
   { name: "opentide-schema-derive", description: "opentide engine component: #[derive(FromNode)], the structural conversion of opentide-schema's models from the YAML node tree. Internal: depend on the opentide facade." },
+  { name: "opentide-semantics", description: "opentide engine component: what a detection query means, as Verus specifications (the detection MIR, specs/mir.md); a normal build erases them. Internal: depend on the opentide crate." },
   { name: "opentide-sigma", description: "opentide engine component: I/O-free Sigma engine (detection, correlation and filter documents; the standard and HarfangLab dialects). Internal: depend on the opentide crate." },
   { name: "opentide-spec", description: "opentide engine component: the ghost specifications and lemmas opentide's Verus proofs share (UTF-8 and UTF-16 lengths, splices, sorted spans); a normal build erases them. Internal: depend on the opentide crate." },
   { name: "opentide-spl", description: "opentide engine component: I/O-free SPL engine (parse, catalog, diagnostics). Internal: depend on the opentide crate." },

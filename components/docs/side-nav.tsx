@@ -7,9 +7,18 @@ import { type NavGroup, type NavTab, tabOf } from '@/lib/docs-nav';
 
 /** The manual's sections, over every page of it. */
 export function DocsTabs({ tabs, label }: { tabs: { id: string; title: string; url: string; on: boolean }[]; label: string }) {
+  const row = useRef<HTMLDivElement>(null);
+  const open = tabs.find(({ on }) => on)?.id;
+
+  // On a phone the row is wider than the screen: it starts at the section that is open.
+  useEffect(() => {
+    const current = row.current?.querySelector<HTMLElement>('[aria-current]');
+    if (row.current && current) row.current.scrollLeft = current.offsetLeft - (row.current.clientWidth - current.offsetWidth) / 2;
+  }, [open]);
+
   return (
     <nav className="dtabs" aria-label={label}>
-      <div className="wrap">
+      <div className="wrap" ref={row}>
         {tabs.map(({ id, title, url, on }) => (
           <Link key={id} href={url} aria-current={on ? 'true' : undefined}>
             {title}

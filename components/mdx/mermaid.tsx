@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 
 const THEME = {
   fontFamily: 'var(--sans)',
@@ -63,8 +63,9 @@ export function Mermaid({ chart }: { chart: string }) {
     };
   }, [chart, id]);
 
+  const wide = Number(svg?.match(/viewBox="[-\d.]+ [-\d.]+ ([\d.]+)/)?.[1] ?? 0);
   return svg ? (
-    <div className="chart" dangerouslySetInnerHTML={{ __html: svg }} />
+    <div className="chart" style={{ '--wide': wide } as CSSProperties} dangerouslySetInnerHTML={{ __html: svg }} />
   ) : (
     <div ref={box} className="chart">
       <pre>{chart}</pre>
