@@ -438,6 +438,9 @@
     gap: 14px 20px;
     margin-top: 16px;
   }
+  .lint-filters + .count {
+    margin: 20px 0 12px;
+  }
   .lint-filters label {
     display: grid;
     gap: 6px;

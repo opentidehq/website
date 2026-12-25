@@ -2,7 +2,7 @@ import { DiagnosticMarkdown } from '@/components/docs/diagnostic-markdown';
 import { DocPage } from '@/components/docs/doc-page';
 import { Moved, movedMetadata } from '@/components/site/moved';
 import { codeUrl, diagnosticFamilies, plainMeaning, referenceNames, referenceSlugs, type Diagnostic, type ReferenceName } from '@/lib/diagnostics';
-import { getGithubUrl } from '@/lib/docs-github-url';
+import { getGithubUrl, getLintGithubUrl } from '@/lib/docs-github-url';
 import { getCodeUrls, getDiagnosticMarkdownAddress, getPageImage, getReferences, source } from '@/lib/source';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
@@ -69,7 +69,7 @@ export default async function Page({ params }: Props) {
         </DiagnosticMarkdown>
       }
       url={codeUrl(name, code)}
-      edit={getGithubUrl(page.slugs, page.path)}
+      edit={name === 'lint-rules' ? getLintGithubUrl(code) : getGithubUrl(page.slugs, page.path)}
       previous={neighbour(at - 1)}
       next={neighbour(at + 1)}
     >

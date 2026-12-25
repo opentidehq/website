@@ -6,6 +6,10 @@ export function toSourceMarkdownPath(pagePath: string): string {
   return pagePath.replace(/\.mdx$/i, '.md');
 }
 
+/** A lint's page is written in a file of its own; the page of all of them is generated. */
+export const getLintGithubUrl = (code: string) =>
+  `https://github.com/opentidehq/opentide/blob/development/data/catalogs/lints/pages/${code}.toml`;
+
 export function getGithubUrl(slug: string[] | undefined, pagePath: string): string {
   const markdownPath = toSourceMarkdownPath(pagePath);
   const section = slug?.[0];
