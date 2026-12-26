@@ -98,8 +98,9 @@ const air = (i: number) => ({ 16: 0.45, 17: 0.9, 20: 0.45 })[i] ?? 0;
 /** One query, taken down to its skeleton and built up again into something that can be checked. */
 export function Peel() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
-  const step = STARTS.findLastIndex((from) => play.at >= from);
+  const layer = (at: number) => STARTS.findLastIndex((from) => at >= from);
+  const play = usePlay(root, ENDS, layer);
+  const step = layer(play.at);
   const tree = step >= 2;
   return (
     <div className={styles.code} ref={root}>

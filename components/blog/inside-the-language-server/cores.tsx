@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { SUN } from '../python-to-rust/stage';
 import { Controls } from '../figure';
-import { between, clamp, usePlay, useDrawing } from './play';
+import { between, clamp, usePlay, useDrawing, type Play } from './play';
 import { part } from './strokes';
 import styles from './post.module.css';
 
@@ -55,9 +55,11 @@ function share(cores: number): Job[] {
 }
 const SHARES = RUNS.map(({ cores }) => share(cores));
 
-function Field({ jobs, done }: { jobs: Job[]; done: number }) {
+function Field({ jobs, took, play }: { jobs: Job[]; took: number; play: Play }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  useDrawing(canvas, (g, width, height) => {
+  const share = (at: number) => between(Math.max(0, at - FROM), 0, took);
+  useDrawing(canvas, play, (g, width, height, at) => {
+    const done = share(at);
     const columns = Math.max(20, Math.round(Math.sqrt((OBJECTS * width) / height / 2.2) / BATCH) * BATCH);
     const rows = Math.ceil(OBJECTS / columns);
     const [dx, dy] = [width / columns, height / rows];
@@ -77,24 +79,28 @@ function Field({ jobs, done }: { jobs: Job[]; done: number }) {
       g.strokeStyle = COLOURS[i] ?? 'rgba(174,188,255,.22)';
       g.stroke(strokes);
     });
-  });
+  }, share);
   return <canvas ref={canvas} aria-hidden="true" />;
 }
 
 /** The same 5,000 objects with one, two and four cores, side by side and in real time. */
 export function Cores() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
-  const seconds = Math.max(0, play.at - FROM);
+  const clocks = (at: number) => {
+    const seconds = Math.max(0, at - FROM);
+    return RUNS.map(({ took }) => [seconds >= took, Math.min(seconds, took).toFixed(2)] as const);
+  };
+  const play = usePlay(root, ENDS, clocks);
+  const shown = clocks(play.at);
   return (
     <div className={styles.panel} ref={root}>
       <ul className={styles.cores}>
         {RUNS.map(({ cores, took }, i) => (
-          <li key={cores} data-done={seconds >= took || undefined}>
+          <li key={cores} data-done={shown[i][0] || undefined}>
             <span>{cores === 1 ? '1 core' : `${cores} cores`}</span>
-            <Field jobs={SHARES[i]} done={between(seconds, 0, took)} />
+            <Field jobs={SHARES[i]} took={took} play={play} />
             <strong>
-              {Math.min(seconds, took).toFixed(2)}&nbsp;<small>s</small>
+              {shown[i][1]}&nbsp;<small>s</small>
             </strong>
           </li>
         ))}

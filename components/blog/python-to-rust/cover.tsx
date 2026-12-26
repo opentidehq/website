@@ -41,6 +41,11 @@ export function Cover() {
     host.addEventListener('pointermove', move);
     host.addEventListener('pointerleave', leave);
 
+    // the strokes' ends and the points where they cross, filled again on every frame
+    const first: number[] = [];
+    const second: number[] = [];
+    const points: number[] = [];
+
     const swell = (px: number, line: number) =>
       Math.sin(px * 0.0072 + line * 0.16 + time * 0.42) * 7 +
       Math.sin(px * 0.0031 - line * 0.09 - time * 0.27) * 11;
@@ -67,20 +72,26 @@ export function Cover() {
         );
       };
 
-      const first: number[] = [];
+      let n = 0;
       for (let line = -4; line < lines; line++) {
         let before = 0;
         for (let px = -step; px <= W + step; px += step) {
           const py = line * gap + swell(px, line);
-          if (px >= 0) first.push(px - step, before, px, py);
+          if (px >= 0) {
+            first[n++] = px - step;
+            first[n++] = before;
+            first[n++] = px;
+            first[n++] = py;
+          }
           before = py;
         }
       }
+      first.length = n;
       field.begin();
       field.group(first, SKY, 0.72, 1.15);
 
-      const second: number[] = [];
-      const points: number[] = [];
+      n = 0;
+      let crossed = 0;
       for (let line = -4; line < lines; line++) {
         let before = 0;
         let last = 0;
@@ -89,15 +100,23 @@ export function Cover() {
           const off = apart(px, base);
           const py = base + off * gap;
           if (px >= 0) {
-            second.push(px - step, last, px, py);
+            second[n++] = px - step;
+            second[n++] = last;
+            second[n++] = px;
+            second[n++] = py;
             const from = Math.floor(before);
             const to = Math.floor(off);
-            if (from !== to && Math.max(Math.abs(before), Math.abs(off)) > 0.6) points.push(px - step / 2, py);
+            if (from !== to && Math.max(Math.abs(before), Math.abs(off)) > 0.6) {
+              points[crossed++] = px - step / 2;
+              points[crossed++] = py;
+            }
           }
           before = off;
           last = py;
         }
       }
+      second.length = n;
+      points.length = crossed;
       field.group(second, '#ffffff', 1, 1.15);
 
       g.fillStyle = SUN;

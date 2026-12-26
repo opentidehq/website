@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore, type RefObject } from 'react';
 
-export const BLUE = '#001489';
-export const SUN = '#ffcc00';
-export const SKY = '#aebcff';
+export { BLUE, SKY, SUN } from './colours';
 
 const CALM = '(prefers-reduced-motion: reduce)';
 
@@ -43,6 +41,71 @@ export function useFirstSight(ref: RefObject<Element | null>, enter: () => void,
     watch.observe(element);
     return () => watch.disconnect();
   }, [ref, share]);
+}
+
+/**
+ * A clock of `length` seconds that starts when `run` is set or changes, and stops at 0. While the
+ * element is near the screen, `show` is called on every frame with the seconds gone. Away from it
+ * nothing is drawn, but the clock goes on: it wakes only at `turns`, the seconds at which words
+ * change, so that they are right for whoever reads them.
+ */
+export function useClock(ref: RefObject<Element | null>, run: number, length: number, turns: readonly number[], show: (seconds: number) => void) {
+  const latest = useRef({ turns, show });
+  useEffect(() => {
+    latest.current = { turns, show };
+  });
+  useEffect(() => {
+    const element = ref.current;
+    if (!run || !element) return;
+    let frame = 0;
+    let timer = 0;
+    let start = 0;
+    let over = false;
+    const tell = (now: number) => {
+      start ||= now;
+      const spent = Math.min(length, (now - start) / 1000);
+      over = spent >= length;
+      latest.current.show(spent);
+      return spent;
+    };
+    const tick = (now: number) => {
+      tell(now);
+      if (!over) frame = requestAnimationFrame(tick);
+    };
+    const sleep = () => {
+      if (over) return;
+      start ||= performance.now();
+      const spent = (performance.now() - start) / 1000;
+      const turn = latest.current.turns.find((t) => t > spent) ?? length;
+      // Turns that come close together are told together.
+      timer = window.setTimeout(
+        () => {
+          tell(performance.now());
+          sleep();
+        },
+        Math.max(250, (turn - spent) * 1000),
+      );
+    };
+    const halt = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+    };
+    frame = requestAnimationFrame(tick);
+    // A margin, so that the figure is up to date before it can be seen.
+    const watch = new IntersectionObserver(
+      (entries) => {
+        halt();
+        if (!entries[entries.length - 1].isIntersecting) sleep();
+        else if (!over) frame = requestAnimationFrame(tick);
+      },
+      { rootMargin: '200px 0px' },
+    );
+    watch.observe(element);
+    return () => {
+      halt();
+      watch.disconnect();
+    };
+  }, [ref, run, length]);
 }
 
 export interface Scene {

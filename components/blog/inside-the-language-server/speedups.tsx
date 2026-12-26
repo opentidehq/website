@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import { SKY, SUN } from '../python-to-rust/stage';
 import { Controls } from '../figure';
-import { between, usePlay, useDrawing } from './play';
+import { between, clamp, usePlay, useDrawing, type Play } from './play';
 import { mix, part } from './strokes';
 import styles from './post.module.css';
 
@@ -22,9 +22,10 @@ const ROWS = 15;
 const time = (ms: number, unit: string) => (unit === 'µs' ? `${Math.round(ms * 1000)}\u00a0µs` : `${ms < 1 ? ms.toFixed(2) : ms < 10 ? Number(ms.toFixed(1)) : Math.round(ms)}\u00a0ms`);
 
 /** 300 grains are the time it took. The ones that were not needed run out, and what stays is the time it takes. */
-function Sand({ stays, at }: { stays: number; at: number }) {
+function Sand({ stays, from, play }: { stays: number; from: number; play: Play }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  useDrawing(canvas, (g, width, height) => {
+  useDrawing(canvas, play, (g, width, height, now) => {
+    const at = now - from;
     const cell = Math.min(width / COLUMNS, height / (ROWS + 3));
     const size = cell * 0.62;
     const floor = height;
@@ -65,6 +66,12 @@ function Sand({ stays, at }: { stays: number; at: number }) {
     g.fill(lies);
     g.fillStyle = 'rgba(255,255,255,.35)';
     g.fillRect(0, floor - 1, COLUMNS * cell, 1);
+  }, (now, width, height) => {
+    // Nothing moves before 0.05 s, or once the last grain has started and has then either fallen
+    // out of the picture or come to rest (0.4 s).
+    const cell = Math.min(width / COLUMNS, height / (ROWS + 3));
+    const falling = (Math.sqrt(30 * 30 + 3600 * (ROWS + 1) * cell) - 30) / 1800;
+    return clamp(now - from, 0.05, 0.05 + 0.75 + 0.12 + Math.max(0.4, falling));
   });
   return <canvas ref={canvas} aria-hidden="true" />;
 }
@@ -72,21 +79,20 @@ function Sand({ stays, at }: { stays: number; at: number }) {
 /** How long four pieces of work took before one change to opentide, and after it. */
 export function SpeedUps() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
+  const times = (at: number) => GAINS.map(({ was, now, unit }, i) => time(was + (now - was) * between(at, 0.6 + i * EACH + 0.05, 0.6 + i * EACH + 1.2), unit));
+  const play = usePlay(root, ENDS, times);
+  const shown = times(play.at);
   return (
     <div className={styles.panel} ref={root}>
       <ul className={styles.gains}>
-        {GAINS.map(({ what, was, now, unit }, i) => {
-          const from = 0.6 + i * EACH;
-          return (
-            <li key={what}>
-              <span>{what}</span>
-              <Sand stays={now / was} at={play.at - from} />
-              <strong>{time(was + (now - was) * between(play.at, from + 0.05, from + 1.2), unit)}</strong>
-              <span>was {time(was, unit)}</span>
-            </li>
-          );
-        })}
+        {GAINS.map(({ what, was, now, unit }, i) => (
+          <li key={what}>
+            <span>{what}</span>
+            <Sand stays={now / was} from={0.6 + i * EACH} play={play} />
+            <strong>{shown[i]}</strong>
+            <span>was {time(was, unit)}</span>
+          </li>
+        ))}
       </ul>
       <Controls player={play} />
     </div>

@@ -38,13 +38,18 @@ const BOX = [21, 13];
 /** One small rule in memory: as eight scattered values, then as three rows. */
 export function Flat() {
   const root = useRef<HTMLDivElement>(null);
-  const play = usePlay(root, ENDS);
-  const { at, step } = play;
-  const flat = at > ENDS[1] + 0.3;
-  const jumps = between(at, ENDS[0] + 0.2, ENDS[1] - 0.4) * READ.length;
-  const sweep = between(at, ENDS[2] + 0.3, ENDS[2] + 1.7) * VALUES.length;
-  const reading = flat ? (sweep > 0 && sweep < VALUES.length ? Math.floor(sweep) : -1) : jumps > 0 && jumps < READ.length ? READ[Math.floor(jumps)] : -1;
-  const met = (i: number) => (flat ? sweep > i : jumps > READ.indexOf(i));
+  /** Whether the values lie in rows yet, which one is being read, and which have been read. */
+  const memory = (at: number) => {
+    const flat = at > ENDS[1] + 0.3;
+    const jumps = between(at, ENDS[0] + 0.2, ENDS[1] - 0.4) * READ.length;
+    const sweep = between(at, ENDS[2] + 0.3, ENDS[2] + 1.7) * VALUES.length;
+    const reading = flat ? (sweep > 0 && sweep < VALUES.length ? Math.floor(sweep) : -1) : jumps > 0 && jumps < READ.length ? READ[Math.floor(jumps)] : -1;
+    return [flat, reading, VALUES.map((_, i) => (flat ? sweep > i : jumps > READ.indexOf(i)))] as const;
+  };
+  const play = usePlay(root, ENDS, memory);
+  const { step } = play;
+  const [flat, reading, read] = memory(play.at);
+  const met = (i: number) => read[i];
   const centre = (i: number) => [VALUES[i].at[0] + BOX[0] / 2, VALUES[i].at[1] + BOX[1] / 2];
   return (
     <div className={styles.code} ref={root}>
