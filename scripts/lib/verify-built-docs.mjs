@@ -98,13 +98,26 @@ export function verifyBuiltDocs(outDir) {
   };
 }
 
-/** The page of all the codes stays a list, and the links on it lead to a page for each. */
-export function verifyDiagnostics(outDir) {
-  const list = readHtml(outDir, 'docs/cli/diagnostics/index.html');
-  const codes = new Set([...list.matchAll(/href="\/docs\/cli\/diagnostics\/([a-z0-9_]+)\/"/g)].map((match) => match[1]));
-  if (codes.size === 0) throw new Error('/docs/cli/diagnostics lists no code');
+/** The codes a page lists, each with a page below it. */
+function listedCodes(outDir, name) {
+  const list = readHtml(outDir, `docs/cli/${name}/index.html`);
+  const codes = [...new Set([...list.matchAll(new RegExp(`href="/docs/cli/${name}/([a-z0-9_]+)/"`, 'g'))].map((match) => match[1]))];
+  if (codes.length === 0) throw new Error(`/docs/cli/${name} lists no code`);
   for (const code of codes) {
-    if (!existsSync(join(outDir, 'docs/cli/diagnostics', code, 'index.html'))) throw new Error(`/docs/cli/diagnostics/${code}/ was not built`);
+    if (!existsSync(join(outDir, 'docs/cli', name, code, 'index.html'))) throw new Error(`/docs/cli/${name}/${code}/ was not built`);
+  }
+  return codes;
+}
+
+/**
+ * The pages of codes stay lists, and the links on them lead to a page for each. A lint was a
+ * diagnostic code once, so its old address leads to its page.
+ */
+export function verifyDiagnostics(outDir) {
+  listedCodes(outDir, 'diagnostics');
+  if (!existsSync(join(outDir, 'docs/cli/lint-rules/index.html'))) return;
+  for (const code of listedCodes(outDir, 'lint-rules')) {
+    if (!readHtml(outDir, `docs/cli/diagnostics/${code}/index.html`).includes(`/docs/cli/lint-rules/${code}/`)) throw new Error(`/docs/cli/diagnostics/${code}/ does not lead to the lint`);
   }
 }
 

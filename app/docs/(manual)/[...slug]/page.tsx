@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { DiagnosticIndex } from '@/components/docs/diagnostic-index';
 import { DiagnosticMarkdown } from '@/components/docs/diagnostic-markdown';
+import { LintIndex } from '@/components/docs/lint-index';
 import { DocPage } from '@/components/docs/doc-page';
 import { MovedAnchors } from '@/components/docs/moved-anchors';
 import { pageComponents } from '@/components/docs/page-components';
@@ -9,7 +10,7 @@ import { Moved, movedMetadata } from '@/components/site/moved';
 import { diagnosticFamilies, plainMeaning } from '@/lib/diagnostics';
 import { getGithubUrl } from '@/lib/docs-github-url';
 import { docsNav, neighbours, tabOf, trailOf } from '@/lib/docs-nav';
-import { docMetadata, getDiagnostics, isDiagnosticsPage, source } from '@/lib/source';
+import { docMetadata, getCodeUrls, getReferences, referenceOf, source } from '@/lib/source';
 
 type Props = { params: Promise<{ slug: string[] }> };
 
@@ -24,16 +25,23 @@ export default async function Page({ params }: Props) {
   const page = source.getPage(slug);
   if (!page) notFound();
 
-  const { intro, diagnostics } = await getDiagnostics();
-  const codes = new Set(diagnostics.map(({ code }) => code));
+  const urls = await getCodeUrls();
+  const reference = referenceOf(page);
+  const references = await getReferences();
   // Each code has a page of its own, so the codes' page is the way to them and not all their text.
-  const families = isDiagnosticsPage(page)
-    ? diagnosticFamilies(diagnostics).map(({ name, diagnostics: members }) => ({
-        name,
-        id: `family-${name.replace(/\W+/g, '-').toLowerCase()}`,
-        entries: members.map(({ code, meaning }) => ({ code, text: plainMeaning(meaning) })),
-      }))
-    : [];
+  const families =
+    reference === 'diagnostics'
+      ? diagnosticFamilies(references.diagnostics.diagnostics).map(({ name, diagnostics: members }) => ({
+          name,
+          id: `family-${name.replace(/\W+/g, '-').toLowerCase()}`,
+          entries: members.map(({ code, meaning }) => ({ code, text: plainMeaning(meaning) })),
+        }))
+      : [];
+  const lints =
+    reference === 'lint-rules'
+      ? references['lint-rules'].diagnostics.map(({ code, meaning, group, level, platforms }) => ({ code, text: plainMeaning(meaning), group, level, platforms }))
+      : [];
+  const listed = families.length > 0 || lints.length > 0;
   const Body = page.data.body;
   const tab = tabOf(docsNav(source.getPageTree()), page.url);
 
@@ -44,17 +52,17 @@ export default async function Page({ params }: Props) {
       description={page.data.description}
       url={page.url}
       edit={getGithubUrl(slug, page.path)}
-      toc={families.length > 0 ? families.map(({ name, id }) => ({ title: name, url: `#${id}`, depth: 2 })) : page.data.toc}
+      toc={listed ? families.map(({ name, id }) => ({ title: name, url: `#${id}`, depth: 2 })) : page.data.toc}
       {...neighbours(tab, page.url)}
     >
       {page.data.moved && <MovedAnchors to={page.data.moved} />}
-      {families.length > 0 ? (
+      {listed && reference ? (
         <>
-          <DiagnosticMarkdown codes={codes}>{intro}</DiagnosticMarkdown>
-          <DiagnosticIndex families={families} />
+          <DiagnosticMarkdown urls={urls}>{references[reference].intro}</DiagnosticMarkdown>
+          {lints.length > 0 ? <LintIndex lints={lints} /> : <DiagnosticIndex families={families} moved={references['lint-rules'].diagnostics.map(({ code }) => code)} />}
         </>
       ) : (
-        <Body components={pageComponents(page, codes)} />
+        <Body components={pageComponents(page, urls)} />
       )}
     </DocPage>
   );

@@ -1,7 +1,7 @@
 import { docs, blogPosts } from 'collections/server';
 import { llms, loader } from 'fumadocs-core/source';
 import { toFumadocsSource } from 'fumadocs-mdx/runtime/server';
-import { diagnosticHref, diagnosticsRoute, diagnosticsSlugs, diagnosticUrl, parseDiagnostics, plainMeaning, type Diagnostic } from './diagnostics';
+import { codeUrl, diagnosticHref, parseDiagnostics, parseLints, plainMeaning, referenceNames, referenceRoute, referenceSlugs, type CodeUrls, type Diagnostic, type ReferenceName } from './diagnostics';
 import { cleanMarkdown } from './docs-markdown';
 import { blogImageRoute, docsContentRoute, docsImageRoute, docsRoute, siteUrl } from './shared';
 
@@ -57,41 +57,51 @@ export function getPageMarkdownAddress(page: (typeof source)['$inferPage']) {
   return process.env.NODE_ENV === 'production' ? `${docsRoute}/${page.slugs.join('/')}.md` : getPageMarkdownUrl(page).url;
 }
 
-/** The diagnostic codes and the text above them, from the codes' page. */
-let diagnosticsPage: Promise<ReturnType<typeof parseDiagnostics>> | undefined;
-export function getDiagnostics() {
-  const page = source.getPage(diagnosticsSlugs);
-  diagnosticsPage ??= page ? page.data.getText('raw').then(parseDiagnostics) : Promise.resolve({ intro: '', diagnostics: [] });
-  return diagnosticsPage;
+/** The diagnostic codes and the lints, each with the text above them, from the page that holds them all. */
+async function readReferences() {
+  const text = async (name: ReferenceName) => (await source.getPage(referenceSlugs(name))?.data.getText('raw')) ?? '';
+  const lintRules = parseLints(await text('lint-rules'));
+  // Until opentide has a page of its lints, they are codes of the diagnostics page.
+  return { diagnostics: parseDiagnostics(await text('diagnostics')), 'lint-rules': { intro: lintRules.intro, diagnostics: lintRules.lints } };
+}
+let references: ReturnType<typeof readReferences> | undefined;
+export const getReferences = () => (references ??= readReferences());
+
+/** Every code of both pages, and where its page is. */
+export async function getCodeUrls(): Promise<CodeUrls> {
+  const all = await getReferences();
+  return new Map(referenceNames.flatMap((name) => all[name].diagnostics.map(({ code }) => [code, codeUrl(name, code)] as const)));
 }
 
-export const isDiagnosticsPage = (page: (typeof source)['$inferPage']) => page.slugs.join('/') === diagnosticsSlugs.join('/');
+/** Which page of codes this is, if it is one. */
+export const referenceOf = (page: (typeof source)['$inferPage']) => referenceNames.find((name) => page.slugs.join('/') === referenceSlugs(name).join('/'));
 
-/** A code's Markdown, at `/docs/cli/diagnostics/<code>.md` once exported (see `getPageMarkdownAddress`). */
-export const getDiagnosticMarkdownAddress = (code: string) =>
-  process.env.NODE_ENV === 'production' ? `${diagnosticsRoute}/${code}.md` : `${docsContentRoute}/${diagnosticsSlugs.join('/')}/${code}/content.md`;
+/** A code's Markdown, at its page's address with `.md` once exported (see `getPageMarkdownAddress`). */
+export const getDiagnosticMarkdownAddress = (name: ReferenceName, code: string) =>
+  process.env.NODE_ENV === 'production' ? `${referenceRoute(name)}/${code}.md` : `${docsContentRoute}/${referenceSlugs(name).join('/')}/${code}/content.md`;
 
 const llmText = (title: string, description: string | undefined, url: string, text: string) =>
   [`# ${title}`, description && `> ${description}`, `Page: ${siteUrl}${url.replace(/\/?$/, '/')}`, text].filter(Boolean).join('\n\n');
 
 /** Markdown with each link to a code going to the code's own page. */
 async function linkDiagnostics(text: string) {
-  const codes = new Set((await getDiagnostics()).diagnostics.map(({ code }) => code));
-  return text.replace(/\]\(([^()\s]*#[a-z0-9_]+)\)/g, (_, href: string) => `](${diagnosticHref(href, codes)})`);
+  const urls = await getCodeUrls();
+  return text.replace(/\]\(([^()\s]*#[a-z0-9_]+)\)/g, (_, href: string) => `](${diagnosticHref(href, urls)})`);
 }
 
-export async function getDiagnosticText({ code, meaning, body }: Diagnostic) {
-  return llmText(code, plainMeaning(meaning), diagnosticUrl(code), cleanMarkdown(await linkDiagnostics(body), siteUrl));
+export async function getDiagnosticText(name: ReferenceName, { code, meaning, body }: Diagnostic) {
+  return llmText(code, plainMeaning(meaning), codeUrl(name, code), cleanMarkdown(await linkDiagnostics(body), siteUrl));
 }
 
-async function getDiagnosticList() {
-  const { intro, diagnostics } = await getDiagnostics();
-  return `${intro}\n\n${diagnostics.map(({ code, meaning }) => `- [\`${code}\`](${diagnosticUrl(code)}): ${meaning}`).join('\n')}`;
+async function getReferenceList(name: ReferenceName) {
+  const { intro, diagnostics } = (await getReferences())[name];
+  return `${intro}\n\n${diagnostics.map(({ code, meaning }) => `- [\`${code}\`](${codeUrl(name, code)}): ${meaning}`).join('\n')}`;
 }
 
 export async function getLLMText(page: (typeof source)['$inferPage']) {
   const { title, description } = page.data;
-  const text = isDiagnosticsPage(page) ? await getDiagnosticList() : await page.data.getText('processed');
+  const reference = referenceOf(page);
+  const text = reference ? await getReferenceList(reference) : await page.data.getText('processed');
 
   return llmText(title, description, page.url, cleanMarkdown(await linkDiagnostics(text), siteUrl));
 }

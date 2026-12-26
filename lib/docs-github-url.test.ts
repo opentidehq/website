@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { getGithubUrl, toSourceMarkdownPath } from './docs-github-url.ts';
+import { getLintGithubUrl, getGithubUrl, toSourceMarkdownPath } from './docs-github-url.ts';
 
 test('toSourceMarkdownPath maps published mdx back to upstream md', () => {
   assert.equal(toSourceMarkdownPath('usage/installation.mdx'), 'usage/installation.md');
@@ -51,4 +51,8 @@ test('getGithubUrl maps specification root files without doubling the extension'
     getGithubUrl(['specifications', 'SPECS'], 'specifications/SPECS.mdx'),
     'https://github.com/opentidehq/specifications/blob/main/SPECS.md',
   );
+});
+
+test('a lint is edited in its own file', () => {
+  assert.equal(getLintGithubUrl('kql_slow'), 'https://github.com/opentidehq/opentide/blob/development/data/catalogs/lints/pages/kql_slow.toml');
 });
