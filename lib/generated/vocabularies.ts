@@ -33,7 +33,7 @@ export type GeneratedVocabulary = {
 export const VOCABULARY_SOURCE = {
   repo: "opentidehq/specifications",
   directory: "vocabularies",
-  sha: "78610455456efadc7fab3bd935a430df6b17eba0",
+  sha: "96f542eed98293345da3627d13fbd816884e4d41",
 } as const;
 
 /** Integrity problems found in the specification while deriving. */
