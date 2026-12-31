@@ -42,3 +42,7 @@ next-env.d.ts
 
 # our presentations (scripts/fetch-decks.mjs); their list, lib/generated/decks.json, is committed
 /public/decks/
+
+# the data of /proofs/ (scripts/fetch-proofs.mjs); the nightly it is made from, lib/generated/proofs.json, is committed
+/public/proofs-data/
+__pycache__/

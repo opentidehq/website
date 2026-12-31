@@ -138,6 +138,16 @@ jobs:
       - name: Take the presentations' new decks
         run: node scripts/fetch-decks.mjs || echo "::warning::The presentations stay as they are."
 
+      # The proofs of opentide's last nightly: the pin is the change to commit, and the deploy makes the
+      # pages' data from it. A nightly that cannot be read leaves the proofs as they are, and is
+      # reported below.
+      - name: Take the proofs of the last nightly
+        id: proofs
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/fetch-proofs.mjs --update
+
       - name: Commit documentation changes
         id: commit
         run: |
@@ -212,6 +222,12 @@ jobs:
         run: |
           cat "$RUNNER_TEMP/upstream-held-back.md" >> "$GITHUB_STEP_SUMMARY"
           cat "$RUNNER_TEMP/upstream-held-back.annotations"
+          exit 1
+
+      - name: Report proofs held back
+        if: steps.proofs.outcome == 'failure'
+        run: |
+          echo "::error::The proofs of opentide's last nightly could not be read, so opentide.org keeps the earlier ones. See the step \"Take the proofs of the last nightly\"."
           exit 1
 
       # Keep this the last step so it sees the outcome of everything above. Alerts use only

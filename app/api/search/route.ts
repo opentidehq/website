@@ -1,5 +1,7 @@
 import { diagnosticUrl, plainMeaning } from '@/lib/diagnostics';
 import { searchText, type SearchPage, type SearchSection } from '@/lib/search';
+import { crateUrl, getProofs } from '@/lib/proofs/data';
+import { plain } from '@/lib/proofs/html';
 import { getDiagnostics, isDiagnosticsPage, source } from '@/lib/source';
 import { getBreadcrumbItems } from 'fumadocs-core/breadcrumb';
 
@@ -42,5 +44,19 @@ export async function GET() {
       sections: [{ id: '', title: '', text: plainMeaning(meaning) }],
     }),
   );
-  return Response.json([...pages, ...codes]);
+  const proofs = getProofs();
+  const proved = (proofs?.crates ?? []).flatMap(({ id, title, about }, crate): SearchPage[] => {
+    const own = proofs?.proofs.filter(({ crates }) => crates[0] === crate) ?? [];
+    return own.length
+      ? [
+          {
+            url: crateUrl(id),
+            title: `Proofs: ${title}`,
+            trail: ['Proofs'],
+            sections: [{ id: '', title: '', text: [about, ...own.map(({ says, rest }) => plain(`${says} ${rest}`).replace(/\s+/g, ' ').trim())].join('\n') }],
+          },
+        ]
+      : [];
+  });
+  return Response.json([...pages, ...codes, ...proved]);
 }

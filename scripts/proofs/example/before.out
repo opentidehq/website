@@ -1,0 +1,24 @@
+note: function body check: not all errors may have been reported; rerun with a higher value for --multiple-errors to find other potential errors in this function
+  --> before.rs:10:1
+   |
+10 | pub fn wait(base: u32, retry: u32) -> (ms: u32)
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+error: postcondition not satisfied
+  --> before.rs:11:13
+   |
+11 |     ensures ms == min(base * pow2(retry as nat), LONGEST as int),
+   |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ failed this postcondition
+...
+14 |     if ms < LONGEST { ms } else { LONGEST }
+   |     --------------------------------------- at the end of the function body
+
+error: possible bit shift underflow/overflow
+  --> before.rs:13:14
+   |
+13 |     let ms = base << retry;
+   |              ^^^^^^^^^^^^^
+
+verification results:: 1 verified, 1 errors
+error: aborting due to 2 previous errors
+

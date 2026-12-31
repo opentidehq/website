@@ -12,6 +12,7 @@ test('the specifications have their own tab, though they live under the docs', (
   assert.equal(currentTab('/docs/specifications/specs/objects/rule-1.1/'), '/docs/specifications/');
   assert.equal(currentTab('/blog/one/'), '/blog/');
   assert.equal(currentTab('/presentations/horizon/'), '/presentations/');
+  assert.equal(currentTab('/proofs/connectors/retry/'), '/proofs/');
   assert.equal(currentTab('/'), undefined);
   assert.equal(currentTab('/docsy/'), undefined);
 });

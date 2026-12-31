@@ -684,7 +684,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .ways {
     display: none;
   }
 }
-@media (min-width: 1311px) and (max-width: 1400px) {
+@media (min-width: 1311px) and (max-width: 1599px) {
   .find kbd {
     display: none;
   }

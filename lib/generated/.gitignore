@@ -10,3 +10,6 @@
 # Our presentations' list, from opentidehq/presentations (scripts/fetch-decks.mjs): committed so that a
 # new deck is a change the hourly sync commits and deploys. The files it lists are not.
 !decks.json
+# The nightly of opentide that /proofs/ shows (scripts/fetch-proofs.mjs --update): committed so that a new
+# one is a change the hourly sync commits and deploys. The data is made from it.
+!proofs.json

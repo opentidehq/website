@@ -76,6 +76,8 @@ jobs:
       - run: pnpm build
         env:
           SKIP_SYNC: '1'
+          # the proofs come from an artifact of opentide's nightly, which only `gh` can read
+          GH_TOKEN: ${{ github.token }}
 
       - name: Verify static export output
         run: |
