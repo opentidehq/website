@@ -106,6 +106,9 @@
     border-top: 2px solid var(--ink);
     margin-top: 18px !important;
   }
+  .plist li[id] {
+    scroll-margin-top: 140px;
+  }
   .plist li {
     padding: 18px 0;
     border-bottom: 1px solid var(--line);
@@ -518,6 +521,22 @@
     border-radius: 1px;
     transition: background 0.35s;
   }
+  .strata h3 a {
+    display: inline;
+    color: inherit;
+    font-size: inherit;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .strata a[data-none] .sq i {
+    background: none;
+    box-shadow: inset 0 0 0 1px #aebcff;
+  }
+  .strata small {
+    display: block;
+    font-size: 12px;
+    color: var(--sky);
+  }
   .strata a[data-dep] .sq i {
     background: #aebcff;
   }
@@ -526,6 +545,10 @@
   }
   .strata a[data-on] .sq i {
     background: var(--sun);
+  }
+  .strata a[data-none][data-on] .sq i {
+    background: none;
+    box-shadow: inset 0 0 0 1px var(--sun);
   }
   .strata a[data-on] {
     color: var(--sun);

@@ -124,5 +124,8 @@ export function verifyProofs(outDir) {
   const pages = new Set([...readHtml(outDir, 'proofs/list/index.html').matchAll(/href="(\/proofs\/[^"#]+\/)[#"]/g)].map((match) => match[1]));
   if (pages.size < 100) throw new Error(`/proofs/list links only ${pages.size} pages`);
   for (const page of pages) if (!existsSync(join(outDir, page, 'index.html'))) throw new Error(`${page} was not built`);
+  // The overview links the schemas when the data has them.
+  for (const [, page] of readHtml(outDir, 'proofs/index.html').matchAll(/href="(\/proofs\/[^"#]*\/)[#"]/g))
+    if (!existsSync(join(outDir, page, 'index.html'))) throw new Error(`${page} was not built`);
   if (!readHtml(outDir, 'proofs/contracts/index.html').includes('class="crate"')) throw new Error('/proofs/contracts lists no part of opentide');
 }

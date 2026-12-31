@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { allSlugs, findPage, getModule, getProofs } from '@/lib/proofs/data';
-import { assumptionsMarkdown, contractsMarkdown, crateMarkdown, listMarkdown, moduleMarkdown, overviewMarkdown } from '@/lib/proofs/markdown';
+import { assumptionsMarkdown, contractsMarkdown, crateMarkdown, listMarkdown, moduleMarkdown, overviewMarkdown, schemasMarkdown } from '@/lib/proofs/markdown';
 import type { Index } from '@/lib/proofs/types';
 
 export const revalidate = false;
@@ -12,7 +12,9 @@ function markdown(slug: string[]): string {
   if (!index) return '# Proofs\n\nThe proofs are not in this build.\n';
   if (slug.length === 0) return overviewMarkdown(index);
   if (slug.length === 1 && Object.hasOwn(PAGES, slug[0])) return PAGES[slug[0]](index);
-  const { crate, module } = findPage(index, slug) ?? notFound();
+  const found = findPage(index, slug) ?? notFound();
+  if ('schemas' in found) return schemasMarkdown(index);
+  const { crate, module } = found;
   return module === undefined ? crateMarkdown(index, crate) : moduleMarkdown(index, module, getModule(index, index.modules[module]));
 }
 

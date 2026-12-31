@@ -1,7 +1,7 @@
 import { escapeHtml as esc } from '../site/tint.ts';
 import { itemBody, kindOf, sentence, sourceUrl } from './code.ts';
-import { crateUrl, hasPage, moduleData, moduleName, moduleUrl } from './data.ts';
-import type { Assumption, Crate, Index, Item, ModulePage, Proof } from './types.ts';
+import { crateUrl, hasPage, moduleData, moduleName, moduleUrl, schemasUrl } from './data.ts';
+import type { Assumption, Crate, Index, Item, ModulePage, Proof, Schema } from './types.ts';
 
 /* The proofs' pages as HTML, written once in the build. lib/motion/proofs.js brings them to life. */
 
@@ -26,37 +26,54 @@ const percent = (value: number) => (value > 0 && value < 1 ? '&lt;1%' : `${Math.
 const modulesOf = (index: Index, crate: number) => index.modules.filter((module) => module.crate === crate);
 const cratesIn = (index: Index, group: number, modules = false) =>
   index.crates.map((_, crate) => crate).filter((crate) => index.crates[crate].group === group && (modules ? modulesOf(index, crate).length > 0 : hasPage(index, crate)));
-const eachGroup = (index: Index, modules: boolean, html: (name: string, crates: number[]) => string) =>
+const eachGroup = (index: Index, modules: boolean, html: (name: string, crates: number[], group: number) => string) =>
   index.groups
     .map((name, group) => {
       const crates = cratesIn(index, group, modules);
-      return crates.length ? html(name, crates) : '';
+      return crates.length || group === index.schemaGroup ? html(name, crates, group) : '';
     })
     .join('');
 
 // ---- the overview ----
 
-/** A square for each module, in the layers the code has. */
-export const strata = (index: Index) =>
-  eachGroup(
-    index,
-    true,
-    (name, crates) =>
-      `<div class="row"><h3>${esc(name)}</h3><div class="set">${crates
-        .map((crate) => {
-          const { id, uses } = index.crates[crate];
-          const { length } = modulesOf(index, crate);
-          return `<a href="${crateUrl(id)}" data-crate="${id}" data-uses="${uses.map((used) => index.crates[used].id).join(' ')}"><span class="sq" style="--p:${Math.max(5, Math.ceil(length / 28))};--d:${Math.max(5, Math.ceil(length / 72))}">${'<i></i>'.repeat(length)}</span>${id}</a>`;
-        })
-        .join('')}</div></div>`,
-  );
-export const strataSays = (index: Index) =>
-  Object.fromEntries(
+const NONE = 'no proof yet';
+/** Where a schema is shown: its crate's page, or its place among the schemas. */
+const schemaUrl = (index: Index, { id, crate }: Schema) => (crate < 0 ? `${schemasUrl}#${id}` : crateUrl(index.crates[crate].id));
+const blockId = (index: Index, { id, crate }: Schema) => (crate < 0 ? `schema-${id}` : index.crates[crate].id);
+
+/** A square for each module, in the layers the code has. A schema without a proof has an empty one. */
+export const strata = (index: Index) => {
+  const block = (href: string, id: string, name: string, uses: number[], length: number, rows = 5) =>
+    `<a href="${href}" data-crate="${id}" data-uses="${uses.map((used) => index.crates[used].id).join(' ')}"${length ? '' : ' data-none'}><span class="sq" style="--p:${Math.max(5, Math.ceil(length / 28))};--d:${Math.max(rows, Math.ceil(length / 72))}">${'<i></i>'.repeat(length || 1)}</span>${name}${length ? '' : `<small>${NONE}</small>`}</a>`;
+  const ofCrate = (crate: number, rows?: number) => {
+    const { id, uses } = index.crates[crate];
+    return block(crateUrl(id), id, id, uses, modulesOf(index, crate).length, rows);
+  };
+  // Few schemas have many modules: their row is only as high as it needs to be.
+  const most = Math.min(5, Math.max(1, ...index.schemas.map(({ modules }) => modules.length)));
+  const ofSchema = (schema: Schema) =>
+    schema.crate < 0 ? block(schemaUrl(index, schema), blockId(index, schema), schema.id, [], schema.modules.length, most) : ofCrate(schema.crate, most);
+  return eachGroup(index, true, (name, crates, group) => {
+    const own = group === index.schemaGroup;
+    return `<div class="row"><h3>${own ? `<a href="${schemasUrl}">${esc(name)}</a>` : esc(name)}</h3><div class="set">${(own ? index.schemas.map(ofSchema) : crates.map((crate) => ofCrate(crate))).join('')}</div></div>`;
+  });
+};
+export const strataSays = (index: Index) => ({
+  ...Object.fromEntries(
     index.crates.map((crate) => [
       crate.id,
       `<b>${esc(crate.title)}</b>${esc(aboutOf(crate))} <a href="${crateUrl(crate.id)}">${many(crate.proved, 'proved contract', 'proved contracts')}</a>`,
     ]),
-  );
+  ),
+  ...Object.fromEntries(
+    index.schemas
+      .filter(({ crate }) => crate < 0)
+      .map((schema) => [
+        blockId(index, schema),
+        `<b>${esc(schema.title)}</b>Field names for ${esc(schema.languages.join(', '))}. <a href="${schemaUrl(index, schema)}">${schema.proved ? many(schema.proved, 'proved contract', 'proved contracts') : 'No proof yet'}</a>`,
+      ]),
+  ),
+});
 export const firstCrate = (index: Index) => index.crates[index.groups.flatMap((_, group) => cratesIn(index, group, true))[0]].id;
 
 const bar = ({ proved, assumed }: { proved: number; assumed: number }) =>
@@ -123,6 +140,31 @@ export function crateBody(index: Index, at: number): string {
   ].join('');
 }
 
+// ---- the field schemas ----
+
+export const schemasSay = ({ schemas }: Index) => {
+  const proved = schemas.filter((schema) => schema.proved).length;
+  return `${number(proved)} of ${number(schemas.length)} schemas ${proved === 1 ? 'has' : 'have'} a proof.`;
+};
+export function schemaList(index: Index): string {
+  const used = ({ languages }: Schema) => `Used by ${esc(languages.join(', '))}.`;
+  const code = ({ file }: Schema) => `<a href="${esc(`https://github.com/opentidehq/opentide/blob/${index.sha}/${file}`)}" target="_blank" rel="noopener">code</a>`;
+  const without = index.schemas.filter(({ proved }) => !proved);
+  return [
+    ...index.schemas
+      .filter(({ proved }) => proved)
+      .map((schema) => {
+        const read = `Read its ${schema.crate < 0 ? '' : `<a href="${schemaUrl(index, schema)}">contracts</a> or its `}${code(schema)}.`;
+        return `<section class="group" id="${esc(schema.id)}"><h2>${esc(schema.title)}</h2><p>${used(schema)} ${many(schema.proved, 'proved function', 'proved functions')}. ${read}</p><ul class="plist">${schema.proofs.map((at) => entry(index, index.proofs[at])).join('')}</ul></section>`;
+      }),
+    without.length
+      ? `<section class="group"><h2>No proof yet</h2><p>Tests check these. Nothing is proved about them.</p><ul class="plist">${without
+          .map((schema) => `<li id="${esc(schema.id)}"><p><b>${esc(schema.title)}</b><br>${used(schema)} Read its ${code(schema)}.</p></li>`)
+          .join('')}</ul></section>`
+      : '',
+  ].join('');
+}
+
 // ---- the contracts ----
 
 export const crateList = (index: Index) =>
@@ -130,7 +172,7 @@ export const crateList = (index: Index) =>
     index,
     true,
     (name, crates) =>
-      `<section class="crates"><h2>${esc(name)}</h2>${crates
+      crates.length === 0 ? '' : `<section class="crates"><h2>${esc(name)}</h2>${crates
         .map((at) => {
           const crate = index.crates[at];
           return `<div class="crate"><a href="${crateUrl(crate.id)}#contracts"><b>${esc(crate.title)}</b><span>${esc(aboutOf(crate))}</span><i>${many(modulesOf(index, at).length, 'module', 'modules')}</i></a></div>`;
@@ -218,7 +260,7 @@ export const moduleContents = (page: ModulePage) =>
     .join('')}`;
 
 /** The parts of opentide beside a page: their proofs, or with `module` the modules around one. */
-export function sideNav(index: Index, { crate, module }: { crate?: number; module?: number }): string {
+export function sideNav(index: Index, { crate, module, schemas }: { crate?: number; module?: number; schemas?: boolean }): string {
   const link = (href: string, name: string, on: boolean, more = '', of = '') =>
     `<a href="${href}"${of && ` class="${of}"`}${on ? ' aria-current="page"' : ''}>${esc(name)}${more && `<span>${more}</span>`}</a>`;
   const proofs = (at: number) => index.proofs.filter(({ crates }) => crates.includes(at)).length;
@@ -230,14 +272,14 @@ export function sideNav(index: Index, { crate, module }: { crate?: number; modul
       .map((other) => link(moduleUrl(index, other), moduleName(other), other === index.modules[module], '', 'sub'))
       .join('');
   };
-  const all = module === undefined ? `<div>${link('/proofs/list/', 'All proofs', crate === undefined, String(index.proofs.length))}</div>` : '';
+  const all = module === undefined ? `<div>${link('/proofs/list/', 'All proofs', crate === undefined && !schemas, String(index.proofs.length))}</div>` : '';
   return (
     all +
     eachGroup(
       index,
       module !== undefined,
-      (name, crates) =>
-        `<div><h4>${esc(name)}</h4>${crates
+      (name, crates, group) =>
+        `<div><h4>${esc(name)}</h4>${group === index.schemaGroup && module === undefined ? link(schemasUrl, 'All field schemas', schemas === true, String(index.schemas.length)) : ''}${crates
           .map((at) => {
             const { id, title } = index.crates[at];
             return link(crateUrl(id), title, module === undefined && at === crate, module === undefined && proofs(at) ? String(proofs(at)) : '') + around(at);

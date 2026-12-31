@@ -35,6 +35,20 @@ export type Proof = { crates: number[]; about: string; says: string; rest: strin
 /** A row of proofs.md's trusted base, about crates (indices), the checker or the standard library. */
 export type Assumption = { on: (number | 'tools' | 'std')[]; what: string; why: string; links: [name: string, href: string][] };
 
+/** A field schema, from the table in opentide's crates/AGENTS.md. */
+export type Schema = {
+  id: string;
+  title: string;
+  languages: string[];
+  /** The file that holds it, from the repository's root. */
+  file: string;
+  /** Its crate, when it is one of its own that has a page, or -1. */
+  crate: number;
+  proved: number;
+  modules: number[];
+  proofs: number[];
+};
+
 export type Clause = [keyword: string, lines: string[]];
 /** A word of a contract, the first sentence of its definition's own docs (HTML), and its address if it has one. */
 export type Word = [word: string, meaning: string, href: string];
@@ -50,6 +64,9 @@ export type Index = {
   modules: Module[];
   proofs: Proof[];
   assumptions: Assumption[];
+  /** Index into `groups`, or -1 when the data's commit has no table of schemas. */
+  schemaGroup: number;
+  schemas: Schema[];
   sample: Sample;
   counts: { modules: number; proved: number; shown: number; assumed: number; described: number; std: number; share: number };
 };

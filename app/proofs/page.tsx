@@ -161,7 +161,7 @@ export default function Page() {
                 />
                 <p className="key">
                   One square is one module that our list of proofs names: {number(index.modules.length)} of the {number(counts.modules)} that hold a contract. The
-                  part in yellow uses the lighter ones. <button type="button" className="pause" hidden />
+                  part in yellow uses the lighter ones.{index.schemas.some(({ modules }) => modules.length === 0) && ' An empty square is a field schema without a proof yet.'} <button type="button" className="pause" hidden />
                 </p>
               </div>
             </div>

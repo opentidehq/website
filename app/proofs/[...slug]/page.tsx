@@ -3,8 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Fragment } from 'react';
 import { Frame, Html, Menu } from '@/components/proofs/parts';
-import { allSlugs, crateUrl, findPage, getModule, getProofs, moduleName, moduleUrl } from '@/lib/proofs/data';
-import { aboutOf, crateBody, moduleBody, moduleContents, plain, sideNav } from '@/lib/proofs/html';
+import { allSlugs, crateUrl, findPage, getModule, getProofs, moduleName, moduleUrl, schemasUrl } from '@/lib/proofs/data';
+import { aboutOf, crateBody, moduleBody, moduleContents, plain, schemaList, schemasSay, sideNav } from '@/lib/proofs/html';
 import { proofsMetadata } from '@/lib/proofs/metadata';
 import type { Index } from '@/lib/proofs/types';
 
@@ -36,6 +36,17 @@ function CratePage({ index, crate }: { index: Index; crate: number }) {
     </div>
   );
 }
+
+const SchemasPage = ({ index }: { index: Index }) => (
+  <div className="docs two wrap">
+    <Menu className="pside" label="Parts of opentide" html={sideNav(index, { schemas: true })} />
+    <article className="doc">
+      <h1>Field schemas</h1>
+      <p className="lead">The published schemas that log sources are normalised to. opentide knows their field names, and checks or completes them in a query. {schemasSay(index)}</p>
+      <Html className="body" html={schemaList(index)} />
+    </article>
+  </div>
+);
 
 function ModulePage({ index, module }: { index: Index; module: number }) {
   const own = index.modules[module];
@@ -75,9 +86,11 @@ export default async function Page({ params }: Props) {
   const index = getProofs();
   const found = index && find(index, slug);
   return (
-    <Frame tab={found?.module === undefined ? 'list' : 'contracts'}>
+    <Frame tab={found && 'module' in found ? 'contracts' : 'list'}>
       {(index) => {
-        const { crate, module } = find(index, slug);
+        const found = find(index, slug);
+        if ('schemas' in found) return <SchemasPage index={index} />;
+        const { crate, module } = found;
         return module === undefined ? <CratePage index={index} crate={crate} /> : <ModulePage index={index} module={module} />;
       }}
     </Frame>
@@ -88,7 +101,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const index = getProofs();
   if (!index) return { title: 'Proofs' };
-  const { crate, module } = find(index, slug);
+  const found = find(index, slug);
+  if ('schemas' in found) return proofsMetadata('Field schemas', 'The field schemas opentide knows, and what is proved about each.', schemasUrl);
+  const { crate, module } = found;
   const { id, title, about } = index.crates[crate];
   if (module === undefined) return proofsMetadata(`Proofs: ${title}`, `What is proved about this part of opentide. ${about}`, crateUrl(id));
   const own = index.modules[module];
