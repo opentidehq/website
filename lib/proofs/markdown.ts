@@ -1,7 +1,7 @@
 import { siteUrl } from '../shared.ts';
 import { contract, kindOf } from './code.ts';
-import { crateUrl, hasPage, moduleName, moduleUrl } from './data.ts';
-import { aboutOf, many, number, plain, share } from './html.ts';
+import { crateUrl, hasPage, moduleName, moduleUrl, schemasUrl } from './data.ts';
+import { aboutOf, many, number, plain, schemasSay, share } from './html.ts';
 import type { Index, Item, ModulePage, Proof } from './types.ts';
 
 /** The few tags the docs' HTML has, as Markdown. */
@@ -48,6 +48,7 @@ export const overviewMarkdown = (index: Index) => {
       `- [All proofs](${at('/proofs/list/')}): ${many(index.proofs.length, 'statement', 'statements')} of what holds`,
       `- [Contracts](${at('/proofs/contracts/')}): the functions, their contracts and docs`,
       `- [Assumptions](${at('/proofs/assumptions/')}): what the proofs start from and do not prove`,
+      ...(index.schemas.length ? [`- [Field schemas](${at(schemasUrl)}): ${schemasSay(index)}`] : []),
     ].join('\n'),
     '## How much is proved',
     `| Part | Proved | Assumed | No contract |\n|------|-------:|--------:|------------:|\n${index.crates
@@ -75,6 +76,17 @@ export const contractsMarkdown = (index: Index) =>
       const modules = index.modules.filter((module) => module.crate === i);
       return modules.length ? [`## ${crate.title}`, modules.map((module) => `- [${moduleName(module)}](${at(moduleUrl(index, module))}): ${fromHtml(module.about)}`).join('\n')] : [];
     }),
+  );
+
+export const schemasMarkdown = (index: Index) =>
+  page(
+    '# Field schemas',
+    `> The published schemas opentide knows field names from. ${schemasSay(index)} ${day(index)}`,
+    ...index.schemas.flatMap(({ title, languages, crate, proved, proofs }) => [
+      `## ${title}`,
+      `Used by ${languages.join(', ')}. ${proved ? `${many(proved, 'proved function', 'proved functions')}.` : 'No proof yet.'}${crate < 0 ? '' : ` [All about ${index.crates[crate].id}](${at(crateUrl(index.crates[crate].id))})`}`,
+      proofs.map((proof) => statement(index, index.proofs[proof])).join('\n'),
+    ]),
   );
 
 const assumptions = (found: Index['assumptions']) => found.map(({ what, why }) => `- ${fromHtml(what)}. Why: ${fromHtml(why)}`).join('\n');

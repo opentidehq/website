@@ -3,7 +3,7 @@
     python3 build.py <extract.py's output> <opentide's source at the same commit> <verusdoc's output> <out> <sha> <date>
 
 It reads docs/internal/proofs.md (what is proved, what is assumed), each crate's description and docs,
-crates/AGENTS.md (the languages' names), xtask's layers.toml (the groups) and the contracts extract.py found.
+crates/AGENTS.md (the languages' names, the field schemas), xtask's layers.toml (the groups) and the contracts extract.py found.
 <out> gets index.json (what every page needs), names.json and samples.json (loaded when asked for) and, under m/, two files for each
 module: what its page shows, and its functions' source."""
 import collections, datetime, html, json, pathlib, re, shutil, sys, tomllib
@@ -67,6 +67,22 @@ for l in (SRC/'crates/AGENTS.md').read_text().split('## Product')[1].split('## C
     if m:
         ids=re.findall(r'`(\w+)`',m[2]); ns=m[1].replace('¦','|').split(', ') if len(ids)>1 else [m[1]]
         for i,n in zip(ids,ns): LANG[i]=re.sub(r'^Elastic ','',n)
+def schemas(guide):
+    """the rows of the guide's "Field schemas": title, id, crate, module, type, languages; none in a commit from before the table"""
+    if '## Field schemas' not in guide: return []
+    out=[]
+    for l in guide.split('## Field schemas')[1].split('\n## ')[0].split('\n'):
+        if not l.startswith('| ') or l.startswith(('| Schema','| ---')): continue
+        m=re.fullmatch(r'\| (.+?) \| `(\w+)` \| `opentide-(\w+)((?:::\w+)*)` \| (.+?) \|',l.replace('\\|','¦'))
+        assert m,'a field schema this script cannot read: '+l
+        path=[x for x in m[4].split('::') if x]; kind=path.pop() if path and path[-1][0].isupper() else ''
+        at=f'crates/opentide-{m[3]}/src/'
+        file=next((f for f in [at+'/'.join(path)+'.rs',at+'/'.join([*path,'mod.rs'])] if (SRC/f).is_file()),None) if path else at+'lib.rs'
+        assert file and (SRC/file).is_file(),'no code for the field schema '+m[1]
+        out.append((m[1],m[2],m[3],'::'.join(path),kind,m[5].replace('¦','|').split(', '),file))
+    assert out,'the table of field schemas is empty'
+    return out
+SCHEMAS=schemas((SRC/'crates/AGENTS.md').read_text())
 def rowcrates(r):
     return re.findall(r'opentide-(\w+)',r[0]) or [c for c,n in LANG.items() if c in MODS and re.search(r'(?<!\w)'+re.escape(n)+r'(?!\w)',r[0].replace('\\|','|'))]
 FNS={c:{x['n'].split('::')[-1] for m in ms for x in m['fns']}|{x['n'].split('::')[0] for m in ms for x in m['fns']}|{t['n'] for m in ms for t in m['types']} for c,ms in MODS.items()}
@@ -144,10 +160,15 @@ def group(name,cs):
         C[c]=dict(t=t,g=len(GROUPS)-1,d=d+'.',h=cleandoc(doc(top[0])) if top else '',
           dep=[x.replace('opentide-','') for x in toml.get('dependencies',{}) if x.startswith('opentide-')])
 langs=[c for c in LANG if c in have]
+own=[c for _,_,c,path,kind,_,_ in SCHEMAS if not path and not kind and c in have]
+SCHEMA_GROUP=-1
 for n,cs in reversed(layers):
-    group(n,[c for c in cs if c not in langs])
-    if n=='domain': group('query languages',langs)
-RESERVED={'list','contracts','assumptions'}
+    group(n,[c for c in cs if c not in langs and c not in own])
+    if n=='domain':
+        group('query languages',langs)
+        if SCHEMAS: # a group of its own, also when no schema is a crate with proofs
+            SCHEMA_GROUP=len(GROUPS); group('field schemas',own) if own else GROUPS.append('Field schemas')
+RESERVED={'list','contracts','assumptions','schemas'}
 assert not RESERVED&set(C),'a crate has the name of a page'
 address=lambda c,m:f"/proofs/{c}/{m.replace('::','/') or 'root'}/"
 def ids(m):
@@ -233,6 +254,16 @@ for r in proved:
     hit=[at[k] for k in ROWMODS[len(P)] if k in at]
     cs=[c for c in rowcrates(r) if c in C]
     P.append({'c':[order.index(c) for c in cs],'m':md(r[1]),'s':cut(md(r[2]))[0],'r':cut(md(r[2]))[1],'h':hit})
+def schema(title,id_,c,path,kind,langs,file):
+    """a field schema, and what is proved in the code that holds it"""
+    under=lambda m:not path or m==path or m.startswith(path+'::')
+    mine=lambda x:not kind or x['n'].split('::')[0]==kind
+    proved=sum(x['k']=='exec' and not x['t'] and not x.get('o') and mine(x) for m in MODS.get(c,[]) if under(m['m']) for x in m['fns'])
+    # select() has left helpers out of the modules shown, so a crate's own count is the whole one
+    if c in own: proved=cnt[c]['exec']
+    shown=[i for i,m in enumerate(mods) if order[m[0]]==c and under(m[1]) and any(mine(x) for x in chunks[i]['fns'])]
+    return {'id':id_,'title':title,'languages':langs,'file':file,'crate':order.index(c) if c in own else -1,'proved':proved,'modules':shown,
+      'proofs':[i for i,p in enumerate(P) if proved and (c in own and order.index(c) in p['c'] or set(p['h'])&set(shown))]}
 files=collections.defaultdict(set)
 for c in C:
     for p in (SRC/f'crates/opentide-{c}/src').rglob('*.rs'):
@@ -277,6 +308,7 @@ dump('index.json',{'sha':SHA,'date':DATE[:10],'groups':GROUPS,
   'modules':[dict(zip(('crate','path','proved','theorems','definitions','assumed','left','about'),row)) for row in mods],
   'proofs':[{'crates':p['c'],'about':p['m'],'says':p['s'],'rest':p['r'],'modules':p['h']} for p in P],
   'assumptions':[{'on':t['g'],'what':t['w'],'why':t['y'],'links':t['l']} for t in T],
+  'schemaGroup':SCHEMA_GROUP,'schemas':[schema(*x) for x in SCHEMAS],
   'sample':X[datetime.date.fromisoformat(DATE[:10]).toordinal()%len(X)],
   'counts':{'modules':ALL['mods'],'proved':tot[0],'shown':shown[0],'assumed':tot[3]-STD,'described':ALL['trust']-STD,'std':STD,'share':share}})
 print('proofs:',len(P),'proofs,',len(T),'assumptions,',len(mods),'modules,',shown[0],'of',tot[0],'proved functions,',share,'% proved')

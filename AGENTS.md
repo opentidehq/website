@@ -116,6 +116,8 @@ written here; `lib/proofs/example.test.ts` holds the example to what was compile
 
 - `scripts/fetch-proofs.mjs` gets the data, `scripts/proofs/` makes it: `extract.py` reads verusdoc, `resolve.py` finds
   what a word of a contract refers to as the compiler does, `build.py` picks the modules and writes the files.
+- The field schemas are the rows of "Field schemas" in opentide's `crates/AGENTS.md`. A schema whose code has no proof is
+  marked so, by itself; a new one gets a row there. Data from before that table has no `/proofs/schemas/`.
 - `lib/generated/proofs.json` is the nightly the site shows. The hourly sync moves it; never by hand.
 - A checkout without the data still builds, with a page that says so: `pnpm check:upstream` relies on it.
 - Do not link issues from these pages.
