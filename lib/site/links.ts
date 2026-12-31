@@ -6,6 +6,7 @@ export type SiteLink = { label: string; href: string };
 export const siteTabs: readonly SiteLink[] = [
   { label: 'Docs', href: '/docs/' },
   { label: 'Specifications', href: '/docs/specifications/' },
+  { label: 'Proofs', href: '/proofs/' },
   { label: 'Blog', href: '/blog/' },
   { label: 'Changelog', href: '/changelog/' },
   { label: 'Presentations', href: '/presentations/' },
@@ -53,6 +54,7 @@ export const footerColumns: readonly { title: string; links: readonly SiteLink[]
       { label: 'Commands', href: '/docs/cli/' },
       { label: 'Error codes', href: '/docs/cli/diagnostics/' },
       { label: 'MCP tools', href: '/docs/mcp/tools/' },
+      { label: 'Proofs', href: '/proofs/' },
     ],
   },
   {

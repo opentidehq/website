@@ -34,6 +34,7 @@ const WEIGHTS: [prefix: string, weight: number][] = [
   ['/docs/specifications', 0.6],
   ['/docs/usage/releases', 0.4],
   ['/docs/cli/diagnostics/', 0.5],
+  ['/proofs', 0.4],
 ];
 const PAGES = 12;
 const SECTIONS = 4;

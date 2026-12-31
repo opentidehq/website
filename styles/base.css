@@ -665,7 +665,7 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .ways {
     background: var(--over);
   }
 }
-@media (min-width: 1161px) and (max-width: 1310px) {
+@media (min-width: 1161px) and (max-width: 1400px) {
   .site-nav a {
     padding-inline: 9px;
   }
@@ -684,7 +684,8 @@ body:has([data-hero]):not([data-past]):not([data-machine]) .ways {
     display: none;
   }
 }
-@media (min-width: 1311px) and (max-width: 1400px) {
+/* beside all the tabs there is no room for the keys */
+@media (min-width: 1401px) {
   .find kbd {
     display: none;
   }

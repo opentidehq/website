@@ -117,3 +117,12 @@ export function verifySearch(outDir) {
   if (!pages.some((page) => page.url === '/docs/cli/validate' && page.sections.length > 1)) throw new Error('/api/search is missing the text of /docs/cli/validate');
   if (text.length > SEARCH_BYTES) throw new Error(`/api/search is ${text.length} bytes, over ${SEARCH_BYTES}`);
 }
+
+/** The proofs lead to their contracts. `pnpm check:upstream` builds without their data, and a deploy stops in `pnpm fetch:proofs` without it. */
+export function verifyProofs(outDir) {
+  if (!existsSync(join(outDir, 'proofs-data/index.json'))) return;
+  const pages = new Set([...readHtml(outDir, 'proofs/list/index.html').matchAll(/href="(\/proofs\/[^"#]+\/)[#"]/g)].map((match) => match[1]));
+  if (pages.size < 100) throw new Error(`/proofs/list links only ${pages.size} pages`);
+  for (const page of pages) if (!existsSync(join(outDir, page, 'index.html'))) throw new Error(`${page} was not built`);
+  if (!readHtml(outDir, 'proofs/contracts/index.html').includes('class="crate"')) throw new Error('/proofs/contracts lists no part of opentide');
+}
