@@ -107,6 +107,19 @@ the same releases in fewer words. `lib/changelog.ts` parses them strictly in the
 it rejects keeps the committed copy, and skips what it cannot read in a build. `README.md`, "The
 changelog", has the format.
 
+## The proofs
+
+`/proofs/` is made from opentide and nothing on it is picked by hand: the statements and the assumptions are the rows
+of its `docs/internal/proofs.md`, the parts and their names come from the crates, and the contracts from the nightly's
+`verusdoc`. To change a sentence about a proof, change it in opentide. Only the overview's text and its example are
+written here; `lib/proofs/example.test.ts` holds the example to what was compiled and checked in `scripts/proofs/example/`.
+
+- `scripts/fetch-proofs.mjs` gets the data, `scripts/proofs/` makes it: `extract.py` reads verusdoc, `resolve.py` finds
+  what a word of a contract refers to as the compiler does, `build.py` picks the modules and writes the files.
+- `lib/generated/proofs.json` is the nightly the site shows. The hourly sync moves it; never by hand.
+- A checkout without the data still builds, with a page that says so: `pnpm check:upstream` relies on it.
+- Do not link issues from these pages.
+
 ## Design
 
 `DESIGN.md` has the rules of the site's look, motion and words. Read it before changing a page.

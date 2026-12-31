@@ -49,12 +49,14 @@ There is no utility framework.
   and its tab leaves the header, so no name is there twice. Below 940px the section goes under the name.
 - **First pages** never repeat the section as their title: each says what the page is for ("What do you
   want to do?", "Catch up with the tide.").
-- **Header:** Docs, Specifications, Blog, Changelog, Presentations, Library (opens in a new window, with a note on
+- **Header:** Docs, Specifications, Proofs, Blog, Changelog, Presentations, Library (opens in a new window, with a note on
   hover), Human/Agent, search, then GitHub, PyPI and crates.io, which widen on hover to show the
   latest version. Below 760px the links are in the menu.
 - **Docs:** five tabs by what someone came to do, mapped in `lib/docs-nav.ts`. A page upstream
   adds shows up without a change here.
 - **Specifications:** a site of its own, opened by a map of which specification cites which.
+- **Proofs:** four tabs, from a plain sentence down to the code. No single proof stands on a first page as the
+  example of all: the overview shows every part. What we prove is blue and what we assume is yellow.
 - **Drop-downs** are ours, never the browser's: `lib/motion/picker.js`.
 - **Presentations:** decks written with open-slide in opentidehq/presentations, played by its own transitions
   in a viewer of ours. The deck is the page; the arrows turn it, and only full screen takes the other keys.

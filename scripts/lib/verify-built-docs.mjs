@@ -118,9 +118,9 @@ export function verifySearch(outDir) {
   if (text.length > SEARCH_BYTES) throw new Error(`/api/search is ${text.length} bytes, over ${SEARCH_BYTES}`);
 }
 
-/** The proofs lead to their contracts, on pages that carry them. A site without the proofs' data has none. */
+/** The proofs lead to their contracts. `pnpm check:upstream` builds without their data, and a deploy stops in `pnpm fetch:proofs` without it. */
 export function verifyProofs(outDir) {
-  if (!existsSync(join(outDir, 'proofs-data/index.json'))) throw new Error('the proofs were not fetched: `pnpm fetch:proofs`');
+  if (!existsSync(join(outDir, 'proofs-data/index.json'))) return;
   const pages = new Set([...readHtml(outDir, 'proofs/list/index.html').matchAll(/href="(\/proofs\/[^"#]+\/)[#"]/g)].map((match) => match[1]));
   if (pages.size < 100) throw new Error(`/proofs/list links only ${pages.size} pages`);
   for (const page of pages) if (!existsSync(join(outDir, page, 'index.html'))) throw new Error(`${page} was not built`);
