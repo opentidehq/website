@@ -34,6 +34,8 @@ test('a schema without a proof is on the map, and marked', () => {
   const [, row] = strata(index).split('<div class="row">').slice(1);
   assert.match(row, /href="\/proofs\/schemas\/#udm"[^>]*data-none/);
   assert.match(row, /no proof yet/);
+  // No higher than its schemas need, at either width.
+  assert.doesNotMatch(row, /--[pd]:5/);
   assert.doesNotMatch(row.split('data-crate="schema-udm"')[0], /data-none/);
 });
 
