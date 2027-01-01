@@ -44,7 +44,7 @@ const blockId = (index: Index, { id, crate }: Schema) => (crate < 0 ? `schema-${
 /** A square for each module, in the layers the code has. A schema without a proof has an empty one. */
 export const strata = (index: Index) => {
   const block = (href: string, id: string, name: string, uses: number[], length: number, rows = 5) =>
-    `<a href="${href}" data-crate="${id}" data-uses="${uses.map((used) => index.crates[used].id).join(' ')}"${length ? '' : ' data-none'}><span class="sq" style="--p:${Math.max(5, Math.ceil(length / 28))};--d:${Math.max(rows, Math.ceil(length / 72))}">${'<i></i>'.repeat(length || 1)}</span>${name}${length ? '' : `<small>${NONE}</small>`}</a>`;
+    `<a href="${href}" data-crate="${id}" data-uses="${uses.map((used) => index.crates[used].id).join(' ')}"${length ? '' : ' data-none'}><span class="sq" style="--p:${Math.max(rows, Math.ceil(length / 28))};--d:${Math.max(rows, Math.ceil(length / 72))}">${'<i></i>'.repeat(length || 1)}</span>${name}${length ? '' : `<small>${NONE}</small>`}</a>`;
   const ofCrate = (crate: number, rows?: number) => {
     const { id, uses } = index.crates[crate];
     return block(crateUrl(id), id, id, uses, modulesOf(index, crate).length, rows);
